@@ -65,3 +65,9 @@ Graft located a second trim in lib/server/extractionPrompt.ts:24–31. The clien
 ~~~powershell
 node --import ./tests/unit/loader.mjs --input-type=module -e "import {buildExtractionPrompt} from '@/lib/server/extractionPrompt';const messages=Array.from({length:16},(_,i)=>({role:'user',content:'LINE_'+String(i+1).padStart(2,'0')})); const p=buildExtractionPrompt({messages,characterName:'June',characterId:'june',userLabel:'Nora',userId:'player',knownEntities:[],participants:[]}); console.log(p.match(/LINE_\d+/g))"
 ~~~
+
+## Gate A blast radius check
+
+At 33de18b, `node --import ./tests/unit/loader.mjs .git/gate-a-radius.mjs` passed five assertions against the real prompt builder. With a promise followed by eleven filler lines, appending one private line displaced the promise and included the private text. With only visible messages but a synthetic private entity in knownEntities, the entity name still appeared. Removing both private inputs reproduced the control prompt exactly.
+
+This happens whenever those inputs reach lib/server/extractionPrompt.ts:24–70. The roster comes from lib/server/memoryExtractor.ts:382–392. This proves exposure to the extraction model only. Whether that entity later reaches a character reply is unproven. Before shipping, repeat the comparison through production selection with a seeded private entity, a positive public control and an absent observer.
