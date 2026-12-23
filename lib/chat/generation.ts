@@ -17,6 +17,7 @@ import { matchLoreEntries, booksForChat } from "./lorebook";
 import { resolveGeneration } from "./settings";
 import { fitHistoryToBudget } from "./tokenBudget";
 import { recordSentPrompt } from "./sentPrompts";
+import { isGroupChat, presentMemberIds, settledWindow } from "./attendance";
 import { createGate } from "./extractionGate";
 import { speakerIsMissing } from "./references";
 import { useMemorySettings } from "@/lib/store/memorySettings";
@@ -85,24 +86,14 @@ function degraded(reason: string): CoreMemoryGetResponse {
 
 // ─── Group helpers ────────────────────────────────────────────────────────────
 
-/**
- * Present (non-absent) member ids of a group chat, [] for 1:1. Pass `characters`
- * where a speaker is being chosen: a deleted member cannot speak, and round-robin
- * would otherwise land on them every time and refuse to continue.
- */
-export function presentMemberIds(chat: Chat, characters?: Array<{ id: string }>): string[] {
-  if (!chat.memberIds || chat.memberIds.length < 2) return [];
-  const absent = new Set(chat.absentIds ?? []);
-  return chat.memberIds.filter((id) => !absent.has(id) && (!characters || characters.some((c) => c.id === id)));
-}
+export { presentMemberIds } from "./attendance";
 
 /**
  * Who speaks next in a group when the user didn't choose: a present member
  * named in the last user message wins; otherwise round-robin from whoever
  * spoke last.
  */
-function pickSpeaker(chat: Chat, characters: Character[]): string {
-  const present = presentMemberIds(chat, characters);
+function pickSpeaker(chat: Chat, characters: Character[], present: string[]): string {
   const lastUser = [...chat.messages].reverse().find((m) => m.role === "user" && !m.error);
   if (lastUser) {
     const text = lastUser.content.toLowerCase();
@@ -131,8 +122,11 @@ function pickSpeaker(chat: Chat, characters: Character[]): string {
 }
 
 /** Who would answer next, for a prompt preview. Same rule generation uses. */
-export function nextSpeakerId(chat: Chat, characters: Character[]): string | undefined {
-  return presentMemberIds(chat, characters).length >= 2 ? pickSpeaker(chat, characters) : chat.characterId;
+export function nextSpeakerId(chat: Chat, characters: Character[], requested?: string): string | undefined {
+  if (!isGroupChat(chat)) return chat.characterId;
+  const present = presentMemberIds(chat, characters);
+  if (requested && present.includes(requested)) return requested;
+  return present.length <= 1 ? present[0] : pickSpeaker(chat, characters, present);
 }
 
 // ─── Prompt assembly ──────────────────────────────────────────────────────────
@@ -167,7 +161,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   const chat = store.chats.find((c) => c.id === chatId);
   if (!chat) return null;
   const present = presentMemberIds(chat, store.characters);
-  const isGroup = present.length >= 2;
+  const isGroup = isGroupChat(chat);
   const character = store.characters.find((c) => c.id === speakerCharId);
   const providerId = chat.providerId ?? "ollama";
   const modelId    = chat.modelId    ?? "llama3.2:latest";
@@ -304,12 +298,11 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
 
   const chat = store.chats.find((c) => c.id === chatId);
   if (!chat) return false;
-  const present = presentMemberIds(chat, store.characters);
-  const isGroup = present.length >= 2;
-  // Group: explicit speaker (if present in scene) > auto pick. 1:1: the character.
-  const speakerCharId = isGroup
-    ? (speakerId && present.includes(speakerId) ? speakerId : pickSpeaker(chat, store.characters))
-    : chat.characterId;
+  const speakerCharId = nextSpeakerId(chat, store.characters, speakerId);
+  if (isGroupChat(chat) && !speakerCharId) {
+    store.addMessage(chatId, { chatId, role: "assistant", error: true, content: "No group member is present to reply." });
+    return false;
+  }
   const character  = store.characters.find((c) => c.id === speakerCharId);
   const providerId = chat.providerId ?? "ollama";
   const modelId    = chat.modelId    ?? "llama3.2:latest";
@@ -529,7 +522,7 @@ function cancelPendingExtraction(messageId?: string): boolean {
 /** Per-chat skip bookkeeping for the extraction gate. */
 const gates = new Map<string, ReturnType<typeof createGate>>();
 
-function runExtraction(chatId: string, speakerId?: string, messageId?: string): void {
+function runExtraction(chatId: string, speakerId: string | undefined, messageId: string): void {
   // Read current store state directly rather than a stale snapshot — the
   // assistant's completed reply is only present in the live store state.
   const {
@@ -539,16 +532,15 @@ function runExtraction(chatId: string, speakerId?: string, messageId?: string): 
 
   const chat      = chats.find((c) => c.id === chatId);
   const character = characters.find((c) => c.id === (speakerId ?? chat?.characterId));
-  const persona   = personas.find((p) => p.id === activePersonaId) ?? null;
   if (!chat || !character) return;
-  // The chat may have been cleared while this was pending — extracting from
-  // an empty (or image-only) history would hallucinate memory from nothing.
-  if (!chat.messages.some((m) => m.role === "assistant" && !m.error && !m.imageJobId)) return;
+  const batch = settledWindow(chat, messageId);
+  if (!batch) return;
+  const { roster, messages: real, exchanges } = batch;
+  const personaId = roster ? roster.personaId : activePersonaId;
+  const persona = personas.find(p => p.id === personaId);
 
-  // Gate: an exchange with nothing in it skips the memory calls. The next
-  // extraction re-reads the last 16 messages, so this delays rather than drops.
+  // Apply the optional gate only to the exchange being settled.
   {
-    const real = chat.messages.filter((m) => !m.error && !m.imageJobId);
     const lastAssistant = [...real].reverse().find((m) => m.role === "assistant");
     const lastUser = [...real].reverse().find((m) => m.role === "user");
     let gate = gates.get(chatId);
@@ -559,12 +551,10 @@ function runExtraction(chatId: string, speakerId?: string, messageId?: string): 
     }
   }
 
-  // Witness list for group scenes: everyone present right now (+ player).
-  // 1:1 chats send no list, and their facts stay public.
-  const present = presentMemberIds(chat, characters);
-  const participants = present.length >= 2
+  // A single remaining group member still needs a restricted witness list.
+  const participants = roster
     ? [
-        ...present.map((id) => ({
+        ...roster.memberIds.map((id) => ({
           id, name: characters.find((c) => c.id === id)?.name ?? id,
         })),
         { id: "player", name: persona?.name ?? "User" },
@@ -578,11 +568,8 @@ function runExtraction(chatId: string, speakerId?: string, messageId?: string): 
   extractionsInFlight++;
   setIsExtracting(true);
 
-  // In groups every message carries its speaker's name so the extractor
-  // never attributes one character's line to another.
-  const recentMessages = chat.messages
-    .filter((m) => !m.error && !m.imageJobId)
-    .slice(-16)
+  // Keep speaker labels even when only one group member attended.
+  const recentMessages = real
     .map((m) => ({
       role: m.role,
       content: m.content,
@@ -636,7 +623,6 @@ function runExtraction(chatId: string, speakerId?: string, messageId?: string): 
 
   // Episodic cadence: a scene card every ~8 exchanges, a reflection every ~24.
   // Derived from message count so it needs no separate bookkeeping.
-  const exchanges = chat.messages.filter((m) => m.role === "assistant" && !m.error && !m.imageJobId).length;
   const calls: Array<Promise<string | null>> = [
     post("/api/drawer/extract",           "extraction"),
     post("/api/chat/core-memory/refresh", "core memory"),

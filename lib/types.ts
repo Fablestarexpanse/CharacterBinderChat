@@ -143,6 +143,8 @@ export interface Message {
   role: MessageRole;
   content: string;
   characterId?: string;
+  /** Group attendance when this line entered the scene. Missing on legacy and direct messages. */
+  attendance?: { memberIds: string[]; personaId: string | null };
   /** Omitted for in-person messages, so older chats read unchanged */
   channel?: MessageChannel;
   /** This message records a phone call starting, ending or being missed (its content is empty) */

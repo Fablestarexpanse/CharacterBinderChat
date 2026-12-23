@@ -2,6 +2,7 @@
 
 import type { StateCreator } from "zustand";
 import type { FableStore } from "../index";
+import { groupAttendance } from "@/lib/chat/attendance";
 import { expandMacros } from "@/lib/cards/tavern";
 import type {
   Character, Chat, GenerationParams, MemoryTrace, Message, PersistedAppState, Persona, ProviderId, Attachment, ImageGenerationSettings, ChatComicState, ComicPageInfo,
@@ -185,9 +186,11 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
       id,
       timestamp: new Date().toISOString(),
     };
-    set((state) => patchChat(state, chatId, (c) => ({
-      ...c, messages: [...c.messages, message], updatedAt: new Date().toISOString(),
-    })));
+    set((state) => patchChat(state, chatId, (c) => {
+      const attendance = groupAttendance(c, state.characters, state.activePersonaId);
+      if (attendance) message.attendance = attendance;
+      return { ...c, messages: [...c.messages, message], updatedAt: new Date().toISOString() };
+    }));
     return id;
   },
 
@@ -396,6 +399,7 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
         role:        "assistant",
         content:     fillGreeting(get(), members[0].firstMessage, members[0].name),
         characterId: members[0].id,
+        attendance: { memberIds: members.map(c => c.id), personaId: get().activePersonaId },
         timestamp:   new Date().toISOString(),
       });
     }
