@@ -57,3 +57,11 @@ Paths below are relative to the recorded revision. These are code observations u
 **Migration and rollback.** No schema changes here. Prefer additive versioned metadata and revision records over a second transcript. Test old backups, explicit transfer, restore, rollback and sync on copies. Preserve original owner history, quarantine uncertain derived group state, disclose reduced recall. Disabling attention must retain visibility checks. Older readers can expose restricted content, so rehearse restoring a verified pre-upgrade backup in isolation. No automatic full rebuild.
 
 **Open decisions.** How does an author mark a private detail inside public narration? Should legacy group history require explicit owner review to reintroduce it? When no safe snapshot exists, prefer an incomplete branch with a visible warning over copying future state. Test those choices before release.
+
+## Gate A clarification for the extraction window
+
+Graft located a second trim in lib/server/extractionPrompt.ts:24–31. The client sends up to 16 messages. The fact prompt uses the last 12, while core rewrite and episode prompts can use 16. An offline check at 83435fa returned LINE_05 through LINE_16 only. Filter for visibility before both limits so hidden turns cannot crowd out permitted evidence.
+
+~~~powershell
+node --import ./tests/unit/loader.mjs --input-type=module -e "import {buildExtractionPrompt} from '@/lib/server/extractionPrompt';const messages=Array.from({length:16},(_,i)=>({role:'user',content:'LINE_'+String(i+1).padStart(2,'0')})); const p=buildExtractionPrompt({messages,characterName:'June',characterId:'june',userLabel:'Nora',userId:'player',knownEntities:[],participants:[]}); console.log(p.match(/LINE_\d+/g))"
+~~~
