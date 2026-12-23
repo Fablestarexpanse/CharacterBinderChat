@@ -29,6 +29,11 @@ export interface EpisodeResult {
  * we could not parse" (ok:false), and only the caller knows how to say so.
  */
 export async function writeEpisode(task: MemoryTaskRequest): Promise<EpisodeResult> {
+  const prepared = await prepareEpisode(task);
+  return prepared.ok ? prepared.apply() : prepared;
+}
+
+export async function prepareEpisode(task: MemoryTaskRequest) {
   const {
     chatId, characterId, characterName, personaName, messages,
     providerType, providerBaseUrl, modelId, apiKey,
@@ -48,7 +53,7 @@ export async function writeEpisode(task: MemoryTaskRequest): Promise<EpisodeResu
   } else {
     const conversation = (messages ?? [])
       .slice(-16)
-      .map((m) => `${m.role === "user" ? userLabel : characterName}: ${m.content}`)
+      .map((m) => `${m.speaker ?? (m.role === "user" ? userLabel : characterName)}: ${m.content}`)
       .join("\n\n");
     const entityIds = store.listEntities(chatId).map((e) => e.id);
     prompt = episodePrompt(conversation, characterName ?? characterId, userLabel, entityIds, promptTemplate("memory.episode"));
@@ -56,40 +61,34 @@ export async function writeEpisode(task: MemoryTaskRequest): Promise<EpisodeResu
 
   const rawText = await callLLM({ providerType, providerBaseUrl, modelId, apiKey }, prompt);
 
-  if (mode === "reflect") {
-    const parsed = parseLLMJson<{ insights?: Array<{ title?: string; content?: string; importance?: number }> } | null>(rawText, null);
-    if (!parsed) return { ok: false, mode, cards: [], error: "unparseable reflection output" };
+  type Card = { title?: string; content?: string; importance?: number; entities?: string[] };
+  const parsed = parseLLMJson<(Card & { insights?: Card[] }) | null>(rawText, null);
+  const reflection = mode === "reflect";
+  if (!parsed || (reflection ? !Array.isArray(parsed.insights) : !parsed.content?.trim())) {
+    return { ok: false as const, mode, cards: [], error: reflection ? "unparseable reflection output" : "unparseable episode output" };
+  }
 
-    const written: number[] = [];
-    for (const ins of parsed.insights ?? []) {
-      if (!ins.content?.trim()) continue;
-      const id = store.insertMemoryCard(chatId, {
-        title:      ins.title?.trim() || "An understanding",
-        content:    ins.content.trim(),
-        tags:       ["reflection"],
-        entityIds:  [characterId, "player"],
-        importance: typeof ins.importance === "number" ? ins.importance : 0.7,
-      });
-      const vec = await embedText(`${ins.title ?? ""} ${ins.content}`);
+  const cards: Array<{ title: string; content: string; tags: string[]; entityIds: string[]; importance: number; vec: Float32Array | null }> = [];
+  for (const item of reflection ? parsed.insights ?? [] : [parsed]) {
+    if (!item.content?.trim()) continue;
+    const vec = await embedText(`${item.title ?? ""} ${item.content}`);
+    cards.push({
+      title: item.title?.trim() || (reflection ? "An understanding" : "A scene on the road"),
+      content: item.content.trim(),
+      tags: [reflection ? "reflection" : "episode"],
+      entityIds: reflection ? [characterId, "player"] : item.entities ?? [],
+      importance: typeof item.importance === "number" ? item.importance : reflection ? 0.7 : 0.5,
+      vec,
+    });
+  }
+  return { ok: true as const, apply(): EpisodeResult {
+    const known = new Set(store.listEntities(chatId).map(e => e.id));
+    const ids = cards.map(({ vec, ...card }) => {
+      if (!reflection) card.entityIds = card.entityIds.filter(id => known.has(id));
+      const id = store.insertMemoryCard(chatId, card);
       if (vec) store.setCardEmbedding(chatId, id, vecToBuffer(vec));
-      written.push(id);
-    }
-    return { ok: true, mode, cards: written };
-  }
-
-  const parsed = parseLLMJson<{ title?: string; content?: string; importance?: number; entities?: string[] } | null>(rawText, null);
-  if (!parsed || !parsed.content?.trim()) {
-    return { ok: false, mode, cards: [], error: "unparseable episode output" };
-  }
-  const known = new Set(store.listEntities(chatId).map((e) => e.id));
-  const cardId = store.insertMemoryCard(chatId, {
-    title:      parsed.title?.trim() || "A scene on the road",
-    content:    parsed.content.trim(),
-    tags:       ["episode"],
-    entityIds:  (parsed.entities ?? []).filter((id) => known.has(id)),
-    importance: typeof parsed.importance === "number" ? parsed.importance : 0.5,
-  });
-  const vec = await embedText(`${parsed.title ?? ""} ${parsed.content}`);
-  if (vec) store.setCardEmbedding(chatId, cardId, vecToBuffer(vec));
-  return { ok: true, mode, cards: [cardId] };
+      return id;
+    });
+    return { ok: true, mode, cards: ids };
+  } };
 }

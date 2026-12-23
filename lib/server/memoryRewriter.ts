@@ -17,14 +17,14 @@ import { promptTemplate } from "@/lib/server/prompts";
 export function buildRewritePrompt(
   characterName: string,
   currentMemory: CoreMemory,
-  recentMessages: Array<{ role: MessageRole; content: string }>,
+  recentMessages: Array<{ role: MessageRole; content: string; speaker?: string }>,
   userLabel = "User",
   characterAnchor = "",
   template = promptDef("memory.core-rewrite").template,
 ): string {
   const conversation = recentMessages
     .slice(-16)
-    .map((m) => `${m.role === "user" ? userLabel : characterName}: ${m.content}`)
+    .map((m) => `${m.speaker ?? (m.role === "user" ? userLabel : characterName)}: ${m.content}`)
     .join("\n\n");
 
   // The anchor is the authored character definition. Without it the persona is
@@ -67,22 +67,23 @@ export interface RewriteOptions {
   personaName?:    string;
   /** Authored character definition — the drift anchor for persona rewrites */
   characterAnchor?: string;
-  recentMessages:  Array<{ role: MessageRole; content: string }>;
+  recentMessages:  Array<{ role: MessageRole; content: string; speaker?: string }>;
   providerType:    ProviderType;
   providerBaseUrl: string;
   modelId:         string;
   apiKey?:         string;
 }
 
-export async function rewriteCoreMemory(opts: RewriteOptions): Promise<{
-  ok:      boolean;
-  changed: boolean;
-  error?:  string;
-}> {
+export async function rewriteCoreMemory(opts: RewriteOptions) {
+  const prepared = await prepareRewrite(opts);
+  return prepared.ok ? prepared.apply() : prepared;
+}
+
+export async function prepareRewrite(opts: RewriteOptions) {
   const store   = getStore();
   const current = store.getCoreMemory(opts.chatId, opts.characterId);
   if (!current) {
-    return { ok: false, changed: false, error: "No core memory found for character" };
+    return { ok: false as const, changed: false, error: "No core memory found for character" };
   }
 
   const prompt = buildRewritePrompt(
@@ -98,43 +99,45 @@ export async function rewriteCoreMemory(opts: RewriteOptions): Promise<{
   try {
     rawText = await callLLM(opts, prompt);
   } catch (err) {
-    return { ok: false, changed: false, error: String(err) };
+    return { ok: false as const, changed: false, error: String(err) };
   }
 
   const result = parseLLMJson<RewriteResult | null>(rawText, null);
-  if (!result) {
-    return { ok: false, changed: false, error: "LLM returned unparseable JSON" };
+  if (!result || typeof result !== "object" || Array.isArray(result)) {
+    return { ok: false as const, changed: false, error: "LLM returned unparseable JSON" };
   }
 
-  // Mood homeostasis: blend the LLM's reading with the prior instead of
-  // replacing it wholesale. Wholesale replacement pinned valence at ±1.0 under
-  // sustained tone and produced 0.99 → 0.00 → 1.00 whiplash at scene changes
-  // (measured in the 200-exchange soak). The blend gives mood inertia in both
-  // directions while still letting sustained scenes move it.
-  const blend = (llm: number | undefined, prior: number, lo: number, hi: number) =>
-    Math.max(lo, Math.min(hi, llm === undefined || !Number.isFinite(llm)
-      ? prior
-      : 0.6 * llm + 0.4 * prior));
-  const mood = {
-    valence:   blend(result.mood?.valence,   current.data.mood.valence,   -1, 1),
-    arousal:   blend(result.mood?.arousal,   current.data.mood.arousal,    0, 1),
-    dominance: blend(result.mood?.dominance, current.data.mood.dominance,  0, 1),
-  };
+  return { ok: true as const, apply() {
+    // Mood homeostasis: blend the LLM's reading with the prior instead of
+    // replacing it wholesale. Wholesale replacement pinned valence at ±1.0 under
+    // sustained tone and produced 0.99 → 0.00 → 1.00 whiplash at scene changes
+    // (measured in the 200-exchange soak). The blend gives mood inertia in both
+    // directions while still letting sustained scenes move it.
+    const blend = (llm: number | undefined, prior: number, lo: number, hi: number) =>
+      Math.max(lo, Math.min(hi, llm === undefined || !Number.isFinite(llm)
+        ? prior
+        : 0.6 * llm + 0.4 * prior));
+    const mood = {
+      valence:   blend(result.mood?.valence,   current.data.mood.valence,   -1, 1),
+      arousal:   blend(result.mood?.arousal,   current.data.mood.arousal,    0, 1),
+      dominance: blend(result.mood?.dominance, current.data.mood.dominance,  0, 1),
+    };
 
-  // While a rupture's refractory window is open, mood can't be euphoric: the
-  // Tilly soak hit valence 0.99 during "cold aftermath" with trust at 28,
-  // which reads as emotional amnesia. Warm scenes may still lift valence to
-  // mildly positive; genuine sunshine has to wait until the wound closes.
-  if (store.isRecentlyRuptured(opts.chatId, opts.characterId, "player")) {
-    mood.valence = Math.min(mood.valence, 0.35);
-  }
+    // While a rupture's refractory window is open, mood can't be euphoric: the
+    // Tilly soak hit valence 0.99 during "cold aftermath" with trust at 28,
+    // which reads as emotional amnesia. Warm scenes may still lift valence to
+    // mildly positive; genuine sunshine has to wait until the wound closes.
+    if (store.isRecentlyRuptured(opts.chatId, opts.characterId, "player")) {
+      mood.valence = Math.min(mood.valence, 0.35);
+    }
 
-  store.patchCoreMemory(opts.chatId, opts.characterId, {
-    persona:           result.persona ?? current.data.persona,
-    mood,
-    internal_thoughts: result.internal_thoughts ?? current.data.internal_thoughts,
-    narrative_summary: result.narrative_summary ?? current.data.narrative_summary,
-  });
+    store.patchCoreMemory(opts.chatId, opts.characterId, {
+      persona:           result.persona ?? current.data.persona,
+      mood,
+      internal_thoughts: result.internal_thoughts ?? current.data.internal_thoughts,
+      narrative_summary: result.narrative_summary ?? current.data.narrative_summary,
+    });
 
-  return { ok: true, changed: result.persona_changed ?? false };
+    return { ok: true, changed: result.persona_changed ?? false };
+  } };
 }

@@ -1052,10 +1052,57 @@ export class FableStore {
 
   // ── Memory lifecycle ──────────────────────────────────────────────────────
 
+  memoryChat(chatId: string) {
+    const row = this.db.prepare("SELECT data FROM app_chats WHERE id = ?").get(chatId) as { data: string } | undefined;
+    if (!row) return null;
+    const chat = JSON.parse(row.data) as PersistedAppState["chats"][number];
+    const lines = this.db.prepare("SELECT data FROM app_messages WHERE chat_id = ? ORDER BY seq")
+      .pluck().all(chatId) as string[];
+    chat.messages = lines.map(line => JSON.parse(line));
+    return chat;
+  }
+
+  hasLaterMemory(chatId: string, messageId: string): boolean {
+    return !!this.db.prepare(`
+      SELECT 1 FROM memory_receipts r JOIN app_messages m ON m.chat_id = r.chat_id AND m.id = r.message_id
+      WHERE r.chat_id = ? AND m.seq > (SELECT seq FROM app_messages WHERE chat_id = ? AND id = ?) LIMIT 1
+    `).get(chatId, chatId, messageId);
+  }
+
+  // Regeneration replaces the reply ID, but keeps the line immediately before it.
+  // Derive that position from durable history, never from a client-provided ordinal.
+  memoryPredecessor(chatId: string, messageId: string): string {
+    return this.db.prepare(`
+      SELECT id FROM app_messages WHERE chat_id = ?
+      AND seq < (SELECT seq FROM app_messages WHERE chat_id = ? AND id = ?)
+      ORDER BY seq DESC LIMIT 1
+    `).pluck().get(chatId, chatId, messageId) as string ?? "";
+  }
+
+  hasSettledPosition(chatId: string, messageId: string): boolean {
+    return !!this.db.prepare("SELECT 1 FROM memory_receipts WHERE chat_id = ? AND predecessor = ?")
+      .get(chatId, this.memoryPredecessor(chatId, messageId));
+  }
+
+  memoryReceipt(chatId: string, messageId: string): string | undefined {
+    return this.db.prepare("SELECT revision FROM memory_receipts WHERE chat_id = ? AND message_id = ?")
+      .pluck().get(chatId, messageId) as string | undefined;
+  }
+
+  /** Only synchronous work belongs here. The receipt and snapshot must outlive exactly the same writes. */
+  commitMemoryTurn(chatId: string, messageId: string, revision: string, apply: () => void) {
+    this.db.transaction(() => {
+      apply();
+      this.saveMemorySnapshot(chatId, messageId);
+      this.db.prepare("INSERT INTO memory_receipts (chat_id, message_id, revision, predecessor) VALUES (?, ?, ?, ?)")
+        .run(chatId, messageId, revision, this.memoryPredecessor(chatId, messageId));
+    }).immediate();
+  }
+
   /** Remove every memory row belonging to a chat */
   purgeChatMemory(chatId: string): void {
     const tx = this.db.transaction(() => {
-      for (const t of ["facts", "relationship_stats", "commitments", "memory_cards", "core_memory", "entities", "memory_snapshots"]) {
+      for (const t of ["facts", "relationship_stats", "commitments", "memory_cards", "core_memory", "entities", "memory_snapshots", "memory_receipts"]) {
         this.db.prepare(`DELETE FROM ${t} WHERE chat_id = ?`).run(chatId);
       }
     });
@@ -1073,7 +1120,7 @@ export class FableStore {
       (this.db.prepare("SELECT id FROM app_chats").all() as Array<{ id: string }>).map((r) => r.id)
     );
     const referenced = new Set<string>();
-    for (const t of ["facts", "relationship_stats", "commitments", "memory_cards", "core_memory", "entities", "memory_snapshots"]) {
+    for (const t of ["facts", "relationship_stats", "commitments", "memory_cards", "core_memory", "entities", "memory_snapshots", "memory_receipts"]) {
       for (const r of this.db.prepare(`SELECT DISTINCT chat_id FROM ${t}`).all() as Array<{ chat_id: string }>) {
         referenced.add(r.chat_id);
       }

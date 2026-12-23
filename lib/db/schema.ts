@@ -103,6 +103,16 @@ CREATE TABLE IF NOT EXISTS core_memory (
   PRIMARY KEY (chat_id, character_id)
 );
 
+-- Completed memory turns store a revision digest, never a second transcript.
+CREATE TABLE IF NOT EXISTS memory_receipts (
+  chat_id TEXT NOT NULL,
+  message_id TEXT NOT NULL,
+  revision TEXT NOT NULL,
+  predecessor TEXT NOT NULL,
+  UNIQUE (chat_id, predecessor),
+  PRIMARY KEY (chat_id, message_id)
+);
+
 -- ─── Memory snapshots ──────────────────────────────────────────────────────
 -- Stats and core memory are current-state only, so branching a chat from an
 -- earlier message needs a record of what they were then. One row per message

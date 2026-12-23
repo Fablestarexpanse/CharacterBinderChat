@@ -38,7 +38,7 @@ test("a return before flush does not add a witness, even after JSON round-trip",
   state().toggleMemberPresence("return", "elias");
   store.setState({ chats: JSON.parse(JSON.stringify(state().chats)), activePersonaId: null });
   flushPendingExtraction();
-  const task = tasks.find(x => x.url === "/api/drawer/extract");
+  const task = tasks.find(x => x.url === "/api/drawer/settle");
   assert.equal(task.personaName, "Nora");
   assert.equal(task.messages[0].content, secret);
   assert.ok((await extractMemory(task)).ok);
@@ -54,9 +54,9 @@ test("one present member stays a group and a later batch cannot restamp the secr
   await generateAssistantReply("rolling", "elias");
   flushPendingExtraction();
   const jobs = tasks.filter(x => x.messages);
-  assert.equal(jobs.length, 4);
-  for (const job of jobs.slice(0, 2)) assert.deepEqual(job.participants?.map(p => p.id), ["june", "player"]);
-  for (const job of jobs.slice(2)) assert.deepEqual(job.messages.map(m => m.content), ["June looks anxious.", "I will wait by the door."]);
+  assert.equal(jobs.length, 2);
+  for (const job of jobs.slice(0, 1)) assert.deepEqual(job.participants?.map(p => p.id), ["june", "player"]);
+  for (const job of jobs.slice(1)) assert.deepEqual(job.messages.map(m => m.content), ["June looks anxious.", "I will wait by the door."]);
 });
 
 test("absent lead cannot speak or replace the sole present member on regenerate", async t => {
@@ -66,7 +66,7 @@ test("absent lead cannot speak or replace the sole present member on regenerate"
   await regenerateLastReply("lead");
   flushPendingExtraction();
   assert.equal(chat().messages.at(-1).characterId, "elias");
-  assert.deepEqual(tasks.filter(x => x.messages).map(x => x.characterId), ["elias", "elias"]);
+  assert.deepEqual(tasks.filter(x => x.messages).map(x => x.characterId), ["elias"]);
 });
 
 test("direct chat keeps its original task format and excludes lines after the settled reply", async t => {
@@ -96,8 +96,8 @@ test("unknown older group lines stay out of new tasks without erasing history or
   await generateAssistantReply("legacy", "elias");
   flushPendingExtraction();
   const jobs = tasks.filter(x => x.messages);
-  assert.equal(jobs.length, 4);
-  assert.equal(jobs.at(-1).mode, "reflect");
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].source.exchanges, 24);
   for (const job of jobs) {
     assert.deepEqual(job.messages.map(m => m.content), [secret, "I will wait by the door."]);
     assert.deepEqual(job.participants.map(p => p.id), ["june", "elias", "player"]);
@@ -113,4 +113,16 @@ test("a group without an eligible speaker sends no chat or memory request", asyn
   assert.equal(chat().messages.at(-1).error, true);
   assert.equal(globalThis.fetch.mock.callCount(), 0);
   assert.equal(tasks.length, 0);
+});
+
+test("an unsynced edit aborts the ongoing request while unrelated appends do not", async t => {
+  scene(t, "edit");
+  await generateAssistantReply("edit");
+  flushPendingExtraction();
+  const request = globalThis.fetch.mock.calls.find(call => call.arguments[0] === "/api/drawer/settle");
+  const { signal } = request.arguments[1];
+  state().addMessage("edit", { chatId: "edit", role: "user", content: "A later line." });
+  assert.equal(signal.aborted, false);
+  state().updateMessageContent("edit", chat().messages[0].id, "Changed.");
+  assert.equal(signal.aborted, true);
 });

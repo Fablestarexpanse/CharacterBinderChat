@@ -8,6 +8,7 @@
 // into a response. The whole pipeline used to live inside the route handler,
 // which left extraction with two homes depending on which drawer you meant.
 
+import { normPredicate } from "@/lib/db/predicates";
 import { getStore } from "@/lib/db";
 import type { FableStore } from "@/lib/db/store";
 import { callLLM, parseLLMJson } from "@/lib/llm/callers";
@@ -207,9 +208,9 @@ function writeStatChanges(
 }
 
 /** Returns the ids of older facts folded into a new one as restatements. */
-async function embedNewFacts(
-  store: FableStore, chatId: string, writtenFacts: number[]
-): Promise<number[]> {
+function applyEmbeddings(
+  store: FableStore, chatId: string, writtenFacts: number[], vectors: Map<string, Float32Array>
+): number[] {
   // ── Embed the new facts for semantic retrieval ────────────────────────
   // Best-effort: null when local embeddings are unavailable, and retrieval
   // falls back to lexical ranking for un-embedded facts.
@@ -220,11 +221,10 @@ async function embedNewFacts(
       const f = byId.get(id);
       return f ? `${f.subjectId} ${f.predicate} ${f.objectId ?? f.objectLiteral ?? ""}` : "";
     });
-    const vecs = await embedTexts(factTexts);
-    if (vecs) {
+    if (vectors.size) {
       const newIds = new Set(writtenFacts);
       writtenFacts.forEach((id, i) => {
-        const vec = vecs[i];
+        const vec = vectors.get(factTexts[i]);
         if (!vec) return;
         store.setFactEmbedding(chatId, id, vecToBuffer(vec));
         // Semantic dedupe: a restatement of an existing fact ("trusts Kael
@@ -344,6 +344,11 @@ export type ExtractionResult =
 export async function extractMemory(
   input: MemoryTaskRequest & { providerType: ProviderType }
 ): Promise<ExtractionResult> {
+  const prepared = await prepareExtraction(input);
+  return prepared.ok ? prepared.apply() : prepared;
+}
+
+export async function prepareExtraction(input: MemoryTaskRequest, contextCount = 0) {
   const {
     messages, chatId, characterId, characterName, personaName,
     providerType, providerBaseUrl, modelId, apiKey, participants,
@@ -353,19 +358,6 @@ export async function extractMemory(
 
   const store = getStore();
 
-  // Keep the "player" entity named after the active persona so the graph
-  // and the conversation labels agree on who the user is.
-  const player = store.getEntity(chatId, "player");
-  if (personaName && player && player.name !== personaName) {
-    store.insertEntity(chatId, { ...player, name: personaName });
-  } else if (personaName && !player) {
-    store.ensureEntity(chatId, "player", "character", personaName, "The user");
-  }
-
-  // The character must exist before the roster is built so the prompt can
-  // anchor on its real id
-  store.ensureEntity(chatId, characterId, "character", characterName ?? characterId);
-
   // Validated present-participant list (group chats). Facts extracted this
   // turn are witnessed by exactly these ids; empty = 1:1, facts are public.
   const present: Array<{ id: string; name: string }> = Array.isArray(participants)
@@ -374,16 +366,20 @@ export async function extractMemory(
           !!p && typeof p.id === "string" && typeof p.name === "string"
       )
     : [];
-  for (const p of present) {
-    store.ensureEntity(chatId, p.id, "character", p.name);
-  }
   const witnessIds = present.map((p) => p.id);
 
   const knownEntities = store.listEntities(chatId).map((e) => ({
     id: e.id, name: e.name, type: e.type,
   }));
+  // Include new participants in the prompt without mutating the graph before inference.
+  for (const { id, name } of [...present, { id: characterId, name: characterName ?? characterId }, { id: "player", name: personaName }]) {
+    if (!name) continue;
+    const existing = knownEntities.find(e => e.id === id);
+    if (!existing) knownEntities.push({ id, name, type: "character" });
+    else if (id === "player") existing.name = name;
+  }
   const prompt = buildExtractionPrompt({
-    messages,
+    messages, contextCount,
     characterName: characterName ?? characterId,
     characterId,
     userLabel: personaName ?? "User",
@@ -407,7 +403,7 @@ export async function extractMemory(
   // empty-object fallback here would make a model that can't emit JSON look
   // identical to a quiet conversation, and nothing would ever reach the DB.
   const extracted = parseLLMJson<RawExtraction | null>(rawText, null);
-  if (!extracted) {
+  if (!extracted || typeof extracted !== "object" || Array.isArray(extracted)) {
     console.warn("[drawer/extract] unparseable LLM output:", rawText.slice(0, 300));
     return {
       ok:       false as const,
@@ -423,42 +419,69 @@ export async function extractMemory(
     { id: "player",    name: personaName },
   ]);
 
-  const writtenEntities    = writeEntities(store, chatId, extracted, resolver);
-  const writtenFacts       = writeFacts(store, chatId, extracted, resolver, witnessIds);
-  const writtenStats       = writeStatChanges(store, chatId, extracted, resolver);
-  const foldedFacts        = await embedNewFacts(store, chatId, writtenFacts);
-  const writtenCommitments = writeCommitments(store, chatId, extracted, resolver);
-  resolveCommitments(store, chatId, extracted);
-  const writtenSharedLanguage        = writeSharedLanguage(store, chatId, extracted);
-
-  // ── Story clock ───────────────────────────────────────────────────────
-  // The in-fiction "now" — lets the prompt surface commitments whose moment
-  // has arrived. Only overwrite when the model actually saw a time.
-  store.ensureCoreMemory(chatId, characterId, characterName ?? characterId);
-  if (typeof extracted.story_time === "string" && extracted.story_time.trim() &&
-      extracted.story_time.trim().toLowerCase() !== "null") {
-    store.patchCoreMemory(chatId, characterId, { story_time: extracted.story_time.trim().slice(0, 120) });
+  // Prepare optional vectors outside the transaction. Only newly inserted facts use them.
+  for (const e of extracted.entities ?? []) {
+    if (e.id && e.name) resolver.aliasIfKnown(e.id, e.name);
   }
+  const texts = (extracted.facts ?? []).filter(f => f.subject && f.predicate && f.object)
+    .map(f => `${resolver.resolve(f.subject)} ${normPredicate(f.predicate)} ${resolver.resolve(f.object)}`);
+  const vecs = texts.length ? await embedTexts(texts) : null;
+  const vectors = new Map<string, Float32Array>();
+  vecs?.forEach((vec, i) => vectors.set(texts[i], vec));
 
-  // ── Mirror Drawer-2 stats into the Core Memory Block (Drawer 1) ────────
-  // Without this, relationship_with_user stays at its 50-neutral defaults
-  // and buildSystemPrompt never emits the [Relationship with User] line.
-  // Run unconditionally so pre-existing stat drift is backfilled too.
-  syncStatsToCore(chatId, characterId);
-  syncCommitmentsToCore(chatId, characterId, personaName ?? "the user");
+  return { ok: true as const, apply(): ExtractionResult {
+    // Keep the "player" entity named after the active persona so the graph
+    // and the conversation labels agree on who the user is.
+    const player = store.getEntity(chatId, "player");
+    if (personaName && player && player.name !== personaName) {
+      store.insertEntity(chatId, { ...player, name: personaName });
+    } else if (personaName && !player) {
+      store.ensureEntity(chatId, "player", "character", personaName, "The user");
+    }
 
-  return {
-    ok:          true,
-    entities:    writtenEntities,
-    facts:       writtenFacts,
-    // Older facts superseded because a new fact restated them
-    folded:      foldedFacts.length,
-    stats:       writtenStats,
-    commitments: writtenCommitments,
-    sharedLanguage:        writtenSharedLanguage,
-    // Which model-minted ids were folded onto existing entities. A large or
-    // growing list means the prompt's identity anchoring is losing.
-    remapped: resolver.remapped.map(([from, to]) => `${from}->${to}`),
-    rawModel: rawText.slice(0, 200) + (rawText.length > 200 ? "…" : ""),
-  };
+    // Persist the anchors used by the prompt only once the result is accepted.
+    store.ensureEntity(chatId, characterId, "character", characterName ?? characterId);
+
+    for (const p of present) {
+      store.ensureEntity(chatId, p.id, "character", p.name);
+    }
+    const writtenEntities    = writeEntities(store, chatId, extracted, resolver);
+    const writtenFacts       = writeFacts(store, chatId, extracted, resolver, witnessIds);
+    const writtenStats       = writeStatChanges(store, chatId, extracted, resolver);
+    const foldedFacts        = applyEmbeddings(store, chatId, writtenFacts, vectors);
+    const writtenCommitments = writeCommitments(store, chatId, extracted, resolver);
+    resolveCommitments(store, chatId, extracted);
+    const writtenSharedLanguage        = writeSharedLanguage(store, chatId, extracted);
+
+    // ── Story clock ───────────────────────────────────────────────────────
+    // The in-fiction "now" — lets the prompt surface commitments whose moment
+    // has arrived. Only overwrite when the model actually saw a time.
+    store.ensureCoreMemory(chatId, characterId, characterName ?? characterId);
+    if (typeof extracted.story_time === "string" && extracted.story_time.trim() &&
+        extracted.story_time.trim().toLowerCase() !== "null") {
+      store.patchCoreMemory(chatId, characterId, { story_time: extracted.story_time.trim().slice(0, 120) });
+    }
+
+    // ── Mirror Drawer-2 stats into the Core Memory Block (Drawer 1) ────────
+    // Without this, relationship_with_user stays at its 50-neutral defaults
+    // and buildSystemPrompt never emits the [Relationship with User] line.
+    // Run unconditionally so pre-existing stat drift is backfilled too.
+    syncStatsToCore(chatId, characterId);
+    syncCommitmentsToCore(chatId, characterId, personaName ?? "the user");
+
+    return {
+      ok:          true,
+      entities:    writtenEntities,
+      facts:       writtenFacts,
+      // Older facts superseded because a new fact restated them
+      folded:      foldedFacts.length,
+      stats:       writtenStats,
+      commitments: writtenCommitments,
+      sharedLanguage:        writtenSharedLanguage,
+      // Which model-minted ids were folded onto existing entities. A large or
+      // growing list means the prompt's identity anchoring is losing.
+      remapped: resolver.remapped.map(([from, to]) => `${from}->${to}`),
+      rawModel: rawText.slice(0, 200) + (rawText.length > 200 ? "…" : ""),
+    };
+  } };
 }

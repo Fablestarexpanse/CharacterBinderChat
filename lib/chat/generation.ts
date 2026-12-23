@@ -10,7 +10,7 @@ import { contactSettings, startPhoto, takePhotoMarkers } from "@/lib/chat/photos
 import { mayOfferPhotos } from "@/lib/media/contact";
 import { renderTemplate } from "@/lib/prompts/render";
 import { useFableStore } from "@/lib/store";
-import { getJson, sendJson } from "@/lib/api/client";
+import { getJson } from "@/lib/api/client";
 import { createChatProvider, resolveRouteCredentials } from "@/lib/providers/factory";
 import { buildSystemPrompt, estimateTokens } from "./promptBuilder";
 import { matchLoreEntries, booksForChat } from "./lorebook";
@@ -22,7 +22,7 @@ import { createGate } from "./extractionGate";
 import { speakerIsMissing } from "./references";
 import { useMemorySettings } from "@/lib/store/memorySettings";
 import { readAloudIfOn } from "@/lib/chat/speech";
-import type { Chat, Character, MessageRole, MemoryTaskRequest } from "@/lib/types";
+import type { Chat, Character, MessageRole, MemoryTaskRequest, MemorySource } from "@/lib/types";
 import type { CoreMemoryGetResponse } from "@/lib/api/dto";
 
 let abortController: AbortController | null = null;
@@ -577,7 +577,7 @@ function runExtraction(chatId: string, speakerId: string | undefined, messageId:
         ? {
             speaker: m.role === "user"
               ? persona?.name ?? "User"
-              : characters.find((c) => c.id === m.characterId)?.name ?? character.name,
+              : participants.find(p => p.id === m.characterId)?.name ?? character.name,
           }
         : {}),
     }));
@@ -603,51 +603,38 @@ function runExtraction(chatId: string, speakerId: string | undefined, messageId:
     background: { ollamaBaseUrl: providerSettings.ollama.baseUrl, utilityModel: providerSettings.ollama.utilityModel },
   };
 
-  // POST and return a readable error string (or null on success) so a
-  // model that can't emit JSON is visibly different from a quiet turn.
-  /**
-   * Fire one memory task and reduce it to an error string or null.
-   *
-   * `extra` carries the one field that differs between calls — the reflection
-   * pass is the same body with mode:"reflect" — which is what an inline copy
-   * of this was there for, with its own divergent message and no warning.
-   */
-  const post = (url: string, label: string, extra?: Partial<MemoryTaskRequest>): Promise<string | null> =>
-    sendJson("POST", url, { ...extractionBody, ...extra })
-      .then(() => null)
-      .catch((e: Error) => {
-        const msg = `${label}: ${e.message}`;
-        console.warn(`[${label}]`, msg);
-        return msg;
-      });
+  const source: MemorySource = {
+    messageId, exchanges, personaId: roster?.personaId,
+    lines: real.map(m => [m.id, m.characterId ?? null, m.channel ?? "scene"]),
+  };
 
-  // Episodic cadence: a scene card every ~8 exchanges, a reflection every ~24.
-  // Derived from message count so it needs no separate bookkeeping.
-  const calls: Array<Promise<string | null>> = [
-    post("/api/drawer/extract",           "extraction"),
-    post("/api/chat/core-memory/refresh", "core memory"),
-  ];
-  if (exchanges > 0 && exchanges % 8 === 0) {
-    calls.push(post("/api/drawer/episode", "episode"));
-  }
-  if (exchanges > 0 && exchanges % 24 === 0) {
-    calls.push(post("/api/drawer/episode", "reflection", { mode: "reflect" }));
-  }
+  // An edit may not have reached debounced state sync yet. Cancel this request
+  // immediately if its evidence changes locally. Later turns are independent.
+  const controller = new AbortController();
+  const unsubscribe = useFableStore.subscribe((next, prev) => {
+    if (next.chats === prev.chats) return;
+    const current = next.chats.find(c => c.id === chatId);
+    const window = current && settledWindow(current, messageId);
+    if (!window || window.exchanges !== exchanges || window.messages.length !== real.length ||
+        window.messages.some((m, i) => m.id !== real[i].id || m.content !== real[i].content ||
+          m.role !== real[i].role || m.characterId !== real[i].characterId || m.channel !== real[i].channel)) {
+      controller.abort();
+    }
+  });
 
-  Promise.all(calls)
-    .then(async (errors) => {
-      setLastExtractionError(errors.find((e) => e !== null) ?? null);
-      // Record the memory state this message produced so a branch from here can
-      // start from exactly it. Skipped after a failed extraction: a half-updated
-      // state is not worth preserving, and branching falls back to live values.
-      if (messageId && errors.every((e) => e === null)) {
-        await sendJson("POST", "/api/drawer/snapshot", { chatId, messageId })
-          .catch((e: Error) => console.warn("[snapshot]", e.message));
-      }
-      bumpExtraction();
-    })
-    .finally(() => {
-      extractionsInFlight--;
-      if (extractionsInFlight === 0) setIsExtracting(false);
-    });
+  void getJson("/api/drawer/settle", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...extractionBody, source }),
+    signal: controller.signal,
+  }).then(() => {
+    setLastExtractionError(null);
+    bumpExtraction();
+  }).catch((err: Error) => {
+    if (!controller.signal.aborted) setLastExtractionError(`memory: ${err.message}`);
+  }).finally(() => {
+    unsubscribe();
+    extractionsInFlight--;
+    if (extractionsInFlight === 0) setIsExtracting(false);
+  });
 }

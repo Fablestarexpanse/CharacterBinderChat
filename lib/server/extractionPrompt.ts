@@ -9,6 +9,7 @@ import { renderTemplate } from "@/lib/prompts/render";
 
 export interface ExtractionPromptInput {
   messages:       Array<{ role: MessageRole; content: string; speaker?: string }>;
+  contextCount?: number;
   characterName:  string;
   characterId:    string;
   /** Display name for the human side of the conversation */
@@ -22,14 +23,18 @@ export interface ExtractionPromptInput {
 }
 
 export function buildExtractionPrompt({
-  messages, characterName, characterId, userLabel, userId,
+  messages, contextCount = 0, characterName, characterId, userLabel, userId,
   knownEntities, participants,
 }: ExtractionPromptInput, template = promptDef("memory.extraction").template): string {
   // Group messages carry an explicit speaker label; 1:1 falls back to role
-  const conversation = messages
-    .slice(-12)
-    .map((m) => `${m.speaker ?? (m.role === "user" ? userLabel : characterName)}: ${m.content}`)
-    .join("\n\n");
+  const start = Math.max(0, messages.length - 12);
+  const lines = messages.slice(start)
+    .map((m) => `${m.speaker ?? (m.role === "user" ? userLabel : characterName)}: ${m.content}`);
+  if (contextCount > start) {
+    lines.splice(contextCount - start, 0, "[New evidence begins here]");
+    lines.unshift("[Already processed. Use only for context. Do not repeat changes.]");
+  }
+  const conversation = lines.join("\n\n");
 
   // ── Identity anchor ───────────────────────────────────────────────────────
   // The participants already have ids in the database. Without stating

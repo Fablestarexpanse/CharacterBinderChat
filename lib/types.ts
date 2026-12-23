@@ -393,11 +393,16 @@ export interface ProviderStatus {
 // these routes run format:"json" on backend defaults, and a roleplay
 // temperature or instruction would break structured output.
 
+export interface MemorySource {
+  messageId: string;
+  exchanges: number;
+  lines: Array<[id: string, characterId: string | null, channel: MessageChannel]>;
+  personaId?: string | null;
+}
+
 /**
- * What the client sends to the three memory-task routes (extract, episode and
- * core-memory/refresh). One builder in lib/chat/generation.ts produces it and
- * parseMemoryTaskRequest in lib/api/server.ts is the only thing that validates
- * it.
+ * Shared input for turn settlement and standalone memory routes. Settlement
+ * additionally checks source references against saved chat messages.
  */
 export interface MemoryTaskRequest {
   chatId:          string;
