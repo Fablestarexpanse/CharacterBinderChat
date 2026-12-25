@@ -140,7 +140,7 @@ export function ChatHeader() {
   );
 
   return (
-    <div className="flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-1.5 px-3 md:px-4 py-2 md:py-0 md:h-14 border-b border-[var(--border)] bg-[var(--card)] flex-shrink-0">
+    <div className="flex flex-wrap xl:flex-nowrap items-center gap-x-3 gap-y-1.5 px-3 md:px-4 py-2 xl:py-0 xl:h-14 border-b border-[var(--border)] bg-[var(--card)] flex-shrink-0">
       {/* Back to the chat list — clearing the active chat is what shows it */}
       <button
         onClick={() => setActiveChatId(null)}
@@ -151,8 +151,8 @@ export function ChatHeader() {
       </button>
 
       {/* Character info / group members with presence toggles */}
-      {/* Narrow screens: title on its own row, controls below */}
-      <div className="flex items-center gap-2.5 flex-1 min-w-0 basis-[calc(100%-2.5rem)] md:basis-auto">
+      {/* Below xl the side panels leave no room for one row: title on its own, controls below */}
+      <div className="flex items-center gap-2.5 flex-1 min-w-0 basis-[calc(100%-2.5rem)] xl:basis-auto">
         {memberIds.length >= 2 ? (
           <div className="flex items-center gap-1.5 min-w-0">
             {memberIds.map((id) => {
@@ -209,7 +209,7 @@ export function ChatHeader() {
       </div>
 
       {/* Model selector */}
-      <div className="flex items-center gap-2 min-w-0 flex-1 md:flex-none">
+      <div className="flex items-center gap-2 min-w-0 flex-1 xl:flex-none">
         <div className="relative flex items-center min-w-0">
           {loadingModels && (
             <Loader2 className="h-3 w-3 animate-spin text-[var(--muted-fg)] absolute left-2 pointer-events-none z-10" />
