@@ -10,6 +10,7 @@
 
 import type { FableStore } from "@/lib/db/store";
 import type { DbFact, DbMemoryCard } from "@/lib/db/models";
+import { knows } from "@/lib/db/audience";
 import { isDurableFact, isIdentityCoreFact } from "@/lib/db/predicates";
 import { embeddingRelevance } from "@/lib/llm/embeddings";
 import { contentWords, coverage } from "@/lib/text/overlap";
@@ -62,7 +63,7 @@ export function retrieveFactsForPrompt(
   // it was established. A group member who was out of the scene must not
   // "remember" what happened without them.
   const all = store.queryAllLiveFacts(chatId).filter(
-    (f) => f.knownTo.length === 0 || f.knownTo.includes(characterId)
+    (f) => knows(f.knownTo, characterId)
   );
 
   // Relevance: cosine similarity against the current exchange when both
@@ -164,15 +165,17 @@ export function retrieveFactsForPrompt(
 /**
  * Episodic memories to inject into the prompt: scene cards and reflections,
  * ranked by importance with a recency tiebreak, optionally boosted by
- * relevance to the current conversation.
+ * relevance to the current conversation. Only the character's own: filtered
+ * before the limit, so scenes they missed cannot crowd out ones they were in.
  */
 export function retrieveEpisodesForPrompt(
   store: FableStore,
   chatId: string,
+  characterId: string,
   { limit = 3, context = "", queryEmbedding = null }: RetrievalOptions = {}
 ): DbMemoryCard[] {
   // Bond cards (shared language) have their own retrieval path
-  const cards = store.listMemoryCards(chatId).filter((c) => !c.tags.includes("bond"));
+  const cards = store.listMemoryCards(chatId).filter((c) => !c.tags.includes("bond") && knows(c.knownTo, characterId));
   if (cards.length === 0) return [];
   const contextWords = contentWords(context);
   const vectors = queryEmbedding ? store.getEmbeddings(chatId, "memory_cards", cards.map((c) => c.id)) : null;

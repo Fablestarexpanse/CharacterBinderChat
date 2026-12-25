@@ -7,6 +7,7 @@
 
 import { promptTemplate } from "@/lib/server/prompts";
 import { getStore } from "@/lib/db";
+import { covers, knows } from "@/lib/db/audience";
 import { callLLM, parseLLMJson } from "@/lib/llm/callers";
 import { embedText, vecToBuffer } from "@/lib/llm/embeddings";
 import { episodePrompt, reflectPrompt } from "@/lib/server/episodePrompts";
@@ -41,12 +42,15 @@ export async function prepareEpisode(task: MemoryTaskRequest) {
   const mode = task.mode ?? "episode";
   const store = getStore();
   const userLabel = personaName ?? "the user";
+  // A scene belongs to whoever was in it, an understanding to the one who reached it
+  const witnesses = (task.participants ?? []).map((p) => p.id);
+  const knownTo = witnesses.length && mode === "reflect" ? [characterId, "player"] : witnesses;
 
   let prompt: string;
   if (mode === "reflect") {
     const facts = retrieveFactsForPrompt(store, chatId, characterId, { limit: 24 });
     const episodes = store.listMemoryCards(chatId)
-      .filter((c) => c.tags.includes("episode"))
+      .filter((c) => c.tags.includes("episode") && knows(c.knownTo, characterId))
       .slice(0, 10)
       .map((c) => `${c.title}: ${c.content}`);
     prompt = reflectPrompt(facts, episodes, characterName ?? characterId, userLabel, promptTemplate("memory.reflection"));
@@ -55,7 +59,7 @@ export async function prepareEpisode(task: MemoryTaskRequest) {
       .slice(-16)
       .map((m) => `${m.speaker ?? (m.role === "user" ? userLabel : characterName)}: ${m.content}`)
       .join("\n\n");
-    const entityIds = store.listEntities(chatId).map((e) => e.id);
+    const entityIds = store.listEntities(chatId).filter((e) => covers(e.knownTo, witnesses.length ? witnesses : [characterId])).map((e) => e.id);
     prompt = episodePrompt(conversation, characterName ?? characterId, userLabel, entityIds, promptTemplate("memory.episode"));
   }
 
@@ -85,7 +89,7 @@ export async function prepareEpisode(task: MemoryTaskRequest) {
     const known = new Set(store.listEntities(chatId).map(e => e.id));
     const ids = cards.map(({ vec, ...card }) => {
       if (!reflection) card.entityIds = card.entityIds.filter(id => known.has(id));
-      const id = store.insertMemoryCard(chatId, card);
+      const id = store.insertMemoryCard(chatId, { ...card, knownTo });
       if (vec) store.setCardEmbedding(chatId, id, vecToBuffer(vec));
       return id;
     });

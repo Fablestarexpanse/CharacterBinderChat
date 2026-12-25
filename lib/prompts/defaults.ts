@@ -25,6 +25,7 @@ export type PromptId =
   | "chat.outreach"
   | "chat.phone-call"
   | "chat.call-outreach"
+  | "chat.missed-scene"
   | "image.photo"
   | "image.describe"
   | "image.look-from-text"
@@ -111,6 +112,14 @@ export const PROMPTS: readonly PromptDef[] = [
       { name: "reason", required: true, description: "Why they are calling, from the story.", sample: "trust broke between you and they want to say something" },
       { name: "user_note", description: "Your status note, with its lead-in, or empty.", sample: " (they said: at work until six)" },
     ],
+  },
+  {
+    id: "chat.missed-scene",
+    title: "Speaking after missing something",
+    group: "Chat",
+    usedFor: "In a group, when a character speaks right after something was said while they were out: tells them they missed it, never what it was.",
+    template: `({{character_name}} was not there for what was said just before this and did not hear any of it. {{character_name}} is with {{user_label}} now. Write what {{character_name}} does or says next, without knowing or guessing what was missed.)`,
+    variables: [{ ...characterNameVar, required: true }, userLabelVar],
   },
   {
     id: "chat.photo-offer",

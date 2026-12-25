@@ -7,6 +7,7 @@
 // reaches the model ("[sent a photo: …]"). Without a reader, or if it fails,
 // the picture still goes and you can describe it yourself on the message.
 
+import { privateTo } from "@/lib/chat/attendance";
 import { useFableStore } from "@/lib/store";
 import { useUiStore } from "@/lib/store/ui";
 import { sendJson } from "@/lib/api/client";
@@ -70,7 +71,7 @@ async function readNow(chatId: string, messageId: string, attachmentId: string):
  * Send a picture, with or without words. The reply waits for the picture to be
  * read, so the character answers knowing what it shows.
  */
-export async function sendPicture(chatId: string, file: Blob, text: string, channel: MessageChannel, speakerId?: string): Promise<void> {
+export async function sendPicture(chatId: string, file: Blob, text: string, channel: MessageChannel, speakerId?: string, to?: string): Promise<void> {
   const ui = useUiStore.getState();
   if (ui.sendingPicture) throw new Error("A picture is still being sent.");
   // From the upload until the reply starts, sending, calling and outreach wait (they would answer without the picture)
@@ -81,11 +82,11 @@ export async function sendPicture(chatId: string, file: Blob, text: string, chan
     att.url = await uploadImage(file);
     flushPendingExtraction();
     messageId = useFableStore.getState().addMessage(chatId, {
-      chatId, role: "user", content: text.trim(), attachments: [att], ...(channel !== "scene" ? { channel } : {}),
+      chatId, role: "user", content: text.trim(), attachments: [att], ...(channel !== "scene" ? { channel } : {}), ...(to ? privateTo(to) : {}),
     });
     await readPicture(chatId, messageId, att.id);
   } finally {
     useUiStore.getState().setSendingPicture(false);
   }
-  await generateAssistantReply(chatId, speakerId);
+  await generateAssistantReply(chatId, to ?? speakerId);
 }

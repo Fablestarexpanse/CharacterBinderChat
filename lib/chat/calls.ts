@@ -10,6 +10,7 @@
 // outreach rules decide they reach out and `reachOutBy` says a call (a
 // character you allowed to call, about a rupture or a long silence).
 
+import { privateTo } from "@/lib/chat/attendance";
 import { useFableStore } from "@/lib/store";
 import { useUiStore, type CallState } from "@/lib/store/ui";
 import { generateAssistantReply, stopGeneration, type OutreachRequest } from "@/lib/chat/generation";
@@ -29,7 +30,7 @@ const setCall = (c: CallState | null) => useUiStore.getState().setCall(c);
 
 function logCall(chatId: string, characterId: string, byYou: boolean, event: CallEvent, outreach?: OutreachRequest) {
   useFableStore.getState().addMessage(chatId, {
-    chatId, role: byYou ? "user" : "assistant", content: "", characterId, channel: "call", callEvent: event,
+    chatId, role: byYou ? "user" : "assistant", content: "", characterId, channel: "call", callEvent: event, ...privateTo(characterId),
     // A call they made counts toward their daily limit and backoff, answered or not
     ...(outreach ? { outreach: { trigger: outreach.trigger, reason: outreach.reason } } : {}),
   });
@@ -113,7 +114,7 @@ export async function sayOnCall(text: string): Promise<void> {
   const cur = call();
   const t = text.trim();
   if (!cur || cur.phase !== "connected" || !t || useFableStore.getState().isGenerating || useUiStore.getState().sendingPicture) return;
-  useFableStore.getState().addMessage(cur.chatId, { chatId: cur.chatId, role: "user", content: t, channel: "call" });
+  useFableStore.getState().addMessage(cur.chatId, { chatId: cur.chatId, role: "user", content: t, channel: "call", ...privateTo(cur.characterId) });
   await generateAssistantReply(cur.chatId, cur.characterId);
 }
 

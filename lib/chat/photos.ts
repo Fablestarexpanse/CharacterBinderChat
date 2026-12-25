@@ -5,6 +5,7 @@
 // references, likeness workflow), stored as an asset, and remembered as a
 // dated fact so the character knows what they sent.
 
+import { privateTo } from "@/lib/chat/attendance";
 import { workflowsForLikeness } from "@/lib/chat/workflowNodes";
 import { useFableStore } from "@/lib/store";
 import { getJson, sendJson } from "@/lib/api/client";
@@ -121,6 +122,7 @@ async function photoNow(chatId: string, messageId: string, attachmentId: string,
   // Remembered like anything else: a dated fact the character can recall
   await sendJson("POST", "/api/drawer/facts", {
     chatId, subjectId: character.id, predicate: "sent_photo", objectLiteral: prompt.slice(0, 300), importance: 0.5,
+    ...(msg.attendance ? { knownTo: [...msg.attendance.memberIds, "player"] } : {}),
   }).catch((e: Error) => console.warn("[photo] could not record it in memory:", e.message));
 }
 
@@ -128,7 +130,7 @@ async function photoNow(chatId: string, messageId: string, attachmentId: string,
 export async function askForPhoto(chatId: string, character: Character, what: string, channel: "scene" | "text"): Promise<void> {
   const st = useFableStore.getState();
   const messageId = st.addMessage(chatId, {
-    chatId, role: "assistant", content: "", characterId: character.id, ...(channel === "text" ? { channel } : {}),
+    chatId, role: "assistant", content: "", characterId: character.id, ...(channel === "text" ? { channel, ...privateTo(character.id) } : {}),
   });
   await startPhoto(chatId, messageId, character, what.trim() || "a photo of themselves, right now");
 }

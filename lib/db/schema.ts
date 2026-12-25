@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS entities (
   name        TEXT    NOT NULL,
   description TEXT    NOT NULL DEFAULT '',
   created_at  INTEGER NOT NULL,
+  -- Who has heard of it. [] is everyone, here and in every known_to below
+  known_to    TEXT    NOT NULL DEFAULT '[]',
   PRIMARY KEY (chat_id, id)
 );
 
@@ -70,6 +72,7 @@ CREATE TABLE IF NOT EXISTS memory_cards (
   tags       TEXT    NOT NULL DEFAULT '[]',
   entity_ids TEXT    NOT NULL DEFAULT '[]',
   importance REAL    NOT NULL DEFAULT 0.5,
+  known_to   TEXT    NOT NULL DEFAULT '[]',
   embedding  BLOB,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
@@ -83,7 +86,8 @@ CREATE TABLE IF NOT EXISTS commitments (
   description TEXT    NOT NULL,
   status      TEXT    NOT NULL DEFAULT 'active' CHECK(status IN ('active','fulfilled','broken','forgotten')),
   created_at  INTEGER NOT NULL,
-  resolved_at INTEGER
+  resolved_at INTEGER,
+  known_to    TEXT    NOT NULL DEFAULT '[]'
 );
 
 CREATE INDEX IF NOT EXISTS idx_facts_subject ON facts(chat_id, subject_id);

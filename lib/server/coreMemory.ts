@@ -8,6 +8,7 @@
 // commitment labelling.
 
 import { getStore } from "@/lib/db";
+import { knows } from "@/lib/db/audience";
 
 /** Merge new Drawer-2 stats into the core memory relationship block */
 export function syncStatsToCore(chatId: string, characterId: string): void {
@@ -41,14 +42,15 @@ export function syncStatsToCore(chatId: string, characterId: string): void {
 
 /**
  * Mirror active commitments (both directions) into Core Memory so the prompt's
- * [Active Commitments] block is real. Character's own promises first.
+ * [Active Commitments] block is real. Character's own promises first, and only
+ * the ones they were there for.
  */
 export function syncCommitmentsToCore(chatId: string, characterId: string, personaLabel = "the user"): void {
   const store    = getStore();
   const existing = store.getCoreMemory(chatId, characterId);
   if (!existing) return;
 
-  const active = store.listAllCommitments(chatId, "active");
+  const active = store.listAllCommitments(chatId, "active").filter((c) => knows(c.knownTo, characterId));
   const mine   = active.filter((c) => c.promisorId === characterId);
   const theirs = active.filter((c) => c.promisorId !== characterId);
   // Third-party promisors render by display name, not raw entity id

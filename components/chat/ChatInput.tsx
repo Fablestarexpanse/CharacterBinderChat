@@ -28,7 +28,11 @@ import { comicSettings, makeComicPage } from "@/lib/chat/comic";
 import { sendPicture } from "@/lib/chat/userPictures";
 import { parseTextIntent } from "@/lib/chat/channel";
 import { askForPhoto, contactSettings } from "@/lib/chat/photos";
+import { isGroupChat, privateTo, textAudience } from "@/lib/chat/attendance";
 import { useUiStore } from "@/lib/store/ui";
+
+/** Picked in place of a person: the next text goes to everyone in the scene. */
+const EVERYONE = "*";
 
 export function ChatInput() {
   const { activeChatId, chats, characters, personas, activePersonaId, setActivePersona, addMessage, isGenerating: writing } = useFableStore();
@@ -42,11 +46,15 @@ export function ChatInput() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Group chats: who replies next. null = auto (name-mention, else round-robin)
-  const [nextSpeaker, setNextSpeaker] = useState<string | null>(null);
+  const [picked, setNextSpeaker] = useState<string | null>(null);
   const chat = chats.find((c) => c.id === activeChatId);
+  const nextSpeaker = picked && chat?.memberIds?.includes(picked) ? picked : null;
+  // In a group a text goes to one person, or to everyone here. null = everyone
+  const textTo = textMode && chat && picked !== EVERYONE ? textAudience(chat, nextSpeaker ?? undefined)?.[0] ?? null : null;
+  const textToName = characters.find((c) => c.id === textTo)?.name;
   // "Ask for a photo": a small row above the box. null = closed; the string is what you asked for.
   const [photoAsk, setPhotoAsk] = useState<{ open: boolean; what: string; allowed: boolean | null }>({ open: false, what: "", allowed: null });
-  const photoFrom = characters.find((c) => c.id === (nextSpeaker ?? chat?.characterId));
+  const photoFrom = characters.find((c) => c.id === (textTo ?? nextSpeaker ?? chat?.characterId));
   const activeCharacterName = photoFrom?.name;
   const openPhotoAsk = async () => {
     if (photoAsk.open) { setPhotoAsk({ open: false, what: "", allowed: null }); return; }
@@ -60,7 +68,10 @@ export function ChatInput() {
     setPhotoAsk({ open: false, what: "", allowed: null });
   };
   const present = chat ? presentMemberIds(chat) : [];
-  const isGroup = present.length >= 2;
+  const inGroup = !!chat && isGroupChat(chat);
+  const isGroup = present.length >= 2 || (textMode && inGroup);
+  // You can text someone who is out of the room
+  const choices = textMode && inGroup ? chat.memberIds! : present;
 
   // /image: the scene director is reading the chat and writing a visual prompt
   const [directing, setDirecting] = useState(false);
@@ -87,22 +98,24 @@ export function ChatInput() {
 
     // "I text Ronan "thinking of you"": a story line that is a text becomes the text itself,
     // and the box stays on texts for the rest of the conversation
-    const people = characters.filter((c) => (isGroup ? present.includes(c.id) : c.id === chat?.characterId));
+    const people = characters.filter((c) => (inGroup ? chat.memberIds!.includes(c.id) : c.id === chat?.characterId));
     const asText = parseTextIntent(userContent, people);
     if (asText) {
+      const to = asText.to ?? (picked === EVERYONE ? null : nextSpeaker ?? textAudience(chat!)?.[0]);
       if (!textMode) setTextMode(activeChatId, true);
-      addMessage(activeChatId, { chatId: activeChatId, role: "user", content: asText.text, channel: "text" });
-      generateAssistantReply(activeChatId, asText.to ?? nextSpeaker ?? undefined);
+      addMessage(activeChatId, { chatId: activeChatId, role: "user", content: asText.text, channel: "text", ...(to ? privateTo(to) : {}) });
+      if (inGroup && asText.to) setNextSpeaker(asText.to); // and so do the next ones
+      generateAssistantReply(activeChatId, to ?? undefined);
       return;
     }
-    addMessage(activeChatId, { chatId: activeChatId, role: "user", content: userContent, ...(textMode ? { channel: "text" as const } : {}) });
-    generateAssistantReply(activeChatId, nextSpeaker ?? undefined);
+    addMessage(activeChatId, { chatId: activeChatId, role: "user", content: userContent, ...(textMode ? { channel: "text" as const } : {}), ...(textTo ? privateTo(textTo) : {}) });
+    generateAssistantReply(activeChatId, textTo ?? nextSpeaker ?? undefined);
   };
 
   // Group scene: tap a character with an empty input to have them speak now
   const handleSpeakerTap = (id: string) => {
     if (!activeChatId || isGenerating) return;
-    if (!inputValue.trim()) {
+    if (!inputValue.trim() && !textMode) {
       generateAssistantReply(activeChatId, id);
     } else {
       setNextSpeaker((prev) => (prev === id ? null : id));
@@ -183,7 +196,7 @@ export function ChatInput() {
     dropPicture();
     setInputValue("");
     try {
-      await sendPicture(activeChatId, file, text, textMode ? "text" : "scene", nextSpeaker ?? undefined);
+      await sendPicture(activeChatId, file, text, textMode ? "text" : "scene", nextSpeaker ?? undefined, textTo ?? undefined);
     } catch (e) {
       setPictureError(e instanceof Error ? e.message : String(e));
     }
@@ -266,19 +279,20 @@ export function ChatInput() {
       {isGroup && (
         <div className="flex items-center gap-1.5 mb-2 px-1">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-fg)]">
-            Reply:
+            {textMode ? "Text:" : "Reply:"}
           </span>
           <button
-            onClick={() => setNextSpeaker(null)}
+            onClick={() => setNextSpeaker(textMode ? EVERYONE : null)}
+            title={textMode ? "Everyone in the scene gets it" : undefined}
             className={`rounded-full px-2 py-0.5 text-[11px] transition-colors cursor-pointer ${
-              nextSpeaker === null
+              (textMode ? textTo : nextSpeaker) === null
                 ? "bg-[var(--purple)] text-white"
                 : "bg-[var(--muted)] text-[var(--muted-fg)] hover:text-[var(--foreground)]"
             }`}
           >
-            Auto
+            {textMode ? "Everyone here" : "Auto"}
           </button>
-          {present.map((id) => {
+          {choices.map((id) => {
             const m = characters.find((c) => c.id === id);
             if (!m) return null;
             return (
@@ -286,9 +300,9 @@ export function ChatInput() {
                 key={id}
                 onClick={() => handleSpeakerTap(id)}
                 disabled={isGenerating}
-                title={inputValue.trim() ? `${m.name} replies to your message` : `${m.name} speaks now`}
+                title={textMode ? `Only ${m.name} gets it` : inputValue.trim() ? `${m.name} replies to your message` : `${m.name} speaks now`}
                 className={`flex items-center gap-1 rounded-full pl-0.5 pr-2 py-0.5 text-[11px] transition-colors cursor-pointer ${
-                  nextSpeaker === id
+                  (textMode ? textTo : nextSpeaker) === id
                     ? "bg-[var(--purple-light)] text-[var(--purple-fg)] ring-1 ring-[var(--purple)]"
                     : "bg-[var(--muted)] text-[var(--muted-fg)] hover:text-[var(--foreground)]"
                 }`}
@@ -359,7 +373,7 @@ export function ChatInput() {
               ? "Sending your picture…"
               : isGenerating
               ? "Generating response…"
-              : textMode ? "Text message…" : "Message… (try /image a cyberpunk alley at night)"
+              : textMode ? (textToName ? `Text ${textToName}…` : inGroup ? "Text everyone here…" : "Text message…") : "Message… (try /image a cyberpunk alley at night)"
           }
           disabled={isGenerating}
           rows={1}

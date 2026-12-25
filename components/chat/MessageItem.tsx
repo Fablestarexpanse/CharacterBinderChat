@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useFableStore } from "@/lib/store";
 import { callLength } from "@/lib/chat/channel";
+import { isGroupChat } from "@/lib/chat/attendance";
 import { useUiStore } from "@/lib/store/ui";
 import { branchChat } from "@/lib/chat/branch";
 import { regenerateLastReply, rereadAfterEdit } from "@/lib/chat/generation";
@@ -126,6 +127,9 @@ export function MessageItem({ message }: MessageItemProps) {
     );
   }
 
+  const onlyWith = chat && isGroupChat(chat) && message.attendance?.memberIds.length === 1
+    ? characters.find((c) => c.id === message.attendance!.memberIds[0])?.name : undefined;
+
   // Texts read like a phone: no name over each bubble, "Delivered" under your newest
   const lastUserText = isText && isUser && chat?.messages.findLast((m) => m.role === "user")?.id === message.id;
 
@@ -141,6 +145,8 @@ export function MessageItem({ message }: MessageItemProps) {
         <div className="flex items-baseline gap-2">
           {!isText && <span className="text-xs font-semibold text-[var(--foreground)]">{displayName}</span>}
           <span className="text-[10px] text-[var(--muted-fg)]">{formatTime(message.timestamp)}</span>
+          {/* A text in a group: who else can see it */}
+          {(isText || isCall) && onlyWith && <span className="text-[10px] text-[var(--muted-fg)]">{isUser ? `only to ${onlyWith}` : `${onlyWith}, only to you`}</span>}
         </div>
 
         {editing ? (

@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     const body  = await req.json();
     const store = getStore();
 
-    const { chatId, subjectId, predicate, objectId, objectLiteral, confidence, importance } = body as {
+    const { chatId, subjectId, predicate, objectId, objectLiteral, confidence, importance, knownTo } = body as {
       chatId:        string;
       subjectId:     string;
       predicate:     string;
@@ -67,6 +67,8 @@ export async function POST(req: NextRequest) {
       objectLiteral?:string | null;
       confidence?:   number;
       importance?:   number;
+      /** Who knows it, for something that happened in front of only some of a group */
+      knownTo?:      string[];
     };
 
     if (!chatId || !subjectId || !predicate) {
@@ -80,6 +82,9 @@ export async function POST(req: NextRequest) {
     }
     if (bad01(importance)) {
       return badRequest("importance must be a number between 0 and 1");
+    }
+    if (knownTo !== undefined && (!Array.isArray(knownTo) || knownTo.some((id) => typeof id !== "string"))) {
+      return badRequest("knownTo must be a list of ids");
     }
     if (objectLiteral !== undefined && objectLiteral !== null && typeof objectLiteral !== "string") {
       return badRequest("objectLiteral must be a string");
@@ -100,6 +105,7 @@ export async function POST(req: NextRequest) {
       objectLiteral: objectLiteral ?? null,
       confidence:    confidence    ?? 1.0,
       importance:    importance    ?? 0.8,
+      knownTo,
       // The user typing a fact is the one overruling a locked value
       respectLocks:  false,
     });

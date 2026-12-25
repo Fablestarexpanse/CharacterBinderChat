@@ -8,6 +8,7 @@
 // into a response. The whole pipeline used to live inside the route handler,
 // which left extraction with two homes depending on which drawer you meant.
 
+import { covers, overlaps, without } from "@/lib/db/audience";
 import { normPredicate } from "@/lib/db/predicates";
 import { getStore } from "@/lib/db";
 import type { FableStore } from "@/lib/db/store";
@@ -115,7 +116,7 @@ class EntityResolver {
 
 /** The extractor writes entities before facts so facts can reference them. */
 function writeEntities(
-  store: FableStore, chatId: string, extracted: RawExtraction, resolver: EntityResolver
+  store: FableStore, chatId: string, extracted: RawExtraction, resolver: EntityResolver, witnessIds: string[]
 ): string[] {
   // ── Write extracted entities ──────────────────────────────────────────
   // An entity whose name matches one already in the graph is not created;
@@ -124,11 +125,15 @@ function writeEntities(
   const writtenEntities: string[] = [];
   for (const e of extracted.entities ?? []) {
     if (!e.id || !e.name) continue;
-    if (resolver.aliasIfKnown(e.id, e.name)) continue; // folded onto an existing entity
+    const known = resolver.aliasIfKnown(e.id, e.name);
+    if (known) { // folded onto an existing entity, which these people have now heard of
+      store.ensureEntity(chatId, known, "character", e.name, "", witnessIds);
+      continue;
+    }
     // The model invents types; anything unrecognised becomes a character
     // rather than tripping the schema CHECK mid-pipeline.
     const type = isEntityType(e.type) ? e.type : "character";
-    store.ensureEntity(chatId, e.id, type, e.name, e.description ?? "");
+    store.ensureEntity(chatId, e.id, type, e.name, e.description ?? "", witnessIds);
     writtenEntities.push(e.id);
   }
   return writtenEntities;
@@ -156,11 +161,10 @@ function writeFacts(
       object:  resolver.resolve(raw.object),
     };
 
-    if (!store.getEntity(chatId, f.subject)) {
-      store.ensureEntity(chatId, f.subject, "character", f.subject);
-    }
+    store.ensureEntity(chatId, f.subject, "character", f.subject, "", witnessIds);
 
     const objectEntity = store.getEntity(chatId, f.object);
+    if (objectEntity) store.ensureEntity(chatId, f.object, objectEntity.type, objectEntity.name, "", witnessIds);
 
     const { factId, duplicate } = store.assertFact(chatId, {
       subjectId:     f.subject,
@@ -178,13 +182,14 @@ function writeFacts(
 }
 
 function writeStatChanges(
-  store: FableStore, chatId: string, extracted: RawExtraction, resolver: EntityResolver
+  store: FableStore, chatId: string, extracted: RawExtraction, resolver: EntityResolver, witnessIds: string[]
 ): string[] {
   // ── Write stat changes ────────────────────────────────────────────────
 
   // Relationship stats only — mood lives in Drawer 1 (VAD), and letting the
   // model write a "mood" stat row produced a stray -11 in the Tilly soak.
   const writtenStats: string[] = [];
+  const missedIt = witnessIds.length ? store.memberIds(chatId).filter((id) => !witnessIds.includes(id)) : [];
 
   for (const rawSc of extracted.stat_changes ?? []) {
     if (!rawSc.observer || !rawSc.target || !isWritableStatName(rawSc.stat)) continue;
@@ -199,8 +204,11 @@ function writeStatChanges(
       target:   resolver.resolve(rawSc.target),
     };
 
-    store.ensureEntity(chatId, sc.observer, "character", sc.observer);
-    store.ensureEntity(chatId, sc.target,   "character", sc.target);
+    // Nobody's feelings change over a scene they were not in
+    if (missedIt.includes(sc.observer)) continue;
+
+    store.ensureEntity(chatId, sc.observer, "character", sc.observer, "", witnessIds);
+    store.ensureEntity(chatId, sc.target,   "character", sc.target, "", witnessIds);
     store.deltaStat(chatId, sc.observer, sc.target, sc.stat, sc.delta);
     writtenStats.push(`${sc.observer}->${sc.target}:${sc.stat}(${sc.delta > 0 ? "+" : ""}${sc.delta})`);
   }
@@ -236,9 +244,9 @@ function applyEmbeddings(
         // timeline reads forward either way.
         const f = byId.get(id);
         if (f) {
-          const dup = store.findSimilarLiveFact(chatId, f.subjectId, f.predicate, vec, newIds);
+          const dup = store.findSimilarLiveFact(chatId, f.subjectId, f.predicate, vec, newIds, f.knownTo);
           if (dup !== null) {
-            store.supersedeFact(chatId, dup.id, id);
+            store.replaceFactFor(chatId, dup, id);
             store.raiseFactImportance(chatId, id, dup.importance);
             foldedFacts.push(dup.id);
           }
@@ -259,7 +267,7 @@ function isRestatement(incoming: string, existing: string): boolean {
 }
 
 function writeCommitments(
-  store: FableStore, chatId: string, extracted: RawExtraction, resolver: EntityResolver
+  store: FableStore, chatId: string, extracted: RawExtraction, resolver: EntityResolver, witnessIds: string[]
 ): string[] {
   // ── Write commitments ─────────────────────────────────────────────────
   // Promises are what players most expect a character to hold onto; the
@@ -271,15 +279,20 @@ function writeCommitments(
     if (!text(rawC?.promisor) || !text(rawC?.description)) continue;
     const promisor = resolver.resolve(text(rawC.promisor));
     const promisee = text(rawC.promisee) ? resolver.resolve(text(rawC.promisee)) : undefined;
-    store.ensureEntity(chatId, promisor, "character", promisor);
-    if (promisee) store.ensureEntity(chatId, promisee, "character", promisee);
+    store.ensureEntity(chatId, promisor, "character", promisor, "", witnessIds);
+    if (promisee) store.ensureEntity(chatId, promisee, "character", promisee, "", witnessIds);
 
-    // Dedup among the promisor's active commitments
-    const dup = store.listAllCommitments(chatId, "active")
-      .some((c) => c.promisorId === promisor && isRestatement(rawC.description, c.description));
-    if (dup) continue;
+    // Dedup among the promisor's active commitments. Heard by someone new, it
+    // is written again for them alone, so each person holds it once.
+    let newTo: string[] | null = witnessIds;
+    for (const c of store.listAllCommitments(chatId, "active")) {
+      if (!newTo) break;
+      if (c.promisorId !== promisor || !isRestatement(rawC.description, c.description)) continue;
+      newTo = covers(c.knownTo, newTo) ? null : newTo.length ? without(newTo, c.knownTo) : newTo;
+    }
+    if (!newTo) continue;
 
-    store.insertCommitment(chatId, promisor, rawC.description.trim(), promisee);
+    store.insertCommitment(chatId, promisor, rawC.description.trim(), promisee, newTo);
     writtenCommitments.push(rawC.description.trim());
   }
   return writtenCommitments;
@@ -287,7 +300,7 @@ function writeCommitments(
 
 /** Close out commitments the scene fulfilled or broke. */
 function resolveCommitments(
-  store: FableStore, chatId: string, extracted: RawExtraction
+  store: FableStore, chatId: string, extracted: RawExtraction, witnessIds: string[]
 ): void {
   for (const res of extracted.resolved_commitments ?? []) {
     if (!text(res?.match) || !["fulfilled", "broken"].includes(text(res.status))) continue;
@@ -296,20 +309,26 @@ function resolveCommitments(
     // Coverage, not Jaccard: the model quotes a fragment of a longer promise,
     // so what matters is how much of the fragment the commitment contains —
     // scoring symmetrically would penalise the commitment for being longer.
-    const active = store.listAllCommitments(chatId, "active");
-    let best: { id: number; score: number } | null = null;
+    const active = store.listAllCommitments(chatId, "active").filter((c) => overlaps(c.knownTo, witnessIds));
+    let best: { c: (typeof active)[number]; score: number } | null = null;
     for (const c of active) {
       const score = coverage(words, contentWords(c.description));
-      if (score >= 0.5 && (!best || score > best.score)) best = { id: c.id, score };
+      if (score >= 0.5 && (!best || score > best.score)) best = { c, score };
     }
     if (best) {
-      store.updateCommitmentStatus(chatId, best.id, res.status as "fulfilled" | "broken");
+      // The same promise may be held separately by people who heard it at different times
+      const { promisorId, description } = best.c;
+      for (const c of active) {
+        if (c.promisorId === promisorId && c.description === description) {
+          store.resolveCommitmentFor(chatId, c, res.status as "fulfilled" | "broken", witnessIds);
+        }
+      }
     }
   }
 }
 
 function writeSharedLanguage(
-  store: FableStore, chatId: string, extracted: RawExtraction
+  store: FableStore, chatId: string, extracted: RawExtraction, witnessIds: string[]
 ): string[] {
   // ── Shared language ───────────────────────────────────────────────────
   // Running gags / nicknames / rituals. upsert: a re-mention reinforces the
@@ -319,7 +338,7 @@ function writeSharedLanguage(
   for (const entry of extracted.shared_language ?? []) {
     if (!text(entry?.text)) continue;
     const kind = validKinds.includes(text(entry.kind)) ? text(entry.kind) : "phrase";
-    const { reinforced } = store.upsertSharedLanguageCard(chatId, kind, entry.text.trim());
+    const { reinforced } = store.upsertSharedLanguageCard(chatId, kind, entry.text.trim(), witnessIds);
     writtenSharedLanguage.push(`${kind}:${entry.text.trim().slice(0, 40)}${reinforced ? " (reinforced)" : ""}`);
   }
   return writtenSharedLanguage;
@@ -368,7 +387,11 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
     : [];
   const witnessIds = present.map((p) => p.id);
 
-  const knownEntities = store.listEntities(chatId).map((e) => ({
+  // The prompt lists only names everyone present has heard. The resolver knows
+  // them all, so a hidden one that is named again is still the same entity.
+  const allEntities = store.listEntities(chatId);
+  const knownEntities = allEntities
+    .filter((e) => covers(e.knownTo, witnessIds.length ? witnessIds : [characterId])).map((e) => ({
     id: e.id, name: e.name, type: e.type,
   }));
   // Include new participants in the prompt without mutating the graph before inference.
@@ -414,7 +437,7 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
 
   // ── Resolve model-minted ids onto existing entities ───────────────────
 
-  const resolver = new EntityResolver(knownEntities, [
+  const resolver = new EntityResolver([...knownEntities, ...allEntities], [
     { id: characterId, name: characterName ?? characterId },
     { id: "player",    name: personaName },
   ]);
@@ -445,13 +468,13 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
     for (const p of present) {
       store.ensureEntity(chatId, p.id, "character", p.name);
     }
-    const writtenEntities    = writeEntities(store, chatId, extracted, resolver);
+    const writtenEntities    = writeEntities(store, chatId, extracted, resolver, witnessIds);
     const writtenFacts       = writeFacts(store, chatId, extracted, resolver, witnessIds);
-    const writtenStats       = writeStatChanges(store, chatId, extracted, resolver);
+    const writtenStats       = writeStatChanges(store, chatId, extracted, resolver, witnessIds);
     const foldedFacts        = applyEmbeddings(store, chatId, writtenFacts, vectors);
-    const writtenCommitments = writeCommitments(store, chatId, extracted, resolver);
-    resolveCommitments(store, chatId, extracted);
-    const writtenSharedLanguage        = writeSharedLanguage(store, chatId, extracted);
+    const writtenCommitments = writeCommitments(store, chatId, extracted, resolver, witnessIds);
+    resolveCommitments(store, chatId, extracted, witnessIds);
+    const writtenSharedLanguage        = writeSharedLanguage(store, chatId, extracted, witnessIds);
 
     // ── Story clock ───────────────────────────────────────────────────────
     // The in-fiction "now" — lets the prompt surface commitments whose moment

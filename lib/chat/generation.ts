@@ -4,7 +4,7 @@
 // a time; isGenerating lives in the store so every component sees it, while
 // the AbortController stays module-local (not serialisable).
 
-import { cleanChannelReply, hasHistoryContent, historyContent, replyChannel } from "@/lib/chat/channel";
+import { cleanChannelReply, hasHistoryContent, historyContent } from "@/lib/chat/channel";
 import { clientPromptTemplate } from "@/lib/chat/promptOverrides";
 import { contactSettings, startPhoto, takePhotoMarkers } from "@/lib/chat/photos";
 import { mayOfferPhotos } from "@/lib/media/contact";
@@ -17,7 +17,7 @@ import { matchLoreEntries, booksForChat } from "./lorebook";
 import { resolveGeneration } from "./settings";
 import { fitHistoryToBudget } from "./tokenBudget";
 import { recordSentPrompt } from "./sentPrompts";
-import { isGroupChat, presentMemberIds, settledWindow } from "./attendance";
+import { heard, isGroupChat, isPrivateLine, presentMemberIds, privateLine, privateTo, replyMode, settledWindow, visibleTo } from "./attendance";
 import { createGate } from "./extractionGate";
 import { speakerIsMissing } from "./references";
 import { useMemorySettings } from "@/lib/store/memorySettings";
@@ -124,6 +124,10 @@ function pickSpeaker(chat: Chat, characters: Character[], present: string[]): st
 /** Who would answer next, for a prompt preview. Same rule generation uses. */
 export function nextSpeakerId(chat: Chat, characters: Character[], requested?: string): string | undefined {
   if (!isGroupChat(chat)) return chat.characterId;
+  // Your last line was a text or call to one person: they answer it, in the room or not
+  const reached = privateLine(chat);
+  if (reached && (!requested || requested === reached) && chat.memberIds?.includes(reached) &&
+      characters.some((c) => c.id === reached)) return reached;
   const present = presentMemberIds(chat, characters);
   if (requested && present.includes(requested)) return requested;
   return present.length <= 1 ? present[0] : pickSpeaker(chat, characters, present);
@@ -166,9 +170,13 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   const providerId = chat.providerId ?? "ollama";
   const modelId    = chat.modelId    ?? "llama3.2:latest";
 
+  // Only what this character saw or heard. Taken before any window below is cut,
+  // so a scene they missed reaches neither the prompt nor what is searched for it.
+  const seen = visibleTo(chat, character?.id);
+
   // ── Fetch Core Memory (Drawer 1) + Drawer 2 known facts ────────────────
   // The last few turns act as the relevance signal for fact retrieval
-  const recentText = chat.messages.slice(-3).map((m) => m.content).join(" ");
+  const recentText = seen.slice(-3).map((m) => m.content).join(" ");
   const { coreMemory, knownFacts, episodes, insights, sharedLanguage } = character
     ? await fetchCoreMemory(chatId, character.id, character.name, recentText)
     : NO_MEMORY;
@@ -183,7 +191,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   // Lorebook entries fire on keywords in the recent turns — a wider window
   // than fact retrieval so lore doesn't flicker out one exchange after its
   // subject was raised.
-  const loreScanText = chat.messages.slice(-6).map((m) => m.content).join("\n");
+  const loreScanText = seen.slice(-6).map((m) => m.content).join("\n");
   const lore = matchLoreEntries(booksForChat(store.lorebooks, chat), loreScanText);
   // A chat-builder scenario snapshot overrides the character sheet's own
   const promptCharacter = character && chat.scenarioText
@@ -210,7 +218,8 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   }
 
   // Answering a text, or talking on a call: say so, in the user's editable words (Settings → Prompts)
-  const way = outreach ? outreach.channel ?? "text" : replyChannel(chat.messages);
+  const { apart, channel } = replyMode(chat, character?.id);
+  const way = outreach ? outreach.channel ?? "text" : channel;
   if ((way === "text" || way === "call") && character) {
     systemPrompt += "\n\n" + renderTemplate(await clientPromptTemplate(way === "call" ? "chat.phone-call" : "chat.text-message"), {
       character_name: character.name, user_label: persona?.name ?? "User",
@@ -226,9 +235,11 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
       .map((id) => store.characters.find((c) => c.id === id)?.name)
       .filter(Boolean);
     systemPrompt +=
+      // On the phone with you alone, they are not in the room with the others
+      (apart ? `\n\n[Scene]\nThis is between ${character.name} and ${persona?.name ?? "User"} alone. Nobody else can see or hear it.` :
       `\n\n[Scene]\nThis is a group scene. Also present:\n` +
       othersHere.map((c) => `  - ${c.name}: ${c.description.slice(0, 160)}`).join("\n") +
-      (away.length ? `\nNot currently present (do not have them act): ${away.join(", ")}` : "") +
+      (away.length ? `\nNot currently present (do not have them act): ${away.join(", ")}` : "")) +
       `\nOther characters' lines appear in the conversation prefixed with their name. ` +
       `Speak and act ONLY as ${character.name} — never write dialogue or actions for anyone else.`;
   }
@@ -243,7 +254,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
       : store.characters.find((c) => c.id === m.characterId)?.name ?? "Narrator";
   // Texts are marked "(by text)" and attachments described ("[sent a photo: …]"),
   // so the model knows how each line arrived and what was shown.
-  const fullHistory: Array<{ role: MessageRole; content: string }> = chat.messages
+  const fullHistory: Array<{ role: MessageRole; content: string }> = seen
     .filter((m) => hasHistoryContent(m) && !m.imageJobId && !m.error)
     .map((m) => {
       const content = historyContent(m);
@@ -253,6 +264,14 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
         ? { role: "assistant" as MessageRole, content }
         : { role: "user" as MessageRole, content: `${speakerLabel(m)}: ${content}` };
     });
+  // Someone asked to speak right after a scene they missed would answer an old
+  // line as if it had just been said. A private text is not mentioned at all.
+  const latest = chat.messages.findLast((m) => hasHistoryContent(m) && !m.imageJobId && !m.error && !isPrivateLine(m));
+  if (isGroup && character && !apart && latest && !heard(latest, character.id)) {
+    fullHistory.push({ role: "user", content: renderTemplate(await clientPromptTemplate("chat.missed-scene"), {
+      character_name: character.name, user_label: persona?.name ?? "User",
+    }) });
+  }
   // ── Prefill ─────────────────────────────────────────────────────────────
   // A trailing assistant turn is how every backend here expresses "continue
   // from this" — the reply comes back as the continuation, not a fresh turn.
@@ -360,7 +379,9 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
     // ── Create placeholder assistant message + stream into it ───────────────
     // Seeded with the prefill so the bubble reads correctly from the first
     // frame — the model continues it rather than repeating it.
-    const channel = replyChannel(useFableStore.getState().chats.find((c) => c.id === chatId)?.messages ?? []);
+    const now = useFableStore.getState().chats.find((c) => c.id === chatId) ?? chat;
+    const heardNow = visibleTo(now, character?.id);
+    const { apart, channel } = replyMode(now, character?.id);
     assistantMsgId = store.addMessage(chatId, {
       chatId,
       role:        "assistant",
@@ -369,6 +390,7 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
       // Reaching out happens apart: a text, or a call they made; it says why
       ...(outreach ? { channel: outreach.channel ?? ("text" as const) } : channel !== "scene" ? { channel } : {}),
       ...(outreach ? { outreach: { trigger: outreach.trigger, reason: outreach.reason } } : {}),
+      ...(apart && character ? privateTo(character.id) : {}),
     });
     // Provenance: record exactly which memory was injected into this reply's
     // prompt, so the message can answer "why did you say that?"
@@ -408,7 +430,7 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
       );
       // A text or call reply must not open with the history's "(by text)" label or an echo of your message
       if (channel !== "scene" || outreach) {
-        const lastUser = [...(useFableStore.getState().chats.find((c) => c.id === chatId)?.messages ?? [])].reverse().find((m) => m.role === "user" && !m.error);
+        const lastUser = heardNow.findLast((m) => m.role === "user" && !m.error);
         const cleaned = cleanChannelReply(accumulated, lastUser?.content ?? "");
         if (cleaned !== accumulated) { accumulated = cleaned; store.updateMessageContent(chatId, assistantMsgId, cleaned); }
       }

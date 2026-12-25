@@ -10,7 +10,7 @@ import type {
 // nullable here.
 
 interface EntityRow {
-  id: string; type: string; name: string; description: string | null; created_at: number;
+  id: string; type: string; name: string; description: string | null; created_at: number; known_to: string | null;
 }
 interface FactRow {
   id: number; subject_id: string; predicate: string;
@@ -27,11 +27,11 @@ interface StatRow {
 interface MemoryCardRow {
   id: number; title: string; content: string;
   tags: string | null; entity_ids: string | null; importance: number | null;
-  created_at: number; updated_at: number;
+  created_at: number; updated_at: number; known_to: string | null;
 }
 interface CommitmentRow {
   id: number; promisor_id: string; promisee_id: string | null;
-  description: string; status: string; created_at: number; resolved_at: number | null;
+  description: string; status: string; created_at: number; resolved_at: number | null; known_to: string | null;
 }
 
 // A JSON column that fails to parse means a corrupted row, not a crash: the
@@ -54,6 +54,7 @@ export function rowToEntity(raw: unknown): DbEntity {
     name:        r.name,
     description: r.description ?? "",
     createdAt:   r.created_at,
+    knownTo:    parseJsonArray(r.known_to),
   };
 }
 
@@ -102,6 +103,7 @@ export function rowToMemoryCard(raw: unknown): DbMemoryCard {
     importance: r.importance ?? 0.5,
     createdAt:  r.created_at,
     updatedAt:  r.updated_at,
+    knownTo:    parseJsonArray(r.known_to),
   };
 }
 
@@ -115,5 +117,6 @@ export function rowToCommitment(raw: unknown): DbCommitment {
     status:      r.status as CommitmentStatus,
     createdAt:   r.created_at,
     resolvedAt:  r.resolved_at ?? null,
+    knownTo:    parseJsonArray(r.known_to),
   };
 }

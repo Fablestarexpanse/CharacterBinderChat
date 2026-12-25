@@ -57,3 +57,7 @@ inspector's **Character** tab. Personas are global, not per chat.
 
 **Groups** (sidebar) puts several characters in one scene. Pick who replies next, or leave it to choose. Toggle who is
 present: a character only remembers what happened while they were there.
+
+Each character only knows what was said while they were there, or what they were told later. Switch to texts and the
+Reply row becomes **Text**: pick one person, even someone who is away, and only they see it. **Everyone here** sends it
+to the whole scene.

@@ -10,6 +10,7 @@ import {
   rowToEntity, rowToFact, rowToStat, rowToMemoryCard, rowToCommitment,
 } from "./rows";
 import { isSingleValued, normPredicate, predicateFamily } from "./predicates";
+import { covers, knows, overlaps, union, without } from "./audience";
 import { bufferToVec, cosine } from "@/lib/llm/embeddings";
 import { contentWords, jaccard, normalizeText } from "@/lib/text/overlap";
 import type { PersistedAppState } from "@/lib/types";
@@ -112,6 +113,8 @@ export class FableStore {
     // extraction cannot supersede it
     addCol("facts", "pinned", "pinned INTEGER NOT NULL DEFAULT 0");
     addCol("facts", "locked", "locked INTEGER NOT NULL DEFAULT 0");
+    // Who a memory belongs to in a group. Older rows stay known to everyone
+    for (const t of ["entities", "memory_cards", "commitments"]) addCol(t, "known_to", "known_to TEXT NOT NULL DEFAULT '[]'");
     // What a settled turn read and changed, so it can be taken back
     addCol("memory_receipts", "lines", "lines TEXT");
     addCol("memory_receipts", "undo",  "undo TEXT");
@@ -154,30 +157,39 @@ export class FableStore {
   // All memory operations are scoped by chatId: each chat is its own story.
 
   /** INSERT OR REPLACE — overwrites the name and description of an existing row. */
-  insertEntity(chatId: string, entity: Omit<DbEntity, "createdAt"> & { createdAt?: number }): void {
+  insertEntity(chatId: string, entity: Omit<DbEntity, "createdAt" | "knownTo"> & { createdAt?: number; knownTo?: string[] }): void {
     const createdAt = entity.createdAt ?? now();
     this.db
       .prepare(
-        `INSERT OR REPLACE INTO entities (chat_id, id, type, name, description, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)`
+        `INSERT OR REPLACE INTO entities (chat_id, id, type, name, description, created_at, known_to)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
       )
-      .run(chatId, entity.id, entity.type, entity.name, entity.description ?? "", createdAt);
+      .run(chatId, entity.id, entity.type, entity.name, entity.description ?? "", createdAt, JSON.stringify(entity.knownTo ?? []));
   }
 
   /**
    * Get-or-create: returns the existing row untouched when the id is already
    * present. Use insertEntity to overwrite an entity's name or description.
+   * `knownTo` is who heard of it now: they are added to those who already had.
    */
   ensureEntity(
     chatId: string,
     id: string,
     type: EntityType,
     name: string,
-    description = ""
+    description = "",
+    knownTo: string[] = []
   ): DbEntity {
     const existing = this.getEntity(chatId, id);
-    if (existing) return existing;
-    const e: DbEntity = { id, type, name, description, createdAt: now() };
+    if (existing) {
+      if (!covers(existing.knownTo, knownTo)) {
+        existing.knownTo = union(existing.knownTo, knownTo);
+        this.db.prepare("UPDATE entities SET known_to = ? WHERE chat_id = ? AND id = ?")
+          .run(JSON.stringify(existing.knownTo), chatId, id);
+      }
+      return existing;
+    }
+    const e: DbEntity = { id, type, name, description, createdAt: now(), knownTo };
     this.insertEntity(chatId, e);
     return e;
   }
@@ -351,11 +363,12 @@ export class FableStore {
     predicate:  string,
     vec:        Float32Array,
     excludeIds: Set<number>,
+    knownTo:    string[] = [],
     threshold = 0.92
   ): DbFact | null {
     const family = predicateFamily(predicate);
     for (const f of this.queryFacts(chatId, subjectId)) {
-      if (excludeIds.has(f.id)) continue;
+      if (excludeIds.has(f.id) || !overlaps(f.knownTo, knownTo)) continue;
       const other = this.getFactEmbedding(chatId, f.id);
       if (!other) continue;
       const sim = cosine(vec, other);
@@ -388,6 +401,11 @@ export class FableStore {
    *
    * `duplicate` means an equivalent live fact already existed; nothing was
    * written and `factId` is that existing fact.
+   *
+   * In a group all of this is per audience (`knownTo`). Someone who was not
+   * there keeps believing the old value, and hearing a fact others already knew
+   * writes it afresh for all of them. Rows are never re-addressed in place: a
+   * branch cut by row id must not show who was told later.
    */
   assertFact(chatId: string, fact: {
     subjectId:     string;
@@ -412,12 +430,14 @@ export class FableStore {
     // One query serves both the duplicate check and the supersession scan
     const existing = this.queryFacts(chatId, fact.subjectId);
 
-    const duplicate = existing.find((ex) => sameFamily(ex.predicate) && keyOf(ex) === objectKey);
+    const audience  = fact.knownTo ?? [];
+    const said      = existing.filter((ex) => sameFamily(ex.predicate) && keyOf(ex) === objectKey);
+    const duplicate = said.find((ex) => covers(ex.knownTo, audience));
     if (duplicate) return { factId: duplicate.id, duplicate: true, superseded: [] };
 
     const respectLocks = fact.respectLocks ?? true;
     const conflicting = isSingleValued(fact.predicate)
-      ? existing.filter((ex) => sameFamily(ex.predicate) && keyOf(ex) !== objectKey)
+      ? existing.filter((ex) => sameFamily(ex.predicate) && keyOf(ex) !== objectKey && overlaps(ex.knownTo, audience))
       : [];
     // A locked value for a single-valued predicate wins outright. Reported as a
     // duplicate so callers (the extractor) skip it exactly as they skip a repeat
@@ -426,12 +446,51 @@ export class FableStore {
     if (lockedWinner) {
       return { factId: lockedWinner.id, duplicate: true, superseded: [], blockedByLock: true };
     }
-    const toSupersede = conflicting;
+    const toSupersede = [...said, ...conflicting];
 
-    const factId = this.insertFact(chatId, { ...fact, predicate: normPredicate(fact.predicate) });
-    for (const old of toSupersede) this.supersedeFact(chatId, old.id, factId, undefined, true);
+    const factId = this.insertFact(chatId, {
+      ...fact, predicate: normPredicate(fact.predicate),
+      knownTo:    said.reduce((all, ex) => union(all, ex.knownTo), audience),
+      importance: Math.max(fact.importance ?? 0.5, ...said.map((ex) => ex.importance)),
+    });
+    // The same fact told to more people keeps your pin and lock
+    if (said.length) {
+      this.db.prepare("UPDATE facts SET pinned = ?, locked = ? WHERE id = ?")
+        .run(said.some((ex) => ex.pinned) ? 1 : 0, said.some((ex) => ex.locked) ? 1 : 0, factId);
+    }
+    for (const old of toSupersede) this.replaceFactFor(chatId, old, factId, true);
 
     return { factId, duplicate: false, superseded: toSupersede.map((f) => f.id) };
+  }
+
+  /** Character ids in a group chat, [] for a direct one. */
+  memberIds(chatId: string): string[] {
+    const data = this.db.prepare("SELECT data FROM app_chats WHERE id = ?").pluck().get(chatId) as string | undefined;
+    const ids = data ? (JSON.parse(data) as { memberIds?: string[] }).memberIds ?? [] : [];
+    return ids.length > 1 ? ids : [];
+  }
+
+  /** Of those who know something, the ones who were not among `audience` (null when nobody). */
+  private stillUnaware(chatId: string, knownTo: string[], audience: string[]): string[] | null {
+    return audience.length ? without(knownTo.length ? knownTo : this.memberIds(chatId), audience) : null;
+  }
+
+  /**
+   * Supersede `old` for the people who know its replacement. Anyone else who knew
+   * it goes on knowing it, through a copy of the row that is theirs alone.
+   */
+  replaceFactFor(chatId: string, old: DbFact, newId: number, force = false): void {
+    if (old.locked && !force) return;
+    this.supersedeFact(chatId, old.id, newId, undefined, force);
+    const replacement = rowToFact(this.db.prepare("SELECT * FROM facts WHERE id = ?").get(newId));
+    const left = this.stillUnaware(chatId, old.knownTo, replacement.knownTo);
+    if (!left) return;
+    this.db.prepare(
+      `INSERT INTO facts (chat_id, subject_id, predicate, object_id, object_literal, t_valid_start, t_valid_end,
+         t_ingested, confidence, importance, known_to, embedding, pinned, locked, superseded_by)
+       SELECT chat_id, subject_id, predicate, object_id, object_literal, t_valid_start, NULL,
+         ?, confidence, importance, ?, embedding, pinned, locked, NULL FROM facts WHERE id = ?`
+    ).run(now(), JSON.stringify(left), old.id);
   }
 
   /**
@@ -503,6 +562,15 @@ export class FableStore {
     if (!exists) return { deleted: false, revived: 0 };
 
     const tx = this.db.transaction(() => {
+      // A revived fact takes back the copies made for those the rejected one never reached
+      const closed = this.db.prepare("SELECT * FROM facts WHERE superseded_by = ? AND chat_id = ?").all(factId, chatId).map(rowToFact);
+      const drop = this.db.prepare("DELETE FROM facts WHERE id = ? AND id > ?");
+      for (const old of closed) {
+        for (const f of this.queryFacts(chatId, old.subjectId)) {
+          if (f.id !== factId && f.knownTo.length && f.predicate === old.predicate && f.objectId === old.objectId &&
+              f.objectLiteral === old.objectLiteral && covers(old.knownTo, f.knownTo)) drop.run(f.id, factId);
+        }
+      }
       const revived = this.db
         .prepare(
           "UPDATE facts SET t_valid_end = NULL, superseded_by = NULL WHERE superseded_by = ? AND chat_id = ?"
@@ -691,12 +759,12 @@ export class FableStore {
 
   // ── Memory Cards ──────────────────────────────────────────────────────────
 
-  insertMemoryCard(chatId: string, card: Omit<DbMemoryCard, "id" | "createdAt" | "updatedAt">): number {
+  insertMemoryCard(chatId: string, card: Omit<DbMemoryCard, "id" | "createdAt" | "updatedAt" | "knownTo"> & { knownTo?: string[] }): number {
     const t = now();
     const info = this.db
       .prepare(
-        `INSERT INTO memory_cards (chat_id, title, content, tags, entity_ids, importance, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO memory_cards (chat_id, title, content, tags, entity_ids, importance, known_to, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         chatId,
@@ -705,6 +773,7 @@ export class FableStore {
         JSON.stringify(card.tags ?? []),
         JSON.stringify(card.entityIds ?? []),
         Math.max(0, Math.min(1, card.importance ?? 0.5)),
+        JSON.stringify(card.knownTo ?? []),
         t, t,
       );
     return info.lastInsertRowid as number;
@@ -720,42 +789,52 @@ export class FableStore {
   /**
    * Insert a shared-language card, or reinforce an existing near-duplicate
    * (content-word Jaccard ≥ 0.5). Reinforcement bumps importance so the bits
-   * a pair actually keeps using rise to the top of the injected list.
+   * a pair actually keeps using rise to the top of the injected list. For anyone
+   * hearing it for the first time it is a card of their own, so nobody is shown
+   * how well worn a joke was before they were in on it.
    */
-  upsertSharedLanguageCard(chatId: string, kind: string, text: string): { id: number; reinforced: boolean } {
+  upsertSharedLanguageCard(chatId: string, kind: string, text: string, knownTo: string[] = []): { id: number; reinforced: boolean } {
     const incoming = contentWords(text);
     const incomingNorm = normalizeText(text);
 
     // Lightweight query — no embedding BLOBs, bond cards only. Scanning
     // listMemoryCards here pulled every episode's ~3KB vector per bit.
     const existing = this.db
-      .prepare(`SELECT id, title, content FROM memory_cards WHERE chat_id = ? AND tags LIKE '%"bond"%'`)
-      .all(chatId) as Array<{ id: number; title: string; content: string }>;
+      .prepare(`SELECT id, title, content, known_to FROM memory_cards WHERE chat_id = ? AND tags LIKE '%"bond"%'`)
+      .all(chatId) as Array<{ id: number; title: string; content: string; known_to: string }>;
+    let newTo: string[] | null = knownTo;
+    let known = 0;
 
     for (const card of existing) {
       if (card.title !== kind) continue; // a "joke" never folds into a "ritual"
+      const had = JSON.parse(card.known_to) as string[];
       const dup = incoming.size === 0
         // Short texts ("Pip") have no content words — compare whole strings,
         // else every re-mention of a short nickname inserts a fresh card
         ? normalizeText(card.content) === incomingNorm
         : jaccard(incoming, contentWords(card.content)) >= 0.5;
       if (dup) {
-        this.db
-          .prepare("UPDATE memory_cards SET importance = MIN(1.0, importance + 0.1), updated_at = ? WHERE id = ?")
-          .run(now(), card.id);
-        return { id: card.id, reinforced: true };
+        // Only someone who was in on it can hear it again
+        if (overlaps(had, knownTo)) {
+          this.db
+            .prepare("UPDATE memory_cards SET importance = MIN(1.0, importance + 0.1), updated_at = ? WHERE id = ?")
+            .run(now(), card.id);
+          known = card.id;
+        }
+        newTo = newTo && (covers(had, newTo) ? null : newTo.length ? without(newTo, had) : newTo);
+        if (!newTo) return { id: card.id, reinforced: true };
       }
     }
     const id = this.insertMemoryCard(chatId, {
-      title: kind, content: text, tags: ["bond", kind], entityIds: [], importance: 0.4,
+      title: kind, content: text, tags: ["bond", kind], entityIds: [], importance: 0.4, knownTo: newTo,
     });
-    return { id, reinforced: false };
+    return { id, reinforced: known > 0 };
   }
 
-  /** Bond cards, strongest (most-reinforced) first. */
-  listSharedLanguageCards(chatId: string, limit = 6): DbMemoryCard[] {
+  /** Bond cards a character knows, strongest (most-reinforced) first. */
+  listSharedLanguageCards(chatId: string, characterId: string, limit = 6): DbMemoryCard[] {
     return this.listMemoryCards(chatId)
-      .filter((c) => c.tags.includes("bond"))
+      .filter((c) => c.tags.includes("bond") && knows(c.knownTo, characterId))
       .sort((a, b) => b.importance - a.importance || b.updatedAt - a.updatedAt)
       .slice(0, limit);
   }
@@ -775,15 +854,16 @@ export class FableStore {
     chatId:      string,
     promisorId:  string,
     description: string,
-    promiseeId?: string
+    promiseeId?: string,
+    knownTo: string[] = []
   ): number {
     const t = now();
     const info = this.db
       .prepare(
-        `INSERT INTO commitments (chat_id, promisor_id, promisee_id, description, status, created_at, resolved_at)
-         VALUES (?, ?, ?, ?, 'active', ?, NULL)`
+        `INSERT INTO commitments (chat_id, promisor_id, promisee_id, description, status, created_at, resolved_at, known_to)
+         VALUES (?, ?, ?, ?, 'active', ?, NULL, ?)`
       )
-      .run(chatId, promisorId, promiseeId ?? null, description, t);
+      .run(chatId, promisorId, promiseeId ?? null, description, t, JSON.stringify(knownTo));
     return info.lastInsertRowid as number;
   }
 
@@ -810,6 +890,13 @@ export class FableStore {
     this.db
       .prepare("UPDATE commitments SET status = ?, resolved_at = ? WHERE chat_id = ? AND id = ?")
       .run(status, status === "active" ? null : now(), chatId, id);
+  }
+
+  /** Close a promise in front of `audience`. For anyone who missed it, it is still open. */
+  resolveCommitmentFor(chatId: string, c: DbCommitment, status: CommitmentStatus, audience: string[]): void {
+    this.updateCommitmentStatus(chatId, c.id, status);
+    const left = this.stillUnaware(chatId, c.knownTo, audience);
+    if (left) this.insertCommitment(chatId, c.promisorId, c.description, c.promiseeId ?? undefined, left);
   }
 
   // ── Character Summary ─────────────────────────────────────────────────────
@@ -899,6 +986,9 @@ export class FableStore {
 
   mergeEntity(chatId: string, fromId: string, toId: string): void {
     const doMerge = this.db.transaction(() => {
+      // Whoever had heard of either has now heard of the one that is left
+      const from = this.getEntity(chatId, fromId);
+      if (from) this.ensureEntity(chatId, toId, from.type, from.name, from.description, from.knownTo);
       // ── Facts: repoint subject and object references ──────────────────────
       this.db.prepare("UPDATE facts SET subject_id = ? WHERE chat_id = ? AND subject_id = ?").run(toId, chatId, fromId);
       this.db.prepare("UPDATE facts SET object_id  = ? WHERE chat_id = ? AND object_id  = ?").run(toId, chatId, fromId);

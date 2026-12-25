@@ -24,5 +24,7 @@ export async function resolve(specifier, context, nextResolve) {
     const resolved = withExtension(path.resolve(parentDir, specifier));
     if (resolved) return { url: pathToFileURL(resolved).href, shortCircuit: true };
   }
+  // Next ships no exports map, so plain Node needs the extension
+  if (specifier === "next/server") return nextResolve("next/server.js", context);
   return nextResolve(specifier, context);
 }

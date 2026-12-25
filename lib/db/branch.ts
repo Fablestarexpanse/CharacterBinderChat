@@ -34,7 +34,9 @@ interface SnapshotData {
     decay_rate: number; rupture_recovery: number; last_updated: number;
   }>;
   /** What existed at that moment. Absent on snapshots saved before marks were. */
-  marks?: { fact: number; card: number; commitment: number; open: number[]; entities: string[] };
+  marks?: { fact: number; card: number; commitment: number; open: number[]; entities: string[];
+    /** Entities only some characters had heard of. Rows gain readers in place, so this is kept too. */
+    hidden?: Record<string, string> };
 }
 
 export function saveMemorySnapshot(db: DB, chatId: string, messageId: string): void {
@@ -50,6 +52,8 @@ export function saveMemorySnapshot(db: DB, chatId: string, messageId: string): v
       fact: top("facts"), card: top("memory_cards"), commitment: top("commitments"),
       open: db.prepare("SELECT id FROM commitments WHERE chat_id = ? AND status = 'active'").pluck().all(chatId) as number[],
       entities: db.prepare("SELECT id FROM entities WHERE chat_id = ?").pluck().all(chatId) as string[],
+      hidden: Object.fromEntries(db.prepare("SELECT id, known_to FROM entities WHERE chat_id = ? AND known_to <> '[]'")
+        .raw().all(chatId) as Array<[string, string]>),
     },
   };
   db.prepare(
@@ -120,13 +124,14 @@ export function branchMemory(db: DB, input: BranchMemoryInput): BranchMemoryResu
     }
     const entities = (db
       .prepare("SELECT * FROM entities WHERE chat_id = ? ORDER BY created_at")
-      .all(fromChatId)) as Array<{ id: string; type: string; name: string; description: string; created_at: number }>;
+      .all(fromChatId)) as Array<{ id: string; type: string; name: string; description: string; created_at: number; known_to: string }>;
     const insEntity = db.prepare(
-      "INSERT INTO entities (chat_id, id, type, name, description, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+      "INSERT INTO entities (chat_id, id, type, name, description, created_at, known_to) VALUES (?, ?, ?, ?, ?, ?, ?)"
     );
     for (const e of entities) {
       if ((marks ? marks.entities.includes(e.id) : e.created_at <= limit) || needed.has(e.id)) {
-        insEntity.run(toChatId, e.id, e.type, e.name, e.description, e.created_at);
+        insEntity.run(toChatId, e.id, e.type, e.name, e.description, e.created_at,
+          marks?.hidden?.[e.id] ?? e.known_to);
         result.entities++;
       }
     }
@@ -159,8 +164,8 @@ export function branchMemory(db: DB, input: BranchMemoryInput): BranchMemoryResu
 
     // ── Commitments: one resolved only after the cutoff was still open then
     const insCommit = db.prepare(
-      `INSERT INTO commitments (chat_id, promisor_id, promisee_id, description, status, created_at, resolved_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO commitments (chat_id, promisor_id, promisee_id, description, status, created_at, resolved_at, known_to)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     );
     const commitmentIds = new Map<number, number>();
     for (const c of commitments) {
@@ -168,7 +173,7 @@ export function branchMemory(db: DB, input: BranchMemoryInput): BranchMemoryResu
         (marks ? marks.open.includes(c.id) : (c.resolved_at as number) > limit);
       const info = insCommit.run(
         toChatId, c.promisor_id, c.promisee_id, c.description,
-        lateResolved ? "active" : c.status, c.created_at, lateResolved ? null : c.resolved_at,
+        lateResolved ? "active" : c.status, c.created_at, lateResolved ? null : c.resolved_at, c.known_to,
       );
       commitmentIds.set(c.id, info.lastInsertRowid as number);
       result.commitments++;
@@ -176,12 +181,12 @@ export function branchMemory(db: DB, input: BranchMemoryInput): BranchMemoryResu
 
     // ── Scene cards
     const insCard = db.prepare(
-      `INSERT INTO memory_cards (chat_id, title, content, tags, entity_ids, importance, embedding, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO memory_cards (chat_id, title, content, tags, entity_ids, importance, embedding, created_at, updated_at, known_to)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     const cardIds = new Map<number, number>();
     for (const c of cards) {
-      const info = insCard.run(toChatId, c.title, c.content, c.tags, c.entity_ids, c.importance, c.embedding, c.created_at, c.updated_at);
+      const info = insCard.run(toChatId, c.title, c.content, c.tags, c.entity_ids, c.importance, c.embedding, c.created_at, c.updated_at, c.known_to);
       cardIds.set(c.id, info.lastInsertRowid as number);
       result.cards++;
     }

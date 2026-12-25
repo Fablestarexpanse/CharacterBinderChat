@@ -1,3 +1,4 @@
+import { replyChannel } from "./channel";
 import type { Chat, Character, Message } from "@/lib/types";
 
 export function isGroupChat(chat: Chat): boolean {
@@ -15,7 +16,61 @@ export function presentMemberIds(chat: Chat, characters?: Array<{ id: string }>)
   return chat.memberIds.filter((id) => !absent.has(id) && (!characters || characters.some((c) => c.id === id)));
 }
 
-/** A scene roster records attendance only. It cannot establish private text recipients. */
+/** Did this character see or hear a line? Direct chats and lines from before rosters were kept: yes. */
+export function heard(m: Message, characterId: string | undefined): boolean {
+  return !m.attendance || m.characterId === characterId || (!!characterId && m.attendance.memberIds.includes(characterId));
+}
+
+/**
+ * The chat as one character knows it. Anything built for a character (history,
+ * lore keywords, the recall query, the channel) starts from this, never from
+ * `chat.messages`, which is your own view.
+ */
+export function visibleTo(chat: Chat, characterId: string | undefined): Message[] {
+  return isGroupChat(chat) ? chat.messages.filter((m) => heard(m, characterId)) : chat.messages;
+}
+
+// ── Texts and calls to one person in a group ──
+// A phone line reaches one person, wherever they are. It carries that person as
+// its whole roster, so everything above and all of memory treats it as theirs.
+
+/** Spread into addMessage: only this character gets the line. */
+export const privateTo = (characterId: string): Pick<Message, "attendance"> =>
+  ({ attendance: { memberIds: [characterId], personaId: null } });
+
+/** Who the last thing you said went to, when that was a text or a call to one person. */
+export function privateLine(chat: Chat): string | undefined {
+  if (!isGroupChat(chat)) return undefined;
+  const last = chat.messages.findLast((m) => m.role === "user" && !m.error && !m.imageJobId);
+  if (!last?.channel || last.channel === "scene" || (last.callEvent && last.callEvent.kind !== "started")) return undefined;
+  return last.attendance?.memberIds.length === 1 ? last.attendance.memberIds[0] : undefined;
+}
+
+/** A text or call line that reached one person, not the room. */
+export const isPrivateLine = (m: Message): boolean =>
+  !!m.channel && m.channel !== "scene" && m.attendance?.memberIds.length === 1;
+
+/**
+ * How a character answers now. `apart`: on the phone with you alone, because that
+ * is where your last line went. Once you have spoken in the room again, an older
+ * private text no longer decides, or they would go on texting from across the table.
+ */
+export function replyMode(chat: Chat, characterId: string | undefined) {
+  const apart = !!characterId && privateLine(chat) === characterId;
+  const seen = visibleTo(chat, characterId);
+  return { apart, channel: replyChannel(apart || !isGroupChat(chat) ? seen : seen.filter((m) => !isPrivateLine(m))) };
+}
+
+/**
+ * Who your next text goes to in a group: the person picked, else whoever you were
+ * already texting. undefined means everyone in the scene.
+ */
+export function textAudience(chat: Chat, picked?: string): string[] | undefined {
+  const to = isGroupChat(chat) ? picked ?? privateLine(chat) : undefined;
+  return to ? [to] : undefined;
+}
+
+/** Who was in the scene when a line was added. A private text says otherwise (privateTo). */
 export function groupAttendance(chat: Chat, characters: Character[], personaId: string | null) {
   return isGroupChat(chat) ? { memberIds: presentMemberIds(chat, characters), personaId } : undefined;
 }

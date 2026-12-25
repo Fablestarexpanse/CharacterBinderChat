@@ -34,13 +34,13 @@ export async function GET(req: NextRequest) {
     const knownFacts = retrieveFactsForPrompt(store, chatId, characterId, { limit: 20, context, queryEmbedding: queryVec });
     // Episodic layer: scenes remembered as events, and reflective insights.
     // Kept separate from facts because they read differently in the prompt.
-    const cards    = retrieveEpisodesForPrompt(store, chatId, { limit: 5, context, queryEmbedding: queryVec });
+    const cards    = retrieveEpisodesForPrompt(store, chatId, characterId, { limit: 5, context, queryEmbedding: queryVec });
     const episodes = cards.filter((c) => c.tags.includes("episode"))
       .slice(0, 3).map((c) => `${c.title} — ${c.content}`);
     const insights = cards.filter((c) => c.tags.includes("reflection"))
       .slice(0, 2).map((c) => c.content);
     // Shared language: nicknames / running jokes / rituals, strongest first
-    const sharedLanguage = store.listSharedLanguageCards(chatId, 6).map((c) => c.content);
+    const sharedLanguage = store.listSharedLanguageCards(chatId, characterId, 6).map((c) => c.content);
     const body: CoreMemoryGetResponse = {
       coreMemory: cm.data, version: cm.version, updatedAt: cm.updatedAt,
       knownFacts, episodes, insights, sharedLanguage,

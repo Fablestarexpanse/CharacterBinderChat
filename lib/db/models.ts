@@ -41,6 +41,7 @@ export interface DbEntity {
   name:        string;
   description: string;
   createdAt:   number; // Unix timestamp
+  knownTo:     string[];
 }
 
 // ─── Fact (bi-temporal triple) ────────────────────────────────────────────────
@@ -85,6 +86,7 @@ export interface DbMemoryCard {
   tags:       string[];   // ["episode"] for scene cards, ["reflection"] for insights
   entityIds:  string[];
   importance: number;     // 0.0–1.0 emotional/story weight
+  knownTo:    string[];   // who was there (see lib/db/audience.ts)
   createdAt:  number;
   updatedAt:  number;
 }
@@ -99,6 +101,7 @@ export interface DbCommitment {
   status:      CommitmentStatus;
   createdAt:   number;
   resolvedAt:  number | null;
+  knownTo:     string[];
 }
 
 // ─── API Response Shapes ──────────────────────────────────────────────────────

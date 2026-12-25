@@ -110,21 +110,21 @@ export function transferMemory(
     // Commitments and memory cards — straight copies
     const srcCommit = db.prepare("SELECT * FROM commitments WHERE chat_id = ?").all(fromChatId).map(rowToCommitment);
     const insCommit = db.prepare(
-      `INSERT INTO commitments (chat_id, promisor_id, promisee_id, description, status, created_at, resolved_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO commitments (chat_id, promisor_id, promisee_id, description, status, created_at, resolved_at, known_to)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     );
     for (const c of srcCommit) {
-      insCommit.run(toChatId, c.promisorId, c.promiseeId, c.description, c.status, c.createdAt, c.resolvedAt);
+      insCommit.run(toChatId, c.promisorId, c.promiseeId, c.description, c.status, c.createdAt, c.resolvedAt, JSON.stringify(c.knownTo));
     }
     const srcCards = db.prepare("SELECT * FROM memory_cards WHERE chat_id = ?").all(fromChatId).map(rowToMemoryCard);
     const insCard = db.prepare(
-      `INSERT INTO memory_cards (chat_id, title, content, tags, entity_ids, importance, embedding, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO memory_cards (chat_id, title, content, tags, entity_ids, importance, embedding, created_at, updated_at, known_to)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     const srcCardEmb = db.prepare("SELECT embedding FROM memory_cards WHERE id = ?");
     for (const c of srcCards) {
       const emb = (srcCardEmb.get(c.id) as { embedding: Buffer | null } | undefined)?.embedding ?? null;
-      insCard.run(toChatId, c.title, c.content, JSON.stringify(c.tags), JSON.stringify(c.entityIds), c.importance, emb, c.createdAt, c.updatedAt);
+      insCard.run(toChatId, c.title, c.content, JSON.stringify(c.tags), JSON.stringify(c.entityIds), c.importance, emb, c.createdAt, c.updatedAt, JSON.stringify(c.knownTo));
     }
 
     // Core memory — only if the target has none yet

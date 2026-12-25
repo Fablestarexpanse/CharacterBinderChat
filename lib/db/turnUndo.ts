@@ -25,15 +25,15 @@ const SHAPE: Record<Table, { key: string[]; cols: string[]; own: string[] }> = {
   },
   commitments: {
     key: ["id"],
-    cols: ["promisor_id", "promisee_id", "description", "status", "created_at", "resolved_at"],
+    cols: ["promisor_id", "promisee_id", "description", "status", "created_at", "resolved_at", "known_to"],
     own: ["promisor_id", "promisee_id", "description", "status"],
   },
   memory_cards: {
     key: ["id"],
-    cols: ["title", "content", "tags", "entity_ids", "importance", "created_at", "updated_at"],
+    cols: ["title", "content", "tags", "entity_ids", "importance", "known_to", "created_at", "updated_at"],
     own: ["title", "content", "tags"],
   },
-  entities: { key: ["id"], cols: ["type", "name", "description", "created_at"], own: ["type", "name", "description"] },
+  entities: { key: ["id"], cols: ["type", "name", "description", "created_at", "known_to"], own: ["type", "name", "description"] },
   relationship_stats: {
     key: ["observer_id", "target_id", "stat_name"],
     cols: ["value", "decay_rate", "rupture_recovery", "last_updated"],

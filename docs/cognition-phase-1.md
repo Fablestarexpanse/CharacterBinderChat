@@ -1,4 +1,4 @@
-NEXT: Phase 1 is complete (A, B, C). Stop for review. Then Phase 2, visibility before release (docs/cognition-gate-a.md, checkpoint 2). Real-model check done with small models, not yet with the app's own memory model (Qwen3 4B, not installed here).
+NEXT: Phase 1 is complete (A, B, C). Phase 2 is in docs/cognition-phase-2.md. Real-model check of Phase 1 done with small models, not yet with the app's own memory model (Qwen3 4B, not installed here).
 
 # Phase 1 · group attendance at settlement
 

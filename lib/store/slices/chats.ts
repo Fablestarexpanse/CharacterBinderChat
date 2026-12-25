@@ -188,7 +188,9 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
     };
     set((state) => patchChat(state, chatId, (c) => {
       const attendance = groupAttendance(c, state.characters, state.activePersonaId);
-      if (attendance) message.attendance = attendance;
+      // A private text or call names its own reader. A direct chat has no roster at all
+      if (attendance && message.attendance) attendance.memberIds = message.attendance.memberIds;
+      if (attendance) message.attendance = attendance; else delete message.attendance;
       return { ...c, messages: [...c.messages, message], updatedAt: new Date().toISOString() };
     }));
     return id;
