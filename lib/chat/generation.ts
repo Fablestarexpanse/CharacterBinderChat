@@ -4,7 +4,7 @@
 // a time; isGenerating lives in the store so every component sees it, while
 // the AbortController stays module-local (not serialisable).
 
-import { cleanChannelReply, hasHistoryContent, historyContent } from "@/lib/chat/channel";
+import { cleanChannelReply, dropOwnName, hasHistoryContent, historyContent } from "@/lib/chat/channel";
 import { clientPromptTemplate } from "@/lib/chat/promptOverrides";
 import { contactSettings, startPhoto, takePhotoMarkers } from "@/lib/chat/photos";
 import { mayOfferPhotos } from "@/lib/media/contact";
@@ -257,8 +257,10 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   const fullHistory: Array<{ role: MessageRole; content: string }> = seen
     .filter((m) => hasHistoryContent(m) && !m.imageJobId && !m.error)
     .map((m) => {
-      const content = historyContent(m);
-      if (!isGroup) return { role: m.role as MessageRole, content };
+      const plain = historyContent(m);
+      if (!isGroup) return { role: m.role as MessageRole, content: plain };
+      // Say so when nobody else saw it, or they bring it up in front of the others
+      const content = isPrivateLine(m) ? plain.replace(/^\((by text|on the phone)\)/, "($1, only between you two)") : plain;
       const own = m.role === "assistant" && m.characterId === character?.id;
       return own
         ? { role: "assistant" as MessageRole, content }
@@ -429,11 +431,13 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
         fit.contextMax
       );
       // A text or call reply must not open with the history's "(by text)" label or an echo of your message
+      const written = accumulated;
       if (channel !== "scene" || outreach) {
         const lastUser = heardNow.findLast((m) => m.role === "user" && !m.error);
-        const cleaned = cleanChannelReply(accumulated, lastUser?.content ?? "");
-        if (cleaned !== accumulated) { accumulated = cleaned; store.updateMessageContent(chatId, assistantMsgId, cleaned); }
+        accumulated = cleanChannelReply(accumulated, lastUser?.content ?? "");
       }
+      if (character && isGroupChat(now)) accumulated = dropOwnName(accumulated, character.name);
+      if (accumulated !== written) store.updateMessageContent(chatId, assistantMsgId, accumulated);
       // A "[photo: …]" from a character allowed to send photos becomes a photo
       // on this message. From anyone else it stays as text and nothing is made.
       if (character && mayOfferPhotos(await contactSettings(), character)) {

@@ -42,7 +42,7 @@ function scene(t, id, { group = true, stamped = true } = {}) {
   t.mock.method(globalThis, "fetch", async (url, init = {}) => {
     if (url.startsWith("/api/chat/core-memory")) { seen.recall.push(decodeURIComponent(url)); return GET(new Request("http://localhost" + url)); }
     if (url.includes("embed")) return new Response(null, { status: 503 });
-    if (url.endsWith("/api/chat")) { seen.chat.push(init.body); return new Response(JSON.stringify({ message: { content: "All right." } }) + "\n"); }
+    if (url.endsWith("/api/chat")) { seen.chat.push(init.body); return new Response(JSON.stringify({ message: { content: seen.say ?? "All right." } }) + "\n"); }
     if (url.endsWith("/api/generate")) { seen.prompts.push(JSON.parse(init.body).prompt); return Response.json({ response: JSON.stringify(seen.reply) }); }
     return Response.json({ ok: true });
   });
@@ -251,5 +251,17 @@ test("a text to one person is theirs alone, answered by them even when they are 
   assert.equal(back.channel, undefined);
   assert.deepEqual(back.attendance.memberIds, ["june", "elias"]);
   assert.match(seen.chat[2], /Also present/); assert.match(seen.chat[2], /PIER-9/);
+  assert.match(seen.chat[2], /by text, only between you two\) Meet me/, "or he mentions it in front of the others");
   assert.match(seen.chat[2], /did not hear/); assert.doesNotMatch(seen.chat[2], /shall we/);
+});
+
+test("a reply does not keep the name or label the model copied from the history", async t => {
+  const seen = scene(t, "label");
+  t.after(flushPendingExtraction);
+  const said = async (say, who) => { seen.say = say; await generateAssistantReply("label", who); return chat("label").messages.at(-1).content; };
+  assert.equal(await said("June: Morning, Nora.", "june"), "Morning, Nora.");
+  assert.equal(await said("June nods: fine.", "june"), "June nods: fine.");
+  assert.equal(await said("Elias: he asked me too.", "june"), "Elias: he asked me too.", "someone else's name is left alone");
+  state().addMessage("label", { chatId: "label", role: "user", content: "Where?", channel: "text", ...privateTo("elias") });
+  assert.equal(await said("(by text, only between you two) Elias: The pier.", "elias"), "The pier.");
 });

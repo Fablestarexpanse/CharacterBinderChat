@@ -61,7 +61,7 @@ const words = (s: string) => s.toLowerCase().match(/[a-z0-9']+/g) ?? [];
  * not mostly the user's words is the character's own aside and is kept.
  */
 export function cleanChannelReply(reply: string, lastUser: string): string {
-  let out = reply.replace(/^\s*\((by text|on the phone)\)\s*/i, "");
+  let out = reply.replace(/^\s*\((by text|on the phone)[^()\n]*\)\s*/i, "");
   const m = /^\s*\(([^()\n]{3,})\)\s*(\n+|$)/.exec(out);
   if (m) {
     const echo = words(m[1]), mine = new Set(words(lastUser));
@@ -69,6 +69,12 @@ export function cleanChannelReply(reply: string, lastUser: string): string {
     if (echo.length > 0 && shared / echo.length >= 0.6) out = out.slice(m[0].length);
   }
   return out.trim() ? out.replace(/^\s+/, "") : reply;
+}
+
+/** In a group the others' lines arrive as "Name: …", and models start their own the same way. */
+export function dropOwnName(reply: string, name: string): string {
+  const own = [name, name.split(/\s+/)[0]].find((n) => n && reply.trimStart().toLowerCase().startsWith(`${n.toLowerCase()}:`));
+  return (own && reply.trimStart().slice(own.length + 1).trimStart()) || reply;
 }
 
 /** Whether a message has anything for the model at all (text, or an attachment that is ready). */
