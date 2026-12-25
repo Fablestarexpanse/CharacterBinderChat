@@ -18,6 +18,7 @@ import { resolveGeneration } from "./settings";
 import { fitHistoryToBudget } from "./tokenBudget";
 import { recordSentPrompt } from "./sentPrompts";
 import { heard, isGroupChat, isPrivateLine, presentMemberIds, privateLine, privateTo, replyMode, settledWindow, visibleTo } from "./attendance";
+import { notThere } from "@/lib/db/audience";
 import { createGate } from "./extractionGate";
 import { speakerIsMissing } from "./references";
 import { useMemorySettings } from "@/lib/store/memorySettings";
@@ -240,6 +241,8 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
       `\n\n[Scene]\nThis is a group scene. Also present:\n` +
       othersHere.map((c) => `  - ${c.name}: ${c.description.slice(0, 160)}`).join("\n") +
       (away.length ? `\nNot currently present (do not have them act): ${away.join(", ")}` : "")) +
+      `\nA line or memory marked as "(… was not there)" is something that person did not hear. As far as ${character.name} knows, ` +
+      `they still don't know it, unless a later line tells them. Unmarked lines were said in front of everyone here.` +
       `\nOther characters' lines appear in the conversation prefixed with their name. ` +
       `Speak and act ONLY as ${character.name} — never write dialogue or actions for anyone else.`;
   }
@@ -262,9 +265,11 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
       // Say so when nobody else saw it, or they bring it up in front of the others
       const content = isPrivateLine(m) ? plain.replace(/^\((by text|on the phone)\)/, "($1, only between you two)") : plain;
       const own = m.role === "assistant" && m.characterId === character?.id;
+      const missed = isPrivateLine(m) ? "" : notThere((chat.memberIds ?? []).filter((id) => !heard(m, id))
+        .map((id) => store.characters.find((c) => c.id === id)?.name).filter((n): n is string => !!n));
       return own
         ? { role: "assistant" as MessageRole, content }
-        : { role: "user" as MessageRole, content: `${speakerLabel(m)}: ${content}` };
+        : { role: "user" as MessageRole, content: `${speakerLabel(m)}:${missed} ${content}` };
     });
   // Someone asked to speak right after a scene they missed would answer an old
   // line as if it had just been said. A private text is not mentioned at all.

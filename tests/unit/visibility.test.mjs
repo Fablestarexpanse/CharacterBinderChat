@@ -37,7 +37,7 @@ function scene(t, id, { group = true, stamped = true } = {}) {
       line(3, "user", "Elias, you're back.", who("june", "elias")),
     ] }],
   });
-  getStore().patchAppState({ upserts: { chats: [chat(id)] } });
+  getStore().patchAppState({ upserts: { chats: [chat(id)], characters: state().characters } });
   const seen = { recall: [], chat: [], prompts: [], reply: {} };
   t.mock.method(globalThis, "fetch", async (url, init = {}) => {
     if (url.startsWith("/api/chat/core-memory")) { seen.recall.push(decodeURIComponent(url)); return GET(new Request("http://localhost" + url)); }
@@ -264,4 +264,30 @@ test("a reply does not keep the name or label the model copied from the history"
   assert.equal(await said("Elias: he asked me too.", "june"), "Elias: he asked me too.", "someone else's name is left alone");
   state().addMessage("label", { chatId: "label", role: "user", content: "Where?", channel: "text", ...privateTo("elias") });
   assert.equal(await said("(by text, only between you two) Elias: The pier.", "elias"), "The pier.");
+});
+
+test("a character is told who was not there for what they heard and remember", async t => {
+  scene(t, "aware");
+  const s = getStore();
+  s.ensureEntity("aware", "player", "character", "Nora");
+  s.assertFact("aware", { subjectId: "player", predicate: "hid_letter_in", objectLiteral: CODE, knownTo: ["june", "player"] });
+  s.assertFact("aware", { subjectId: "player", predicate: "likes", objectLiteral: "rye bread", knownTo: ["june", "elias", "player"] });
+  s.insertMemoryCard("aware", { title: "The letter", content: "Nora told me where it is.", tags: ["episode"], importance: 0.5, knownTo: ["june", "player"] });
+  const p = await assemblePrompt("aware", "june");
+  const lines = p.history.slice(1).map(h => h.content);
+  assert.match(lines.find(l => l.includes(CODE)), /^Nora: \(Elias was not there\) /);
+  assert.doesNotMatch(lines.find(l => l.includes("Good morning, both")), /was not there/);
+  assert.doesNotMatch(p.history.filter(h => h.role === "assistant").map(h => h.content).join(), /was not there/, "never on their own lines, or they copy it");
+  assert.match(p.systemPrompt, /KESTREL-417"? \(Elias was not there\)/);
+  assert.match(p.systemPrompt, /where it is\. \(Elias was not there\)/);
+  assert.match(p.systemPrompt, /rye bread"? \(Elias knows too\)/);
+  assert.match(p.systemPrompt, /did not hear/, "and what the mark means");
+  assert.doesNotMatch(await sent("aware", "elias"), /KESTREL|June was not there/);
+});
+
+test("direct chats and older group lines get no such marks", async t => {
+  scene(t, "plain", { group: false });
+  assert.doesNotMatch(await sent("plain", "june"), /was not there/);
+  scene(t, "old", { stamped: false });
+  assert.doesNotMatch(JSON.stringify((await assemblePrompt("old", "june")).history.slice(1)), /was not there/);
 });

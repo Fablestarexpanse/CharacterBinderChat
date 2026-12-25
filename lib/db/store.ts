@@ -10,7 +10,7 @@ import {
   rowToEntity, rowToFact, rowToStat, rowToMemoryCard, rowToCommitment,
 } from "./rows";
 import { isSingleValued, normPredicate, predicateFamily } from "./predicates";
-import { covers, knows, overlaps, union, without } from "./audience";
+import { covers, knows, overlaps, union, without, notThere } from "./audience";
 import { bufferToVec, cosine } from "@/lib/llm/embeddings";
 import { contentWords, jaccard, normalizeText } from "@/lib/text/overlap";
 import type { PersistedAppState } from "@/lib/types";
@@ -468,6 +468,21 @@ export class FableStore {
     const data = this.db.prepare("SELECT data FROM app_chats WHERE id = ?").pluck().get(chatId) as string | undefined;
     const ids = data ? (JSON.parse(data) as { memberIds?: string[] }).memberIds ?? [] : [];
     return ids.length > 1 ? ids : [];
+  }
+
+  /**
+   * What a character can say of the others in the group about something they
+   * remember: " (Elias was not there)" or " (Elias knows too)". Empty in a direct
+   * chat, and for a row known to everyone ([]), where nobody recorded who heard it.
+   */
+  othersNote(chatId: string, characterId: string, knownTo: string[]): string {
+    if (!knownTo.length) return "";
+    const name = this.db.prepare("SELECT json_extract(data, '$.name') FROM app_characters WHERE id = ?").pluck();
+    const names = (known: boolean) => this.memberIds(chatId)
+      .filter((id) => id !== characterId && knownTo.includes(id) === known)
+      .map((id) => name.get(id) as string | undefined).filter((n): n is string => !!n);
+    const too = names(true);
+    return (too.length ? ` (${too.join(" and ")} ${too.length > 1 ? "know" : "knows"} too)` : "") + notThere(names(false));
   }
 
   /** Of those who know something, the ones who were not among `audience` (null when nobody). */

@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
     // Kept separate from facts because they read differently in the prompt.
     const cards    = retrieveEpisodesForPrompt(store, chatId, characterId, { limit: 5, context, queryEmbedding: queryVec });
     const episodes = cards.filter((c) => c.tags.includes("episode"))
-      .slice(0, 3).map((c) => `${c.title} — ${c.content}`);
+      .slice(0, 3).map((c) => `${c.title} — ${c.content}${store.othersNote(chatId, characterId, c.knownTo)}`);
     const insights = cards.filter((c) => c.tags.includes("reflection"))
       .slice(0, 2).map((c) => c.content);
     // Shared language: nicknames / running jokes / rituals, strongest first

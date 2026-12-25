@@ -1,4 +1,4 @@
-NEXT: Phase 2 is built and checked, on real models too (not yet the app's own memory model, Qwen3 4B, which is not installed here). Stop for review. Open questions for Ronan are at the end.
+NEXT: Phase 2 is done and pushed. What comes after is in docs/cognition-plan.md. Open questions for Ronan are at the end.
 
 # Phase 2 · what a character may know (24 December 2026)
 
