@@ -58,6 +58,7 @@ export interface DbFact {
   confidence:    number;         // 0.0–1.0 — how sure the extractor is
   importance:    number;         // 0.0–1.0 — how much it matters (retrieval sort key)
   knownTo:       string[];       // entity IDs who know this fact
+  toldBy:        Record<string, string>; // of those, who each heard it from
   supersededBy:  number | null;  // FK to replacement fact
   pinned:        boolean;        // user: always injected into the prompt
   locked:        boolean;        // user: automatic extraction may not supersede it

@@ -139,9 +139,29 @@ function writeEntities(
   return writtenEntities;
 }
 
+interface SpokenLine { by: string; words: Set<string> }
+const lineWords = (s: string) => new Set(normalizeText(s.replace(/_/g, " ")).split(" ").filter((w) => w.length > 2 || /\d/.test(w)));
+
+/**
+ * Who said it: the speaker of the new line that holds most of the fact's words,
+ * the object counting double. Worked out here rather than asked of the model, which
+ * would be one more thing for it to make up. On a tie the first wins, so an echo
+ * ("Marcus sold it?") is not the source. Undefined when no line has any of the object.
+ */
+function tellerOf(lines: SpokenLine[], subject: string, object: string): string | undefined {
+  const about = lineWords(subject), what = lineWords(object);
+  let best: string | undefined, top = 0;
+  for (const { by, words } of lines) {
+    const held = coverage(what, words);
+    const score = held && held * 2 + coverage(about, words);
+    if (score > top) { top = score; best = by; }
+  }
+  return best;
+}
+
 function writeFacts(
   store: FableStore, chatId: string, extracted: RawExtraction,
-  resolver: EntityResolver, witnessIds: string[]
+  resolver: EntityResolver, witnessIds: string[], lines: SpokenLine[]
 ): number[] {
   // ── Write extracted facts ─────────────────────────────────────────────
   // Dedup and supersession are store.assertFact's job — the invariant
@@ -176,6 +196,7 @@ function writeFacts(
       importance:    clamp01(f.importance, 0.5),
       // Witness stamp: group facts belong to whoever was in the scene
       knownTo:       witnessIds,
+      source:        tellerOf(lines, store.getEntity(chatId, f.subject)?.name ?? f.subject, objectEntity?.name ?? f.object),
     });
     if (!duplicate) writtenFacts.push(factId);
   }
@@ -249,6 +270,7 @@ function applyEmbeddings(
           if (dup !== null) {
             store.replaceFactFor(chatId, dup, id);
             store.raiseFactImportance(chatId, id, dup.importance);
+            store.keepTellers(chatId, id, dup);
             foldedFacts.push(dup.id);
           }
         }
@@ -481,8 +503,13 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
     for (const p of present) {
       store.ensureEntity(chatId, p.id, "character", p.name);
     }
+    // In a group each line carries its speaker's name. A direct chat has one teller: you
+    const spoken = present.length ? messages.slice(contextCount).flatMap((m) => {
+      const by = m.speaker === personaName ? "player" : present.find((p) => p.name === m.speaker)?.id;
+      return by ? [{ by, words: lineWords(m.content) }] : [];
+    }) : [];
     const writtenEntities    = writeEntities(store, chatId, extracted, resolver, witnessIds);
-    const writtenFacts       = writeFacts(store, chatId, extracted, resolver, witnessIds);
+    const writtenFacts       = writeFacts(store, chatId, extracted, resolver, witnessIds, spoken);
     const writtenStats       = writeStatChanges(store, chatId, extracted, resolver, witnessIds);
     const foldedFacts        = applyEmbeddings(store, chatId, writtenFacts, vectors);
     // Small models list a new promise as made and kept in the same answer. Only one

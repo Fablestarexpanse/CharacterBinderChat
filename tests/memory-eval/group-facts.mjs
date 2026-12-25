@@ -57,6 +57,9 @@ const WRONG = [
   ["family nobody has", /^(june|marcus|tom|phill?ippa) has_(sister|brother|aunt|uncle)|has_(aunt|uncle)/],
   ["a person 'is' another person or thing they are not", /^(june|elias|nora|tom|marcus) is (june|elias|nora|tom|marcus|letter|locker|boat)\b/],
 ];
+const TOLD = which === "lamp" ? [[/^owen .*foundry/, "player"], [/lamp/, "player"], [/knows bram|ask for bram/, "elias"]]
+  : [[/gazette/, "player"], [/phill?ip|dad'?s?_?.?letter .*(417|locker)/, "player"], [/deep.water/, "player"], [/glasgow|garage/, "elias"], [/lease/, "elias"], [/kittiwake$/, "player"]];
+const told = [0, 0];
 let early = 0; // promises closed before the last turn: in both stories, none should be
 const got = WANT.map(() => 0), bad = WRONG.map(() => 0);
 let rows = 0, teaRows = 0, failed = 0; const t0 = Date.now(), slow = [];
@@ -78,6 +81,11 @@ for (let r = 0; r < Number(runs); r++) {
   }
   const name = (id) => (s.getEntity(chatId, id)?.name ?? id).toLowerCase();
   const facts = s.queryAllLiveFacts(chatId).map((f) => `${name(f.subjectId)} ${f.predicate} ${f.objectId ? name(f.objectId) : (f.objectLiteral ?? "").toLowerCase()}`);
+  // Who June remembers hearing it from, for facts another person brought up
+  for (const [re, by] of TOLD) for (const f of s.queryAllLiveFacts(chatId)) {
+    if (!re.test(`${name(f.subjectId)} ${f.predicate} ${f.objectId ? name(f.objectId) : (f.objectLiteral ?? "").toLowerCase()}`) || !(f.toldBy ?? {}).june) continue;
+    told[f.toldBy.june === by ? 0 : 1]++; if (show && f.toldBy.june !== by) console.log("  WRONG TELLER", f.toldBy.june, "for", re);
+  }
   const promises = s.listAllCommitments(chatId).map((c) => `${name(c.promisorId)}: ${c.description.toLowerCase()} (${c.status})`);
   rows += facts.length + promises.length;
   WANT.forEach(([, kind, re], i) => { if ((kind === "fact" ? facts : kind === "promise" ? promises : [...facts, ...promises]).some((x) => re.test(x.replace(/_/g, kind === "fact" ? "_" : " ")))) got[i]++; });
@@ -86,5 +94,5 @@ for (let r = 0; r < Number(runs); r++) {
 }
 WANT.forEach(([what], i) => console.log(`${got[i]}/${runs}  ${what}`));
 WRONG.forEach(([what], i) => console.log(`${bad[i]} wrong: ${what}`));
-console.log(`${got.reduce((a, b) => a + b)}/${WANT.length * runs} remembered, ${bad.reduce((a, b) => a + b)} wrong, ${early} promises closed too early, ${teaRows} from the small talk, ${(rows / runs).toFixed(0)} rows a run, ${failed} failed turns, ${(slow.reduce((a, b) => a + b) / slow.length / 1000).toFixed(1)} s a turn, ${Math.round((Date.now() - t0) / 1000)} s`);
+console.log(`${got.reduce((a, b) => a + b)}/${WANT.length * runs} remembered, ${bad.reduce((a, b) => a + b)} wrong, ${early} promises closed too early, teller right ${told[0]} wrong ${told[1]}, ${teaRows} from the small talk, ${(rows / runs).toFixed(0)} rows a run, ${failed} failed turns, ${(slow.reduce((a, b) => a + b) / slow.length / 1000).toFixed(1)} s a turn, ${Math.round((Date.now() - t0) / 1000)} s`);
 process.exit(0);

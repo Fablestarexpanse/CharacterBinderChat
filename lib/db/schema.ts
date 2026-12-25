@@ -37,6 +37,8 @@ CREATE TABLE IF NOT EXISTS facts (
   confidence     REAL    NOT NULL DEFAULT 1.0 CHECK(confidence >= 0.0 AND confidence <= 1.0),
   importance     REAL    NOT NULL DEFAULT 0.5,
   known_to       TEXT    NOT NULL DEFAULT '[]',
+  -- In a group, who told each of them: {"elias":"june"}. Nobody listed when it was not clear
+  told_by        TEXT    NOT NULL DEFAULT '{}',
   -- L2-normalised float32 vector, nullable. Embeddings are optional and
   -- retrieval falls back to lexical ranking without them
   embedding      BLOB,

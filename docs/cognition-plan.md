@@ -1,4 +1,4 @@
-NEXT: Steps 1 and 2 are done. Stop for review. Still wrong most often: homes nobody has (see Step 2). Then step 3, how they know.
+NEXT: Steps 1 to 3 are done. Stop for review. Still wrong most often: homes nobody has (see Step 2). Then step 4, who speaks; its first case is under Step 3.
 
 # Group minds: the plan after Phase 2
 
@@ -27,7 +27,7 @@ Across the whole plan:
 
 1. **Know who else knows.** Done, below.
 2. **Check the memory model.** Done, below.
-3. **How do they know?** Record on a fact whether it was seen, or told and by whom. Then a character can say "June told me", doubt it, and be corrected. Measure: asked how they know, do they name the right person?
+3. **How do they know?** Done, below.
 4. **Who speaks.** Offline first: today's choice against a simple match to the character's card, on scenes written before looking at results. Turn-taking stays unless the match is clearly better. Then, opt-in, whether a second character may add a line, never more than one.
 5. **Recall and tidying.** Only for misses step 2 or long chats show.
 
@@ -85,3 +85,26 @@ Limits:
 - A kept promise is missed sometimes (3 of 5 in "lamp"). It stays open, which is the safer mistake.
 - An edited memory prompt still gets the open promises and the request for a quote, because they are added after it.
 - Not run on a larger model, or on a long story.
+
+## Step 3 · how do they know?
+
+Characters remembered what they had heard but not from whom. A fact in a group now keeps, for each person who knows it, who told them (`facts.told_by`, for example `{"elias":"june","june":"player"}`), and the recalled line says `(June told you)`. It is per person because Nora can tell June and June can tell Elias, and both share one row. The first teller is kept.
+
+The teller is worked out in code, with no model call: the speaker of the new line that holds most of the fact's words, the object counting double, the earlier line on a tie. If no line has any of the object, nobody is named. Nothing is said about facts you told yourself, facts about you, or facts about the teller. Direct chats are unchanged.
+
+| Check | Before | After |
+|---|---|---|
+| `tests/memory-eval/who-told.mjs`: from memory alone, "who told you?", three possible tellers, Muse Glimmer 28B | 0/36, all "I don't remember" | 36/36 |
+| Teller stored for the expected facts in `group-facts.mjs`, Qwen3 4B, three runs each | not stored | letter 17 of 17, lamp 11 of 11 |
+
+Things remembered did not drop: letter 31/33, lamp 13/15. Also run in the built app with Qwen3 4B for both jobs: June, told alone, told Elias; asked who told him, he said "June. She told me", though that answer had the talk itself to go on.
+
+Limits:
+
+- The 36/36 is given the right teller. The second row checks that the right one gets stored, but counts only expected facts that had a teller, not those left without one.
+- "Seen" is not recorded, only "told". Whether a character doubts a teller, or takes back what one said, was not tested.
+- Facts only. Scenes and promises do not say who told whom.
+- The reply right after a telling is written before that telling is saved, so it relies on the talk still being in the prompt.
+- The 4B wrote the sale down badly in the app run ("marcus lives_at lighthouse"), and a summary called it a "collapse". The teller is only as useful as the fact it hangs on.
+
+For step 4: "Elias is back. June, tell him what happened" was answered by Elias. `pickSpeaker` takes the first name in the line, but here the person spoken to is the second.

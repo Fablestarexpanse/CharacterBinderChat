@@ -20,7 +20,7 @@ const SHAPE: Record<Table, { key: string[]; cols: string[]; own: string[] }> = {
   facts: {
     key: ["id"],
     cols: ["subject_id", "predicate", "object_id", "object_literal", "t_valid_start", "t_valid_end", "t_ingested",
-      "confidence", "importance", "known_to", "pinned", "locked", "superseded_by"],
+      "confidence", "importance", "known_to", "told_by", "pinned", "locked", "superseded_by"],
     own: ["subject_id", "predicate", "object_id", "object_literal", "pinned", "locked", "superseded_by"],
   },
   commitments: {

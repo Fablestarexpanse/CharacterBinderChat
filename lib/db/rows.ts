@@ -17,7 +17,7 @@ interface FactRow {
   object_id: string | null; object_literal: string | null;
   t_valid_start: number; t_valid_end: number | null; t_ingested: number;
   confidence: number; importance: number | null;
-  known_to: string | null; superseded_by: number | null;
+  known_to: string | null; told_by: string | null; superseded_by: number | null;
   pinned: number | null; locked: number | null;
 }
 interface StatRow {
@@ -58,6 +58,13 @@ export function rowToEntity(raw: unknown): DbEntity {
   };
 }
 
+function parseJsonMap(raw: string | null): Record<string, string> {
+  try {
+    const v = JSON.parse(raw || "{}");
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  } catch { return {}; }
+}
+
 export function rowToFact(raw: unknown): DbFact {
   const r = raw as FactRow;
   return {
@@ -72,6 +79,7 @@ export function rowToFact(raw: unknown): DbFact {
     confidence:    r.confidence,
     importance:    r.importance ?? 0.5,
     knownTo:       parseJsonArray(r.known_to),
+    toldBy:        parseJsonMap(r.told_by),
     supersededBy:  r.superseded_by ?? null,
     pinned:        !!r.pinned,
     locked:        !!r.locked,

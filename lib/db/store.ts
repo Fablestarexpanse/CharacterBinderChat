@@ -115,6 +115,7 @@ export class FableStore {
     addCol("facts", "locked", "locked INTEGER NOT NULL DEFAULT 0");
     // Who a memory belongs to in a group. Older rows stay known to everyone
     for (const t of ["entities", "memory_cards", "commitments"]) addCol(t, "known_to", "known_to TEXT NOT NULL DEFAULT '[]'");
+    addCol("facts", "told_by", "told_by TEXT NOT NULL DEFAULT '{}'");
     // What a settled turn read and changed, so it can be taken back
     addCol("memory_receipts", "lines", "lines TEXT");
     addCol("memory_receipts", "undo",  "undo TEXT");
@@ -218,6 +219,7 @@ export class FableStore {
     confidence?:   number;
     importance?:   number;
     knownTo?:      string[];
+    toldBy?:       Record<string, string>;
     tValidStart?:  number;
   }): number {
     const t = now();
@@ -225,8 +227,8 @@ export class FableStore {
       `INSERT INTO facts
          (chat_id, subject_id, predicate, object_id, object_literal,
           t_valid_start, t_valid_end, t_ingested,
-          confidence, importance, known_to, superseded_by)
-       VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, NULL)`
+          confidence, importance, known_to, told_by, superseded_by)
+       VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, NULL)`
     );
     const info = stmt.run(
       chatId,
@@ -239,6 +241,7 @@ export class FableStore {
       fact.confidence ?? 1.0,
       Math.max(0, Math.min(1, fact.importance ?? 0.5)),
       JSON.stringify(fact.knownTo ?? []),
+      JSON.stringify(fact.toldBy ?? {}),
     );
     return info.lastInsertRowid as number;
   }
@@ -415,6 +418,8 @@ export class FableStore {
     confidence?:   number;
     importance?:   number;
     knownTo?:      string[];
+    /** Who said it, when known: the rest of `knownTo` heard it from them */
+    source?:       string;
     /**
      * Honour locked facts (default). Automatic extraction must: a locked fact is
      * the user's word and a model's later guess does not get to replace it. A
@@ -451,6 +456,9 @@ export class FableStore {
     const factId = this.insertFact(chatId, {
       ...fact, predicate: normPredicate(fact.predicate),
       knownTo:    said.reduce((all, ex) => union(all, ex.knownTo), audience),
+      // Whoever knew it already keeps the person who told them first
+      toldBy:     Object.assign({}, ...(fact.source ? audience : []).filter((id) => id !== fact.source && id !== "player")
+        .map((id) => ({ [id]: fact.source })), ...said.map((ex) => ex.toldBy)),
       importance: Math.max(fact.importance ?? 0.5, ...said.map((ex) => ex.importance)),
     });
     // The same fact told to more people keeps your pin and lock
@@ -470,6 +478,12 @@ export class FableStore {
     return ids.length > 1 ? ids : [];
   }
 
+  /** A character's name, or yours as this chat knows it. */
+  private nameOf(chatId: string, id: string): string | undefined {
+    return (this.db.prepare("SELECT json_extract(data, '$.name') FROM app_characters WHERE id = ?").pluck().get(id) as string | undefined)
+      ?? this.getEntity(chatId, id)?.name;
+  }
+
   /**
    * What a character can say of the others in the group about something they
    * remember: " (Elias was not there)" or " (Elias knows too)". Empty in a direct
@@ -477,12 +491,25 @@ export class FableStore {
    */
   othersNote(chatId: string, characterId: string, knownTo: string[]): string {
     if (!knownTo.length) return "";
-    const name = this.db.prepare("SELECT json_extract(data, '$.name') FROM app_characters WHERE id = ?").pluck();
     const names = (known: boolean) => this.memberIds(chatId)
       .filter((id) => id !== characterId && knownTo.includes(id) === known)
-      .map((id) => name.get(id) as string | undefined).filter((n): n is string => !!n);
+      .map((id) => this.nameOf(chatId, id)).filter((n): n is string => !!n);
     const too = names(true);
     return (too.length ? ` (${too.join(" and ")} ${too.length > 1 ? "know" : "knows"} too)` : "") + notThere(names(false));
+  }
+
+  /** " (June told you)" for a fact someone else brought, unless it is about the teller or about you. */
+  tellerNote(chatId: string, characterId: string, fact: DbFact): string {
+    const teller = fact.toldBy[characterId];
+    if (!teller || teller === fact.subjectId || characterId === fact.subjectId) return "";
+    const name = this.nameOf(chatId, teller);
+    return name ? ` (${name} told you)` : "";
+  }
+
+  /** The same thing said another way: those who knew the old wording keep who told them. */
+  keepTellers(chatId: string, factId: number, old: DbFact): void {
+    this.db.prepare("UPDATE facts SET told_by = json_patch(told_by, ?) WHERE id = ? AND chat_id = ?")
+      .run(JSON.stringify(old.toldBy), factId, chatId);
   }
 
   /** Of those who know something, the ones who were not among `audience` (null when nobody). */
@@ -502,9 +529,9 @@ export class FableStore {
     if (!left) return;
     this.db.prepare(
       `INSERT INTO facts (chat_id, subject_id, predicate, object_id, object_literal, t_valid_start, t_valid_end,
-         t_ingested, confidence, importance, known_to, embedding, pinned, locked, superseded_by)
+         t_ingested, confidence, importance, known_to, told_by, embedding, pinned, locked, superseded_by)
        SELECT chat_id, subject_id, predicate, object_id, object_literal, t_valid_start, NULL,
-         ?, confidence, importance, ?, embedding, pinned, locked, NULL FROM facts WHERE id = ?`
+         ?, confidence, importance, ?, told_by, embedding, pinned, locked, NULL FROM facts WHERE id = ?`
     ).run(now(), JSON.stringify(left), old.id);
   }
 

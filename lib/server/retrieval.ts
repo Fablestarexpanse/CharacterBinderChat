@@ -158,7 +158,7 @@ export function retrieveFactsForPrompt(
   return topFacts.map((f) => {
     const subj = entityMap.get(f.subjectId)?.name ?? f.subjectId;
     const obj  = store.formatFactObject(chatId, f, (id) => entityMap.get(id) ?? null);
-    return `${subj} ${f.predicate} ${obj}${store.othersNote(chatId, characterId, f.knownTo)}`;
+    return `${subj} ${f.predicate} ${obj}${store.tellerNote(chatId, characterId, f)}${store.othersNote(chatId, characterId, f.knownTo)}`;
   });
 }
 
