@@ -21,9 +21,10 @@ import { heard, isGroupChat, isPrivateLine, presentMemberIds, privateLine, priva
 import { notThere } from "@/lib/db/audience";
 import { createGate } from "./extractionGate";
 import { speakerIsMissing } from "./references";
+import { alsoSpokenTo, carriesOnWith, spokenTo } from "./speaker";
 import { useMemorySettings } from "@/lib/store/memorySettings";
 import { readAloudIfOn } from "@/lib/chat/speech";
-import type { Chat, Character, MessageRole, MemoryTaskRequest, MemorySource } from "@/lib/types";
+import type { Chat, Character, Message, MessageRole, MemoryTaskRequest, MemorySource } from "@/lib/types";
 import type { CoreMemoryGetResponse } from "@/lib/api/dto";
 
 let abortController: AbortController | null = null;
@@ -33,7 +34,11 @@ let abortController: AbortController | null = null;
 // meant the first to finish cleared the spinner for both.
 let extractionsInFlight = 0;
 
+/** Stop was pressed since the last line was sent: no second reply either. */
+let stopped = false;
+
 export function stopGeneration(): void {
+  stopped = true;
   abortController?.abort();
 }
 
@@ -90,36 +95,29 @@ function degraded(reason: string): CoreMemoryGetResponse {
 export { presentMemberIds } from "./attendance";
 
 /**
- * Who speaks next in a group when the user didn't choose: a present member
- * named in the last user message wins; otherwise round-robin from whoever
- * spoke last.
+ * Who speaks next in a group when the user didn't choose: whoever the last user
+ * line is spoken to, else whoever it carries on with, else the next in turn
+ * (rules in speaker.ts).
  */
 function pickSpeaker(chat: Chat, characters: Character[], present: string[]): string {
-  const lastUser = [...chat.messages].reverse().find((m) => m.role === "user" && !m.error);
-  if (lastUser) {
-    const text = lastUser.content.toLowerCase();
-    // Earliest mention wins: "Fen, before Ronan gets back…" addresses Fen,
-    // even though Ronan is also named (and joined the group first).
-    let named: string | undefined;
-    let best = Infinity;
-    // A member is named by their full name or their first name alone, as a whole
-    // word: people say "Elias, who's Anna?", not "Elias Brandt, …" (matching only
-    // the full name sent that to whoever's turn it was).
-    for (const id of present) {
-      const name = characters.find((c) => c.id === id)?.name.toLowerCase().trim();
-      if (!name) continue;
-      const first = name.split(/\s+/)[0];
-      const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const m = new RegExp(`(^|[^\\p{L}\\p{N}])(${esc(name)}|${esc(first)})(?![\\p{L}\\p{N}])`, "u").exec(text);
-      const at = m ? m.index + m[1].length : -1;
-      if (at !== -1 && at < best) { best = at; named = id; }
-    }
-    if (named) return named;
+  const at = chat.messages.findLastIndex((m) => m.role === "user" && !m.error);
+  const line = chat.messages[at]?.content ?? "";
+  const spoke = (m: Message) => m.role === "assistant" && !!m.characterId && present.includes(m.characterId);
+  const from = present.indexOf(chat.messages.findLast(spoke)?.characterId ?? "");
+  const order = present.map((_, i) => present[(Math.max(from, 0) + i) % present.length]); // last speaker first
+  const people = present.map((id) => ({ id, name: characters.find((c) => c.id === id)?.name ?? "" }));
+
+  const to = spokenTo(line, people, order);
+  if (to) return to;
+  // Once somebody has answered the line, it no longer holds the floor for anyone
+  if (!chat.messages.slice(at + 1).some(spoke)) {
+    const aloud = chat.messages.slice(0, Math.max(at, 0))
+      .filter((m) => spoke(m) && !m.error && !m.imageJobId && !isPrivateLine(m) && hasHistoryContent(m))
+      .map((m) => ({ who: m.characterId!, text: m.content }));
+    const on = carriesOnWith(line, aloud);
+    if (on) return on;
   }
-  const lastSpeaker = [...chat.messages].reverse()
-    .find((m) => m.role === "assistant" && m.characterId && present.includes(m.characterId))?.characterId;
-  const idx = lastSpeaker ? present.indexOf(lastSpeaker) : -1;
-  return present[(idx + 1) % present.length];
+  return present[(from + 1) % present.length];
 }
 
 /** Who would answer next, for a prompt preview. Same rule generation uses. */
@@ -468,6 +466,32 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
     if (abortController === controller) abortController = null;
     store.setIsGenerating(false);
   }
+}
+
+/**
+ * Answer the line just sent. With "Second reply" on (`chat.chimeIn`), a line said
+ * to more than one person in the room gets one more answer, never a third. Not
+ * when you chose who replies, pressed Stop, or it was a text or a call.
+ */
+export async function replyToLine(chatId: string, speakerId?: string): Promise<void> {
+  stopped = false;
+  if (!(await generateAssistantReply(chatId, speakerId)) || speakerId || stopped) return;
+  const { chats, characters } = useFableStore.getState();
+  const chat = chats.find((c) => c.id === chatId);
+  const second = chat && secondSpeakerId(chat, characters);
+  if (second) await generateAssistantReply(chatId, second);
+}
+
+/** Who may add a second reply now: the chat's last two messages are your line and its first answer. */
+export function secondSpeakerId(chat: Chat, characters: Character[]): string | undefined {
+  const [line, reply] = chat.messages.slice(-2);
+  if (!chat.chimeIn || !isGroupChat(chat) || line?.role !== "user" || (line.channel ?? "scene") !== "scene") return undefined;
+  if (reply?.role !== "assistant" || reply.error || !reply.characterId) return undefined;
+  const present = presentMemberIds(chat, characters);
+  const from = present.indexOf(reply.characterId);
+  const turn = present.map((_, i) => present[(from + 1 + i) % present.length]);
+  const people = present.map((id) => ({ id, name: characters.find((c) => c.id === id)?.name ?? "" }));
+  return alsoSpokenTo(line.content, people, turn, reply.characterId);
 }
 
 // ─── Regenerate the last reply ────────────────────────────────────────────────

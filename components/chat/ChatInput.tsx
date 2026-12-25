@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { generateSceneImage } from "@/lib/chat/imageGen";
 import {
   generateAssistantReply,
+  replyToLine,
   stopGeneration,
   presentMemberIds,
   flushPendingExtraction,
@@ -35,7 +36,7 @@ import { useUiStore } from "@/lib/store/ui";
 const EVERYONE = "*";
 
 export function ChatInput() {
-  const { activeChatId, chats, characters, personas, activePersonaId, setActivePersona, addMessage, isGenerating: writing } = useFableStore();
+  const { activeChatId, chats, characters, personas, activePersonaId, setActivePersona, addMessage, setChatChimeIn, isGenerating: writing } = useFableStore();
   // A picture you sent is still uploading or being read: the composer waits as it does for a reply
   const sendingPicture = useUiStore((s) => s.sendingPicture);
   const isGenerating = writing || sendingPicture;
@@ -45,7 +46,7 @@ export function ChatInput() {
   const activePersona = personas.find((p) => p.id === activePersonaId);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Group chats: who replies next. null = auto (name-mention, else round-robin)
+  // Group chats: who replies next. null = auto (rules in lib/chat/speaker.ts)
   const [picked, setNextSpeaker] = useState<string | null>(null);
   const chat = chats.find((c) => c.id === activeChatId);
   const nextSpeaker = picked && chat?.memberIds?.includes(picked) ? picked : null;
@@ -109,7 +110,7 @@ export function ChatInput() {
       return;
     }
     addMessage(activeChatId, { chatId: activeChatId, role: "user", content: userContent, ...(textMode ? { channel: "text" as const } : {}), ...(textTo ? privateTo(textTo) : {}) });
-    generateAssistantReply(activeChatId, textTo ?? nextSpeaker ?? undefined);
+    replyToLine(activeChatId, textTo ?? nextSpeaker ?? undefined);
   };
 
   // Group scene: tap a character with an empty input to have them speak now
@@ -312,6 +313,22 @@ export function ChatInput() {
               </button>
             );
           })}
+          {chat && !textMode && nextSpeaker === null && choices.length > 1 && (
+            <button
+              onClick={() => setChatChimeIn(chat.id, !chat.chimeIn)}
+              aria-pressed={!!chat.chimeIn}
+              title={chat.chimeIn
+                ? "On: when you speak to more than one of them, a second one answers too. Click to turn off"
+                : "Let a second one answer when you speak to more than one of them. Never more than two replies"}
+              className={`ml-auto flex-shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] transition-colors cursor-pointer ${
+                chat.chimeIn
+                  ? "bg-[var(--purple-light)] text-[var(--purple-fg)] ring-1 ring-[var(--purple)]"
+                  : "bg-[var(--muted)] text-[var(--muted-fg)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              Second reply
+            </button>
+          )}
         </div>
       )}
 

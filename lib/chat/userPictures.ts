@@ -12,7 +12,7 @@ import { useFableStore } from "@/lib/store";
 import { useUiStore } from "@/lib/store/ui";
 import { sendJson } from "@/lib/api/client";
 import { uploadImage } from "@/lib/chat/assets";
-import { generateAssistantReply, flushPendingExtraction } from "@/lib/chat/generation";
+import { replyToLine, flushPendingExtraction } from "@/lib/chat/generation";
 import { whileMaking } from "@/lib/chat/inflight";
 import type { Attachment, MessageChannel } from "@/lib/types";
 
@@ -88,5 +88,5 @@ export async function sendPicture(chatId: string, file: Blob, text: string, chan
   } finally {
     useUiStore.getState().setSendingPicture(false);
   }
-  await generateAssistantReply(chatId, to ?? speakerId);
+  await replyToLine(chatId, to ?? speakerId);
 }

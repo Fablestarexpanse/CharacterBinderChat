@@ -34,6 +34,8 @@ export interface ChatsSlice {
   setMessageSpeech: (chatId: string, messageId: string, speech: { url: string; key: string }) => void;
   /** Read replies aloud in this chat as they finish */
   setChatReadAloud: (chatId: string, on: boolean) => void;
+  /** Groups: let a second character answer a line said to more than one person */
+  setChatChimeIn: (chatId: string, on: boolean) => void;
   /** Change one attachment on a message (status, url, prompt…); adds it if new */
   setAttachment: (chatId: string, messageId: string, attachment: Attachment) => void;
   /** Drop an attachment; a message left with nothing at all is removed too */
@@ -258,6 +260,8 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
     set((s) => patchMessage(s, chatId, messageId, (m) => ({ ...m, speech }))),
   setChatReadAloud: (chatId, on) =>
     set((state) => patchChat(state, chatId, (c) => ({ ...c, readAloud: on || undefined }))),
+  setChatChimeIn: (chatId, on) =>
+    set((state) => patchChat(state, chatId, (c) => ({ ...c, chimeIn: on || undefined }))),
 
   setAttachment: (chatId, messageId, attachment) =>
     set((s) => patchMessage(s, chatId, messageId, (m) => {

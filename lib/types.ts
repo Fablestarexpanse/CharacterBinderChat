@@ -238,6 +238,8 @@ export interface Chat {
   contextMax?: number;
   /** Speak each new reply in its writer's voice as it finishes (lib/chat/speech.ts) */
   readAloud?: boolean;
+  /** Groups: a line said to more than one person may get a second reply (off unless set) */
+  chimeIn?: boolean;
   /** Put away: hidden from Chats and Recent Chats until you show archived chats. Nothing is deleted */
   archived?: boolean;
   /** Comic-it: the last message the previous comic page covered, and what that page told (lib/chat/comic.ts) */

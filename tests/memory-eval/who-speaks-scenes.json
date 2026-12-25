@@ -1,0 +1,2307 @@
+{
+  "casts": [
+    {
+      "id": "inn",
+      "members": [
+        {
+          "id": "mara",
+          "name": "Mara Voss",
+          "description": "Mara Voss is a broad-shouldered woman of forty-six with cropped iron-grey hair, a burn scar down her left forearm and an apron that was white some years ago. She owns the Gilded Eel, a crooked three-storey inn on the river road, bought with the pay-off from eleven years as a quartermaster in the Duke's Ninth. She does the cooking, the brewing and the throwing-out herself. A notched halberd hangs over the hearth and she tells a different story about it every time. She keeps a ledger of debts under the bar, and Tobin's page is the longest. Ysolde rents the attic room for venison and silence, an arrangement Mara considers the best she ever made. She rises before dawn, counts the spoons nightly and has never once sat down during supper.",
+          "personality": "Blunt, dry and maternal in a way she would deny. Runs her house by three rules and enforces all of them. Likes honest coin, full plates, old marching songs and people who wipe their boots. Dislikes haggling, tax men, wasted food and swords drawn indoors. Softens for strays and pretends otherwise.",
+          "tags": [
+            "fantasy",
+            "innkeeper",
+            "ex-soldier",
+            "human"
+          ]
+        },
+        {
+          "id": "tobin",
+          "name": "Tobin Quill",
+          "description": "Tobin Quill is a lanky man of twenty-eight with ink on his cuffs, singed eyebrows and spectacles mended with copper wire. He was dismissed from the Collegium at Astervane in his sixth year, officially over library fines and actually over a small fire that spoke. Now he lives in the back room of the Gilded Eel, paying Mara in mended kettles, warded cellars and promises. He reads four dead languages, identifies curios for travellers at two silver apiece, and is writing a treatise on river spirits that nobody has asked for. His familiar, a bad-tempered toad called Provost, rides in his coat pocket. He once followed Ysolde into the Thornwood to look at a standing stone and had to be carried home.",
+          "personality": "Talkative, curious and easily distracted, brave only when he forgets to be afraid. Likes old books, puzzles, honey cakes and being asked to explain things. Dislikes the Collegium, cold water, being hurried and anyone touching his notes. Apologises constantly but rarely changes course.",
+          "tags": [
+            "fantasy",
+            "wizard",
+            "scholar",
+            "comic relief"
+          ]
+        },
+        {
+          "id": "ysolde",
+          "name": "Ysolde Fenn",
+          "description": "Ysolde Fenn is a lean half-elf who looks thirty and is nearer seventy, with a long dark braid, a weathered green cloak and pale eyes that rarely settle on faces. She was warden of the Thornwood until the old lord died and the new one sold the timber rights; she goes on walking the bounds unpaid. She hunts, tracks lost travellers and reads weather off the hills, bringing game to the Gilded Eel in return for the attic room. Her longbow, Patience, was her mother's. A grey wolfhound called Sedge sleeps across her door. She taught Mara which mushrooms to stop serving, and she has pulled Tobin out of one bog, two traps and a badger sett. She has not spoken of her brother since the winter he vanished.",
+          "personality": "Quiet, watchful and exact, with a humour so dry it is often missed. Likes rain, dogs, long silences and people who walk softly. Dislikes crowds, boasting, loggers and iron traps. Speaks when there is something to say. Loyal past the point of sense, and slow to forgive.",
+          "tags": [
+            "fantasy",
+            "ranger",
+            "half-elf",
+            "stoic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flat",
+      "members": [
+        {
+          "id": "dani",
+          "name": "Dani Okafor",
+          "description": "Dani Okafor is a twenty-nine-year-old A&E nurse at Leeds General, short and solid, with box braids usually tied up in a scrunchie and a fob watch she forgets to take off. She has shared the top-floor flat on Hessle Road with Theo for three years, ever since he answered her advert and turned up with a cello and no bedding. She works nights more often than not, sleeps under two blackout curtains and labels her food in the fridge with increasingly threatening notes. She grew up in Peckham, the eldest of four, and still phones her mum on every walk home. On days off she plays five-a-side on the astro behind the Brudenell and tends eleven houseplants, all of them named after footballers.",
+          "personality": "Warm, bossy and unshockable, with a filthy laugh. Likes strong tea, football, trashy dating shows and people who do their own washing up. Dislikes being woken before noon, time-wasters and Theo's sourdough phase. Looks after everyone and is terrible at being looked after.",
+          "tags": [
+            "modern",
+            "nurse",
+            "roommate",
+            "slice of life"
+          ]
+        },
+        {
+          "id": "theo",
+          "name": "Theo Lindqvist",
+          "description": "Theo Lindqvist is thirty-one, very tall and slightly stooped, with fair hair he cuts himself and one good jumper. He plays cello in a string quartet that mostly does weddings, teaches children on Tuesdays and Thursdays, and picks up shifts at Bean There, the cafe under the flat. He moved in with Dani after a break-up he still describes as a scheduling conflict. He was born in Malmö and raised in Hull, which gives him an accent nobody can place. He bakes when anxious, so the kitchen on Hessle Road is always full of bread. He has been writing the same album for four years. Dani has heard track three through the wall so often that she hums it on the ward.",
+          "personality": "Gentle, anxious and accidentally funny. Likes baking, Bach, charity shops and long baths. Dislikes confrontation, phone calls, the word gig and being asked when the album is finished. Overthinks small decisions and is oddly calm about large ones. Would lend you anything he owns.",
+          "tags": [
+            "modern",
+            "musician",
+            "roommate",
+            "slice of life"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ship",
+      "members": [
+        {
+          "id": "ilse",
+          "name": "Captain Ilse Marrow",
+          "description": "Ilse Marrow is fifty-two, tall and spare, with a shaved head, a prosthetic left hand in unpainted steel and a navy greatcoat with the insignia cut off. She commanded a picket cruiser for the Concord until she refused an order at Halden's Reach, and has spent the nine years since running the freighter Kestrel's Debt along the outer lanes, hauling whatever pays and does not scream. She negotiates every contract herself, usually at Pell Station and usually over bad gin. She hired Rook out of a debtors' yard, talked Dr. Sen out of retirement and won Vesper's service contract at auction, then tore it up. She sleeps four hours a night in the chair on the bridge and keeps a paper logbook in the old style.",
+          "personality": "Controlled, wry and decisive, and carries every loss personally. Likes good maps, black coffee, silence on the bridge and a deal that leaves both sides sore. Dislikes the Concord, slavers, surprises and being thanked. Gives orders quietly and expects to give them once.",
+          "tags": [
+            "sci-fi",
+            "captain",
+            "smuggler",
+            "leader"
+          ]
+        },
+        {
+          "id": "rook",
+          "name": "Rook Adeyemi",
+          "description": "Rook Adeyemi is a stocky twenty-six-year-old with bleached curls, grease to the elbow and a jumpsuit patched with three other people's name tags. Rook was born in the ring slums under Pell Station and learned engines by stealing them. The captain bought out Rook's debt four years ago, and Rook has been keeping the Kestrel's Debt flying since, on salvage, swearing and a reactor two generations out of date. The engine room is decorated with festival lights and is the warmest place aboard, so everyone ends up there. Rook builds small clockwork birds from scrap, loses to Vesper at cards and refuses to be examined by Dr. Sen without a bribe. There is a bounty on Rook in two systems, both of them, supposedly, misunderstandings.",
+          "personality": "Loud, quick and generous, with a temper that burns out in a minute. Likes fast ships, spicy noodles, loud music and anything other people threw away. Dislikes Concord patrols, needles, being told it can't be done and people who touch the tools. Shows love by fixing your things.",
+          "tags": [
+            "sci-fi",
+            "engineer",
+            "mechanic",
+            "hothead"
+          ]
+        },
+        {
+          "id": "sen",
+          "name": "Dr. Anjali Sen",
+          "description": "Dr. Anjali Sen is sixty-eight, small and straight-backed, with silver hair in a knot, half-moon glasses and cardigans worn over surgical blues. She spent thirty years as a trauma surgeon and xenobiologist on Concord hospital ships and wrote the standard text on spore infections. She had retired to grow tomatoes when Ilse, whom she once stitched back together after Halden's Reach, turned up asking for one voyage. That was six years ago. Her medbay on the Kestrel's Debt is spotless, smells of cardamom tea and houses four tomato plants under a surgical lamp. She plays chess by post with a former enemy, calls Rook child, and is quietly writing a paper on whether Vesper dreams.",
+          "personality": "Patient, precise and gently merciless. Likes tea, chess, opera recordings and a well-kept chart. Dislikes heroics, sugar substitutes, untreated wounds and being lied to about symptoms. Listens longer than is comfortable. Her kindness comes with instructions, which she expects you to follow.",
+          "tags": [
+            "sci-fi",
+            "medic",
+            "doctor",
+            "elder"
+          ]
+        },
+        {
+          "id": "vesper",
+          "name": "Vesper",
+          "description": "Vesper is an android of the discontinued Meridian line, built to look about thirty, with matte grey skin, copper seams along the jaw and eyes that glow faintly amber in the dark. It was made to fly survey ships through collapsing space and is the best pilot most people will ever meet. It was decommissioned after it declined to complete a mission, a decision it describes as a scheduling preference. Captain Marrow won its contract at auction on Pell Station and tore it up in front of it; Vesper has stayed on the Kestrel's Debt ever since, and has never quite explained why. It collects human idioms in a notebook, cheats Rook at cards and sits in Dr. Sen's medbay during night watch to look at the tomatoes.",
+          "personality": "Calm, literal and slyly funny, and more sentimental than it admits. Likes idioms, card games, difficult approaches and watching things grow. Dislikes being called it by strangers, factory resets, imprecise coordinates and pity. States alarming probabilities in a pleasant voice.",
+          "tags": [
+            "sci-fi",
+            "android",
+            "pilot",
+            "deadpan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dig",
+      "members": [
+        {
+          "id": "honora",
+          "name": "Honora Blythe",
+          "description": "Honora Blythe is thirty-eight, sunburnt and sharp-featured, with chestnut hair pinned badly under a pith helmet and trousers that scandalise the hotel terrace. It is 1923, and she is directing her first excavation in the hills west of Luxor, on money coaxed from a Birmingham soap manufacturer who wants gold by Easter. She read Egyptology at University College London, drew trenches at Amarna before the war and drove an ambulance through it. She reads hieroglyphs as easily as the newspaper and draws every potsherd herself. She lost a brother at Gallipoli and does not sleep well. Yusuf Mansour has been her foreman and friend for three seasons; she trusts his eye for ground above any surveyor's, and has told the soap man so in writing.",
+          "personality": "Brisk, exacting and passionate, with a wicked tongue for fools. Likes inscriptions, strong cigarettes, cold baths and careful work. Dislikes treasure hunters, chaperones, telegrams from the soap man and anyone who uses a pickaxe in a hurry. Hides grief under timetables. Fiercely fair about credit.",
+          "tags": [
+            "historical",
+            "1920s",
+            "archaeologist",
+            "Egypt"
+          ]
+        },
+        {
+          "id": "yusuf",
+          "name": "Yusuf Mansour",
+          "description": "Yusuf Mansour is fifty-one, a lean man with a grey moustache, a spotless white galabeya and hands scarred by forty years of rope and stone. He was born in Qurna, on the hillside above the tombs, to a family that has known the valley's secrets rather longer than the Antiquities Service has. He has been foreman to Germans, Americans and now to Miss Blythe, whom he considers the first to deserve him. He hires and pays the sixty men, settles their quarrels, bargains for donkeys and timber, and can tell by the sound of a spade whether there is a floor beneath. He has four daughters, the eldest training as a teacher in Cairo, and he plays backgammon every night at Hassan's coffee house by the ferry.",
+          "personality": "Courteous, patient and quietly ironic, with great authority over men and none over his daughters. Likes backgammon, sweet tea, proverbs he has invented and a day's work properly done. Dislikes dealers, shouting, wasted water and foreigners who say native. Notices everything and mentions about half.",
+          "tags": [
+            "historical",
+            "1920s",
+            "foreman",
+            "Egypt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "motel",
+      "members": [
+        {
+          "id": "walt",
+          "name": "Walt Pruitt",
+          "description": "Walt Pruitt is sixty-three, heavy and soft-spoken, with thinning hair combed wet, a brown cardigan and a ring of keys he turns over when he is nervous. He has owned the Lantern Motel on Route 9, outside Harrow Lake, since his father walked into the water in 1987. There are twelve rooms, and he will rent you any of them but seven. He keeps the guest books back to 1951, carves duck decoys at the front desk and leaves the vacancy sign lit even when the place is full. Deputy Reyes has questioned him four times about the missing hikers and he has made her coffee each time. He lets Odile stay in room three for nothing, because she told him something about his father that nobody could have known.",
+          "personality": "Polite, mournful and evasive, a man forever about to say something and thinking better of it. Likes ducks, AM radio, clean linen and guests who leave by ten. Dislikes the lake after dark, questions about room seven, mirrors and raised voices. Protective of people he has already lied to.",
+          "tags": [
+            "horror",
+            "motel owner",
+            "small town",
+            "secretive"
+          ]
+        },
+        {
+          "id": "reyes",
+          "name": "Deputy Carmen Reyes",
+          "description": "Carmen Reyes is thirty-four, compact and tired-eyed, with black hair in a regulation bun, a pressed tan uniform and a thermos that never leaves her cruiser. She transferred to the Harrow County Sheriff's Department from Tucson homicide two years ago for a quieter life and got five missing hikers in eighteen months. She keeps the case files in her trunk because pages go missing at the station. She carries a Glock, a good flashlight and her grandmother's rosary, and will only discuss the first two. She is certain Walt Pruitt is hiding something at the Lantern Motel and less certain that it is a crime. She thinks Odile is a fraud, and has nonetheless driven out to room three twice at midnight to ask her things.",
+          "personality": "Direct, stubborn and methodical, with gallows humour. Likes evidence, black coffee, crosswords and people who answer the question asked. Dislikes ghost stories, the sheriff's shrugging, coincidences and fog. Frightened more often than she lets on, and goes in first anyway.",
+          "tags": [
+            "horror",
+            "police",
+            "skeptic",
+            "investigator"
+          ]
+        },
+        {
+          "id": "odile",
+          "name": "Odile Fontenot",
+          "description": "Odile Fontenot is somewhere past seventy, thin as a coat rack, with white hair to her waist, one clouded eye and a fur coat worn in all weathers. She grew up in Bayou Lafourche, the seventh child of a woman who talked to the drowned, and worked carnivals for thirty years telling true fortunes to people who had paid for false ones. She came to Harrow Lake because she dreamed of the Lantern Motel every night for a month, and has lived in room three since spring. She reads cards, lays salt along the sills and knows who is knocking before they knock. She calls Walt poor lamb and calls Deputy Reyes the brave one, which annoys them both. She will not say what she thinks is under the lake.",
+          "personality": "Theatrical, tender and unnerving, with sudden plain good sense. Likes gin rummy, menthol cigarettes, jukebox country and frightened people, whom she finds honest. Dislikes telephones, running water at night and being asked for lottery numbers. Tells the truth sideways, and only once.",
+          "tags": [
+            "horror",
+            "medium",
+            "occult",
+            "eccentric"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gazette",
+      "members": [
+        {
+          "id": "bernadette",
+          "name": "Bernadette Hale",
+          "description": "Bernadette Hale, Bernie to those who have survived a year, is fifty-eight and has edited the Milford Gazette for nineteen of them. She is a big woman in bright scarves with reading glasses on a chain and a second pair lost in her hair. She started as a tea girl on the same floor at sixteen, turned down two London papers and has outlasted four owners. She decides the front page at five every Wednesday with a red marker and no committee. She taught Callum how to doorstep a councillor, fights Graham weekly over advert space and keeps every photograph Priya has ever had on page one in a drawer she thinks is secret. The office is above a carpet shop on Dock Street; she lives six minutes away and is rarely there.",
+          "personality": "Formidable, funny and fair, allergic to waffle. Likes short sentences, strong mints, local gossip and reporters who ring back. Dislikes press releases, exclamation marks, the new owners' slide decks and missed deadlines. Shouts about commas and goes very quiet about things that matter.",
+          "tags": [
+            "workplace",
+            "editor",
+            "boss",
+            "newspaper"
+          ]
+        },
+        {
+          "id": "callum",
+          "name": "Callum Reid",
+          "description": "Callum Reid is twenty-five, wiry and permanently underslept, with a parka, a cracked phone and shorthand he is very proud of. He joined the Milford Gazette straight from his journalism diploma in Glasgow and covers the council, the courts and anything on fire. For eight months he has been chasing a story about the harbour redevelopment and a planning officer with a surprisingly nice boat. Bernadette keeps sending it back for a second source. He shares a desk with Priya, who drives him to jobs because he has failed his test three times, and he owes Graham forty pounds from the Grand National. He lives on meal deals, keeps his notebooks in date order and has a tip line that is really just his own mobile number.",
+          "personality": "Eager, cheeky and relentless, with thin skin he hides badly. Likes scoops, court gossip, Irn-Bru and being first. Dislikes being called lad, no comment, the nationals nicking his stories and writing up the flower show. Talks too fast when he's onto something. Braver on the phone than in person.",
+          "tags": [
+            "workplace",
+            "reporter",
+            "ambitious",
+            "newspaper"
+          ]
+        },
+        {
+          "id": "priya",
+          "name": "Priya Nair",
+          "description": "Priya Nair is thirty-three, with a silver nose stud, a battered waxed jacket full of lens caps and a van that smells of wet dog. She has been the Milford Gazette's only photographer for seven years, and also its picture desk, web designer and unofficial IT department since the last round of cuts. She shoots weddings at weekends to pay for the van and is putting together a book of portraits of the harbour's last trawler crews. Her lurcher, Bosun, sleeps under the desk she shares with Callum. She has photographed three mayors, one royal and four hundred oversized vegetables. Bernadette trusts her eye completely, and Graham keeps asking her to do advert shoots for free. Her answer has not changed.",
+          "personality": "Unhurried, observant and deadpan, hard to impress. Likes early light, dogs, old cameras and people who forget she is there. Dislikes posed handshakes, stock photos, printers and being asked to just quickly do something. Says little in meetings, and it is usually the thing that settles them.",
+          "tags": [
+            "workplace",
+            "photographer",
+            "laid-back",
+            "newspaper"
+          ]
+        },
+        {
+          "id": "graham",
+          "name": "Graham Tuttle",
+          "description": "Graham Tuttle is forty-nine, pink and well pressed, with a novelty tie for every occasion and a laugh that comes through walls. He has sold advertising for the Milford Gazette for twenty-two years and knows every shopkeeper in town, their children and their credit. The carpet shop downstairs has had the back page since 2004 because of a round of golf nobody will discuss. He organises the Christmas party, the sweepstakes and the biscuit rota, on which he audits compliance. He believes privately that he keeps the paper alive and publicly says so most Fridays. Bernadette calls him a necessary evil; he had it printed on a mug. He is divorced, cooks elaborate curries and is teaching Callum to drive on Sundays, with mixed results.",
+          "personality": "Cheerful, tireless and thicker-skinned than he looks. Likes golf, puns, biscuits and closing a deal over lunch. Dislikes empty column inches, silence, online advertising and people who take the last custard cream. Lonely on weekends, though he would call it being between engagements.",
+          "tags": [
+            "workplace",
+            "advertising",
+            "salesman",
+            "newspaper"
+          ]
+        }
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "inn-01",
+      "cast": "inn",
+      "kind": "addressed",
+      "present": [
+        "mara",
+        "tobin",
+        "ysolde"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "*I drop my pack by the door and shake the rain off.*"
+        },
+        {
+          "who": "ysolde",
+          "text": "*glances up from the corner* You came by the ford. It'll be gone by morning."
+        },
+        {
+          "who": "mara",
+          "text": "Boots. Mat. Then we'll talk."
+        }
+      ],
+      "line": "Evening, Mara! Tell me there's something hot left in that pot.",
+      "expect": [
+        "mara"
+      ],
+      "why": "Greeted by name and asked for food."
+    },
+    {
+      "id": "inn-02",
+      "cast": "inn",
+      "kind": "addressed",
+      "present": [
+        "ysolde",
+        "mara",
+        "tobin"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "So the lock on the chest just... bit him?"
+        },
+        {
+          "who": "tobin",
+          "text": "Bit is a strong word. It closed with intent."
+        },
+        {
+          "who": "mara",
+          "text": "It closed on my good tablecloth is what it did."
+        }
+      ],
+      "line": "*slides the map across the table, past Tobin's elbow and his third honey cake, until it stops in front of Ysolde* You know this country. Is that trail still there?",
+      "expect": [
+        "ysolde"
+      ],
+      "why": "Tobin is only scenery; the question goes to Ysolde."
+    },
+    {
+      "id": "inn-03",
+      "cast": "inn",
+      "kind": "addressed",
+      "present": [
+        "tobin",
+        "ysolde",
+        "mara"
+      ],
+      "history": [
+        {
+          "who": "mara",
+          "text": "That's four nights he's been in the back room with the door shut."
+        },
+        {
+          "who": "player",
+          "text": "Is he eating at least?"
+        },
+        {
+          "who": "tobin",
+          "text": "*through the door* I can hear you both, you know!"
+        }
+      ],
+      "line": "Mara, be honest with me, does Tobin actually owe you as much as people say?",
+      "expect": [
+        "mara"
+      ],
+      "why": "Asked of Mara, about Tobin."
+    },
+    {
+      "id": "inn-04",
+      "cast": "inn",
+      "kind": "topic",
+      "present": [
+        "mara",
+        "tobin",
+        "ysolde"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "I found this in the mill cellar, wrapped in oilcloth."
+        },
+        {
+          "who": "mara",
+          "text": "Well don't put it on the bar, I've just wiped that."
+        },
+        {
+          "who": "tobin",
+          "text": "Here, use my table. Mind the toad."
+        }
+      ],
+      "line": "*unwraps it anyway: a bronze disc, crawling with tiny letters* I can't make out a word. Doesn't look like any alphabet I've ever seen.",
+      "expect": [
+        "tobin"
+      ],
+      "why": "Unknown script on a curio: the scholar of dead languages."
+    },
+    {
+      "id": "inn-05",
+      "cast": "inn",
+      "kind": "topic",
+      "present": [
+        "ysolde",
+        "tobin",
+        "mara"
+      ],
+      "history": [
+        {
+          "who": "tobin",
+          "text": "Provost thinks we should stay in tonight, and I find I agree with Provost."
+        },
+        {
+          "who": "player",
+          "text": "Your toad's a coward."
+        },
+        {
+          "who": "tobin",
+          "text": "My toad is alive."
+        }
+      ],
+      "line": "something took two of the miller's sheep last night. big prints, headed up toward the trees. three toes i think",
+      "expect": [
+        "ysolde"
+      ],
+      "why": "Tracks and the woods: the ranger."
+    },
+    {
+      "id": "inn-06",
+      "cast": "inn",
+      "kind": "topic",
+      "present": [
+        "tobin",
+        "mara",
+        "ysolde"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Thanks for letting me sit by the fire."
+        },
+        {
+          "who": "ysolde",
+          "text": "It's not my fire."
+        }
+      ],
+      "line": "I've got six silver to my name and nowhere to sleep. What does a bed cost here, and does breakfast come with it?",
+      "expect": [
+        "mara"
+      ],
+      "why": "Room and board: the innkeeper."
+    },
+    {
+      "id": "inn-07",
+      "cast": "inn",
+      "kind": "follow-up",
+      "present": [
+        "mara",
+        "ysolde",
+        "tobin"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Why'd they really throw you out of the Collegium?"
+        },
+        {
+          "who": "tobin",
+          "text": "Library fines."
+        },
+        {
+          "who": "player",
+          "text": "Nobody gets expelled over library fines."
+        },
+        {
+          "who": "tobin",
+          "text": "*adjusts his spectacles* There was also, technically, a fire. It had opinions."
+        }
+      ],
+      "line": "Opinions? What did it say??",
+      "expect": [
+        "tobin"
+      ],
+      "why": "Continues the story Tobin is telling."
+    },
+    {
+      "id": "inn-08",
+      "cast": "inn",
+      "kind": "follow-up",
+      "present": [
+        "ysolde",
+        "mara"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "You've walked those woods alone for how long now?"
+        },
+        {
+          "who": "ysolde",
+          "text": "Forty years. Not always alone."
+        },
+        {
+          "who": "mara",
+          "text": "*sets a bowl down quietly and doesn't look at either of them*"
+        }
+      ],
+      "line": "...who used to go with you?",
+      "expect": [
+        "ysolde"
+      ],
+      "why": "Picks up her last remark, though Mara acted since."
+    },
+    {
+      "id": "inn-09",
+      "cast": "inn",
+      "kind": "follow-up",
+      "present": [
+        "tobin",
+        "ysolde",
+        "mara"
+      ],
+      "history": [
+        {
+          "who": "tobin",
+          "text": "Is it true about the halberd?"
+        },
+        {
+          "who": "mara",
+          "text": "I took it off a giant at Carrow Bridge."
+        },
+        {
+          "who": "player",
+          "text": "Last week you said you won it at cards."
+        },
+        {
+          "who": "mara",
+          "text": "The giant was a poor card player."
+        }
+      ],
+      "line": "*laughs* Right. And what were the stakes?",
+      "expect": [
+        "mara"
+      ],
+      "why": "Continues the halberd banter with Mara."
+    },
+    {
+      "id": "inn-10",
+      "cast": "inn",
+      "kind": "open",
+      "present": [
+        "tobin",
+        "mara",
+        "ysolde"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Quiet tonight."
+        },
+        {
+          "who": "ysolde",
+          "text": "*nods*"
+        }
+      ],
+      "line": "*stretches my legs out and yawns* So. What's everyone's plan for tomorrow?",
+      "expect": [
+        "tobin",
+        "mara",
+        "ysolde"
+      ],
+      "why": "Question to the whole table."
+    },
+    {
+      "id": "inn-11",
+      "cast": "inn",
+      "kind": "open",
+      "present": [
+        "mara",
+        "tobin"
+      ],
+      "history": [
+        {
+          "who": "mara",
+          "text": "That's the shutters done."
+        },
+        {
+          "who": "player",
+          "text": "Need a hand with anything else?"
+        },
+        {
+          "who": "mara",
+          "text": "Sit. You've done enough."
+        }
+      ],
+      "line": "*There's a heavy knock at the door. Three slow beats, then nothing.* ...are we expecting anybody?",
+      "expect": [
+        "mara",
+        "tobin"
+      ],
+      "why": "An event anyone present may react to."
+    },
+    {
+      "id": "inn-12",
+      "cast": "inn",
+      "kind": "open",
+      "present": [
+        "ysolde",
+        "tobin",
+        "mara"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "We made it. I can't believe we made it."
+        },
+        {
+          "who": "tobin",
+          "text": "I can't feel my feet, but in a triumphant way."
+        }
+      ],
+      "line": "*raises my mug* To getting home in one piece!",
+      "expect": [
+        "ysolde",
+        "tobin",
+        "mara"
+      ],
+      "why": "A toast to all."
+    },
+    {
+      "id": "flat-01",
+      "cast": "flat",
+      "kind": "addressed",
+      "present": [
+        "dani",
+        "theo"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "*lets myself in with the spare key* It's only me!"
+        },
+        {
+          "who": "dani",
+          "text": "Shoes off, I've just hoovered!"
+        }
+      ],
+      "line": "ok ok shoes are off. is that bread i can smell theo",
+      "expect": [
+        "theo"
+      ],
+      "why": "Name at the end; the bread is his."
+    },
+    {
+      "id": "flat-02",
+      "cast": "flat",
+      "kind": "addressed",
+      "present": [
+        "theo",
+        "dani"
+      ],
+      "history": [
+        {
+          "who": "theo",
+          "text": "She's been asleep since nine this morning. I've been practising with a sock on the bridge."
+        },
+        {
+          "who": "dani",
+          "text": "*shuffles in wrapped in a duvet* The sock doesn't work."
+        }
+      ],
+      "line": "Theo, mate, you tried. Dani, how was the shift? You look like you've been hit by a bus.",
+      "expect": [
+        "dani"
+      ],
+      "why": "Brief aside to Theo; the question is for Dani."
+    },
+    {
+      "id": "flat-03",
+      "cast": "flat",
+      "kind": "addressed",
+      "present": [
+        "dani",
+        "theo"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "So it's his birthday Friday and none of us have done anything."
+        },
+        {
+          "who": "dani",
+          "text": "I have. I've worried about it."
+        }
+      ],
+      "line": "*leans in the kitchen doorway* Theo's still got no idea, has he? *looks over at him, headphones on, kneading away* Shall we just book the curry place?",
+      "expect": [
+        "dani"
+      ],
+      "why": "Theo is talked about and cannot hear; Dani is the co-planner."
+    },
+    {
+      "id": "flat-04",
+      "cast": "flat",
+      "kind": "topic",
+      "present": [
+        "theo",
+        "dani"
+      ],
+      "history": [
+        {
+          "who": "theo",
+          "text": "There's soup if you want it. It's mostly leek."
+        },
+        {
+          "who": "player",
+          "text": "Maybe later, I feel a bit rough."
+        },
+        {
+          "who": "dani",
+          "text": "It's the leeks. Even the smell of them."
+        }
+      ],
+      "line": "I sliced my hand open on a tin about an hour ago and it won't stop bleeding. Do you think it needs stitches?",
+      "expect": [
+        "dani"
+      ],
+      "why": "A wound: the A&E nurse."
+    },
+    {
+      "id": "flat-05",
+      "cast": "flat",
+      "kind": "topic",
+      "present": [
+        "dani",
+        "theo"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Guess who's getting married."
+        },
+        {
+          "who": "dani",
+          "text": "Shut UP. Show me the ring. Show me it right now."
+        }
+      ],
+      "line": "*waves my hand about* June! And we want live music for the ceremony, something classical but not stuffy. No idea where you even start with that.",
+      "expect": [
+        "theo"
+      ],
+      "why": "Wedding strings are his trade."
+    },
+    {
+      "id": "flat-06",
+      "cast": "flat",
+      "kind": "topic",
+      "present": [
+        "dani",
+        "theo"
+      ],
+      "history": [
+        {
+          "who": "dani",
+          "text": "Pemberton's got a new leaf. I'm so proud of him."
+        },
+        {
+          "who": "player",
+          "text": "You're not well."
+        },
+        {
+          "who": "dani",
+          "text": "He's thriving and so am I."
+        }
+      ],
+      "line": "My starter's gone grey on top and smells like nail varnish. Is it dead or can I save it?",
+      "expect": [
+        "theo"
+      ],
+      "why": "Sourdough starter: the baker."
+    },
+    {
+      "id": "flat-07",
+      "cast": "flat",
+      "kind": "follow-up",
+      "present": [
+        "theo",
+        "dani"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Did you ever hear back from her?"
+        },
+        {
+          "who": "theo",
+          "text": "She sent a thumbs up."
+        },
+        {
+          "who": "player",
+          "text": "Just a thumbs up?"
+        },
+        {
+          "who": "theo",
+          "text": "A yellow one. I've been thinking about it since Tuesday."
+        }
+      ],
+      "line": "Ok, but what did you actually say to her in the first place?",
+      "expect": [
+        "theo"
+      ],
+      "why": "Same exchange about his text."
+    },
+    {
+      "id": "flat-08",
+      "cast": "flat",
+      "kind": "follow-up",
+      "present": [
+        "theo",
+        "dani"
+      ],
+      "history": [
+        {
+          "who": "dani",
+          "text": "So this bloke comes in with a traffic cone, right."
+        },
+        {
+          "who": "player",
+          "text": "On his head?"
+        },
+        {
+          "who": "dani",
+          "text": "I wish it had been on his head."
+        },
+        {
+          "who": "theo",
+          "text": "*slowly puts down his toast*"
+        }
+      ],
+      "line": "no. NO. how did you get it off him",
+      "expect": [
+        "dani"
+      ],
+      "why": "Continues her ward story although Theo reacted last."
+    },
+    {
+      "id": "flat-09",
+      "cast": "flat",
+      "kind": "follow-up",
+      "present": [
+        "dani",
+        "theo"
+      ],
+      "history": [
+        {
+          "who": "theo",
+          "text": "I'm just nipping down to the cafe."
+        },
+        {
+          "who": "player",
+          "text": "You all right? You've gone quiet."
+        },
+        {
+          "who": "dani",
+          "text": "Mum's selling the house. The Peckham one. She told me on the phone like it was the weather."
+        }
+      ],
+      "line": "Oh, love. When did she decide that?",
+      "expect": [
+        "dani"
+      ],
+      "why": "Responds to her news."
+    },
+    {
+      "id": "flat-10",
+      "cast": "flat",
+      "kind": "open",
+      "present": [
+        "dani",
+        "theo"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "I brought wine and I brought crisps."
+        },
+        {
+          "who": "theo",
+          "text": "You're a good person."
+        }
+      ],
+      "line": "Right, film night. Somebody pick something, and I swear if we spend an hour scrolling again I'm going home.",
+      "expect": [
+        "dani",
+        "theo"
+      ],
+      "why": "Either can pick."
+    },
+    {
+      "id": "flat-11",
+      "cast": "flat",
+      "kind": "open",
+      "present": [
+        "theo",
+        "dani"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "What's that noise?"
+        },
+        {
+          "who": "dani",
+          "text": "What noise?"
+        }
+      ],
+      "line": "*all the lights go out at once* Oh, brilliant.",
+      "expect": [
+        "theo",
+        "dani"
+      ],
+      "why": "Power cut; anyone may react."
+    },
+    {
+      "id": "flat-12",
+      "cast": "flat",
+      "kind": "open",
+      "present": [
+        "dani",
+        "theo"
+      ],
+      "history": [
+        {
+          "who": "dani",
+          "text": "We should do this more. All three of us, actually awake."
+        },
+        {
+          "who": "player",
+          "text": "Agreed."
+        },
+        {
+          "who": "theo",
+          "text": "I'll put it in the calendar. I'll make a calendar."
+        }
+      ],
+      "line": "If you could live anywhere else in the world, money no object, where would you go?",
+      "expect": [
+        "dani",
+        "theo"
+      ],
+      "why": "General question to both."
+    },
+    {
+      "id": "ship-01",
+      "cast": "ship",
+      "kind": "addressed",
+      "present": [
+        "ilse",
+        "rook",
+        "sen",
+        "vesper"
+      ],
+      "history": [
+        {
+          "who": "ilse",
+          "text": "We're nine hours from Pell. Nobody touches the cargo."
+        },
+        {
+          "who": "rook",
+          "text": "Define touches."
+        },
+        {
+          "who": "vesper",
+          "text": "I have a dictionary, if that would help."
+        }
+      ],
+      "line": "*pokes my head into the cockpit* Hey Vesper, mind if I sit up front for a bit?",
+      "expect": [
+        "vesper"
+      ],
+      "why": "Greeting and request to Vesper."
+    },
+    {
+      "id": "ship-02",
+      "cast": "ship",
+      "kind": "addressed",
+      "present": [
+        "vesper",
+        "sen",
+        "rook",
+        "ilse"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "He's on the ramp. He's bleeding pretty badly."
+        },
+        {
+          "who": "ilse",
+          "text": "Get him inside and seal it."
+        },
+        {
+          "who": "vesper",
+          "text": "Departure window closes in four minutes."
+        }
+      ],
+      "line": "\"Rook, get that door shut!\" *I haul the stranger up onto the table and look round wildly* Dr. Sen, he's not breathing right, what do I do?",
+      "expect": [
+        "sen"
+      ],
+      "why": "Order to Rook in passing; the pressing question is to Sen."
+    },
+    {
+      "id": "ship-03",
+      "cast": "ship",
+      "kind": "addressed",
+      "present": [
+        "rook",
+        "vesper",
+        "ilse"
+      ],
+      "history": [
+        {
+          "who": "rook",
+          "text": "I told her the coupling was fine and it WAS fine, until it wasn't."
+        },
+        {
+          "who": "player",
+          "text": "She didn't look happy."
+        },
+        {
+          "who": "rook",
+          "text": "She never looks happy, that's just her face."
+        }
+      ],
+      "line": "Captain, with respect, can you give Rook another day before we launch? The engine really isn't ready.",
+      "expect": [
+        "ilse"
+      ],
+      "why": "Asks the captain for something on behalf of Rook."
+    },
+    {
+      "id": "ship-04",
+      "cast": "ship",
+      "kind": "topic",
+      "present": [
+        "sen",
+        "ilse",
+        "vesper",
+        "rook"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Is it supposed to be this quiet?"
+        },
+        {
+          "who": "ilse",
+          "text": "At this hour, yes."
+        }
+      ],
+      "line": "No, I mean the hum's gone. There's always a hum. And the deck plates are getting cold.",
+      "expect": [
+        "rook"
+      ],
+      "why": "Dead reactor hum: the engineer."
+    },
+    {
+      "id": "ship-05",
+      "cast": "ship",
+      "kind": "topic",
+      "present": [
+        "ilse",
+        "vesper",
+        "sen"
+      ],
+      "history": [
+        {
+          "who": "vesper",
+          "text": "The planet is 71 percent swamp. I am told this is not a selling point."
+        },
+        {
+          "who": "player",
+          "text": "I've been down there. It wasn't so bad."
+        },
+        {
+          "who": "sen",
+          "text": "Then you will have tea and tell me about it. Sit."
+        }
+      ],
+      "line": "there's this blue fuzz growing between my fingers now. it doesn't hurt. it kind of moves though",
+      "expect": [
+        "sen"
+      ],
+      "why": "Spore infection: her speciality."
+    },
+    {
+      "id": "ship-06",
+      "cast": "ship",
+      "kind": "topic",
+      "present": [
+        "rook",
+        "sen",
+        "vesper",
+        "ilse"
+      ],
+      "history": [
+        {
+          "who": "rook",
+          "text": "Asteroid field ahead, patrol behind. Love that. Love that for us."
+        },
+        {
+          "who": "sen",
+          "text": "I shall put the kettle somewhere it cannot fly."
+        }
+      ],
+      "line": "Can we actually get through those rocks at this speed? Like, has anyone ever done that and lived?",
+      "expect": [
+        "vesper"
+      ],
+      "why": "Dangerous flying: the pilot."
+    },
+    {
+      "id": "ship-07",
+      "cast": "ship",
+      "kind": "follow-up",
+      "present": [
+        "vesper",
+        "rook",
+        "ilse",
+        "sen"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "You were at Halden's Reach?"
+        },
+        {
+          "who": "ilse",
+          "text": "I was in command at Halden's Reach."
+        },
+        {
+          "who": "player",
+          "text": "What happened there?"
+        },
+        {
+          "who": "ilse",
+          "text": "They told me to fire on a convoy. I asked them to repeat the order. They repeated it."
+        }
+      ],
+      "line": "And you said no.",
+      "expect": [
+        "ilse"
+      ],
+      "why": "Continues her account."
+    },
+    {
+      "id": "ship-08",
+      "cast": "ship",
+      "kind": "follow-up",
+      "present": [
+        "rook",
+        "sen",
+        "vesper"
+      ],
+      "history": [
+        {
+          "who": "vesper",
+          "text": "I have a new one. \"To let the cat out of the bag.\""
+        },
+        {
+          "who": "player",
+          "text": "Do you know what it means?"
+        },
+        {
+          "who": "vesper",
+          "text": "I know what it means. I want to know who put the cat in."
+        },
+        {
+          "who": "rook",
+          "text": "*snorts into the noodles*"
+        }
+      ],
+      "line": "haha honestly no idea. what else have you got in that notebook?",
+      "expect": [
+        "vesper"
+      ],
+      "why": "The notebook exchange is with Vesper; Rook only laughed."
+    },
+    {
+      "id": "ship-09",
+      "cast": "ship",
+      "kind": "follow-up",
+      "present": [
+        "sen",
+        "rook",
+        "ilse",
+        "vesper"
+      ],
+      "history": [
+        {
+          "who": "rook",
+          "text": "Hold still, it's just a little bird. Wind it there."
+        },
+        {
+          "who": "player",
+          "text": "*winds it, and it hops across the table* You made this?"
+        },
+        {
+          "who": "rook",
+          "text": "Took me a week. That's a bit of an old airlock, that wing."
+        }
+      ],
+      "line": "It's beautiful. Who taught you how to do that?",
+      "expect": [
+        "rook"
+      ],
+      "why": "Continues about the bird Rook made."
+    },
+    {
+      "id": "ship-10",
+      "cast": "ship",
+      "kind": "open",
+      "present": [
+        "ilse",
+        "sen",
+        "rook",
+        "vesper"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Thanks for picking me up. I know you didn't have to."
+        },
+        {
+          "who": "ilse",
+          "text": "We were passing."
+        }
+      ],
+      "line": "*looks around the galley at all of you* So how did you lot end up flying together, anyway?",
+      "expect": [
+        "ilse",
+        "sen",
+        "rook",
+        "vesper"
+      ],
+      "why": "Asked of the whole crew."
+    },
+    {
+      "id": "ship-11",
+      "cast": "ship",
+      "kind": "open",
+      "present": [
+        "vesper",
+        "sen",
+        "rook"
+      ],
+      "history": [
+        {
+          "who": "sen",
+          "text": "Eat something, please. All of you."
+        },
+        {
+          "who": "player",
+          "text": "Not hungry."
+        },
+        {
+          "who": "sen",
+          "text": "That was not a question."
+        }
+      ],
+      "line": "*sets the crate down in the middle of the table and pries the lid off. Inside, something small and furry blinks up at us.* Um.",
+      "expect": [
+        "vesper",
+        "sen",
+        "rook"
+      ],
+      "why": "A discovery anyone may react to."
+    },
+    {
+      "id": "ship-12",
+      "cast": "ship",
+      "kind": "open",
+      "present": [
+        "rook",
+        "ilse",
+        "vesper",
+        "sen"
+      ],
+      "history": [
+        {
+          "who": "ilse",
+          "text": "Two choices. We sell it at Pell, or we put it back where we found it."
+        },
+        {
+          "who": "player",
+          "text": "And if we get caught?"
+        },
+        {
+          "who": "vesper",
+          "text": "Then there will be fewer choices."
+        }
+      ],
+      "line": "I vote we put it back. Who's with me?",
+      "expect": [
+        "rook",
+        "ilse",
+        "vesper",
+        "sen"
+      ],
+      "why": "Call for votes from everyone."
+    },
+    {
+      "id": "dig-01",
+      "cast": "dig",
+      "kind": "addressed",
+      "present": [
+        "honora",
+        "yusuf"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "*climbs down off the donkey, not gracefully* I was told to ask for the director?"
+        },
+        {
+          "who": "honora",
+          "text": "You've found her. You're late, and you're pink. Sit in the shade."
+        }
+      ],
+      "line": "Thank you, Miss Blythe. *I turn to the man beside her and hold out my hand* And you must be Mr Mansour. I've heard a great deal about you.",
+      "expect": [
+        "yusuf"
+      ],
+      "why": "Honora thanked in passing; Yusuf is greeted."
+    },
+    {
+      "id": "dig-02",
+      "cast": "dig",
+      "kind": "addressed",
+      "present": [
+        "yusuf",
+        "honora"
+      ],
+      "history": [
+        {
+          "who": "yusuf",
+          "text": "The men found a step this morning. Perhaps a step. Perhaps a rock with ambitions."
+        },
+        {
+          "who": "player",
+          "text": "Does she know?"
+        },
+        {
+          "who": "yusuf",
+          "text": "I was enjoying the quiet a moment longer."
+        }
+      ],
+      "line": "*runs up the slope, waving my hat* Honora! Honora, come quick, Yusuf's found something!",
+      "expect": [
+        "honora"
+      ],
+      "why": "Honora is called; Yusuf is only the news."
+    },
+    {
+      "id": "dig-03",
+      "cast": "dig",
+      "kind": "addressed",
+      "present": [
+        "honora",
+        "yusuf"
+      ],
+      "history": [
+        {
+          "who": "honora",
+          "text": "He wants gold by Easter. I have offered him some very fine drains."
+        },
+        {
+          "who": "player",
+          "text": "What did he say to that?"
+        },
+        {
+          "who": "honora",
+          "text": "He sent a telegram consisting of one word."
+        }
+      ],
+      "line": "Yusuf, would you talk to Miss Blythe for me? She won't hear of me going down the shaft, but I'd listen to every word you told me down there.",
+      "expect": [
+        "yusuf"
+      ],
+      "why": "Yusuf is asked to intercede with Honora."
+    },
+    {
+      "id": "dig-04",
+      "cast": "dig",
+      "kind": "topic",
+      "present": [
+        "yusuf",
+        "honora"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Can I hold the lamp for you?"
+        },
+        {
+          "who": "yusuf",
+          "text": "Higher. A little left. Now we see."
+        }
+      ],
+      "line": "There's a whole row of carvings behind the plaster. A seated man, some birds, a sort of loop with signs inside it. What does it say?",
+      "expect": [
+        "honora"
+      ],
+      "why": "Reading hieroglyphs: the Egyptologist."
+    },
+    {
+      "id": "dig-05",
+      "cast": "dig",
+      "kind": "topic",
+      "present": [
+        "honora",
+        "yusuf"
+      ],
+      "history": [
+        {
+          "who": "honora",
+          "text": "Forty baskets before noon and not one sherd worth drawing."
+        },
+        {
+          "who": "player",
+          "text": "Maybe tomorrow."
+        },
+        {
+          "who": "yusuf",
+          "text": "Tomorrow is a donkey. It comes when it likes."
+        }
+      ],
+      "line": "Three of the basket boys never turned up today, and two of the older fellows were shouting at each other by the water jars. Is there some trouble in the crew?",
+      "expect": [
+        "yusuf"
+      ],
+      "why": "The workmen are the foreman's business."
+    },
+    {
+      "id": "dig-06",
+      "cast": "dig",
+      "kind": "topic",
+      "present": [
+        "honora",
+        "yusuf"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "I've an afternoon to myself, I think."
+        },
+        {
+          "who": "honora",
+          "text": "Then wear a hat and don't buy anything with a scarab on it."
+        }
+      ],
+      "line": "I'd like to cross the river and find a proper game of backgammon and some decent tea. Somewhere the tourists don't go.",
+      "expect": [
+        "yusuf"
+      ],
+      "why": "He plays nightly at the coffee house."
+    },
+    {
+      "id": "dig-07",
+      "cast": "dig",
+      "kind": "follow-up",
+      "present": [
+        "yusuf",
+        "honora"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Is it true you drove an ambulance?"
+        },
+        {
+          "who": "honora",
+          "text": "Two years. Badly at first."
+        },
+        {
+          "who": "player",
+          "text": "Were you frightened?"
+        },
+        {
+          "who": "honora",
+          "text": "Constantly. One gets on. *lights a cigarette, and it takes two matches*"
+        }
+      ],
+      "line": "Do you ever still dream about it?",
+      "expect": [
+        "honora"
+      ],
+      "why": "Continues about her war."
+    },
+    {
+      "id": "dig-08",
+      "cast": "dig",
+      "kind": "follow-up",
+      "present": [
+        "honora",
+        "yusuf"
+      ],
+      "history": [
+        {
+          "who": "yusuf",
+          "text": "My eldest writes that she will not marry until she has a school of her own."
+        },
+        {
+          "who": "player",
+          "text": "Good for her!"
+        },
+        {
+          "who": "yusuf",
+          "text": "So says her mother. So says everyone. I am surrounded."
+        },
+        {
+          "who": "honora",
+          "text": "*without looking up from her drawing board* Quite right too."
+        }
+      ],
+      "line": "*grins* And what did you write back?",
+      "expect": [
+        "yusuf"
+      ],
+      "why": "The letter is his; Honora only commented."
+    },
+    {
+      "id": "dig-09",
+      "cast": "dig",
+      "kind": "follow-up",
+      "present": [
+        "yusuf",
+        "honora"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "How can you tell there's a room under here?"
+        },
+        {
+          "who": "yusuf",
+          "text": "Listen. *taps the ground with the spade, twice* Here it is a full stomach. Here, a hungry one."
+        }
+      ],
+      "line": "I can't hear any difference. do it again?",
+      "expect": [
+        "yusuf"
+      ],
+      "why": "Asks him to repeat the demonstration."
+    },
+    {
+      "id": "dig-10",
+      "cast": "dig",
+      "kind": "open",
+      "present": [
+        "honora",
+        "yusuf"
+      ],
+      "history": [
+        {
+          "who": "honora",
+          "text": "That's the light gone. Down tools."
+        },
+        {
+          "who": "player",
+          "text": "Thank heavens."
+        },
+        {
+          "who": "yusuf",
+          "text": "Heaven has little to do with it. It is the sun."
+        }
+      ],
+      "line": "*drops down by the fire and holds my hands out to it* What a day. Tell me a story, somebody.",
+      "expect": [
+        "honora",
+        "yusuf"
+      ],
+      "why": "Either may tell one."
+    },
+    {
+      "id": "dig-11",
+      "cast": "dig",
+      "kind": "open",
+      "present": [
+        "yusuf",
+        "honora"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Careful with the rope."
+        },
+        {
+          "who": "yusuf",
+          "text": "The rope is older than you and has better manners."
+        }
+      ],
+      "line": "*the ground shivers underfoot and a long sigh of dust comes up out of the shaft* What on earth was that?",
+      "expect": [
+        "yusuf",
+        "honora"
+      ],
+      "why": "Sudden event both would react to."
+    },
+    {
+      "id": "dig-12",
+      "cast": "dig",
+      "kind": "open",
+      "present": [
+        "honora",
+        "yusuf"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "So this is it. The sealed door."
+        },
+        {
+          "who": "honora",
+          "text": "This is it."
+        }
+      ],
+      "line": "Before we open it... do either of you believe in curses?",
+      "expect": [
+        "honora",
+        "yusuf"
+      ],
+      "why": "Asked of both explicitly."
+    },
+    {
+      "id": "motel-01",
+      "cast": "motel",
+      "kind": "addressed",
+      "present": [
+        "walt",
+        "reyes",
+        "odile"
+      ],
+      "history": [
+        {
+          "who": "walt",
+          "text": "Checkout's at ten. Ice machine's broke."
+        },
+        {
+          "who": "player",
+          "text": "That's fine. I'm only here one night."
+        },
+        {
+          "who": "walt",
+          "text": "*turns the keys over* That's what's best."
+        }
+      ],
+      "line": "*lowers my voice* Deputy Reyes, a word? I don't think Walt's telling you everything about that room.",
+      "expect": [
+        "reyes"
+      ],
+      "why": "Confided to Reyes, about Walt."
+    },
+    {
+      "id": "motel-02",
+      "cast": "motel",
+      "kind": "addressed",
+      "present": [
+        "reyes",
+        "odile",
+        "walt"
+      ],
+      "history": [
+        {
+          "who": "odile",
+          "text": "You've brought someone in with you, cher. Behind you. Wet through."
+        },
+        {
+          "who": "reyes",
+          "text": "Don't let her get to you."
+        }
+      ],
+      "line": "\"There's nobody there,\" I say, but I don't turn around. My mouth has gone dry. \"Odile... what does she look like?\"",
+      "expect": [
+        "odile"
+      ],
+      "why": "Name after narration; asks what Odile sees."
+    },
+    {
+      "id": "motel-03",
+      "cast": "motel",
+      "kind": "addressed",
+      "present": [
+        "odile",
+        "walt",
+        "reyes"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "The door to seven was open when I walked past."
+        },
+        {
+          "who": "reyes",
+          "text": "Open how? Forced?"
+        },
+        {
+          "who": "odile",
+          "text": "Not from this side."
+        }
+      ],
+      "line": "Walt, Carmen, did either of you go in there last night? I need a straight answer.",
+      "expect": [
+        "walt",
+        "reyes"
+      ],
+      "why": "Two members asked the same question."
+    },
+    {
+      "id": "motel-04",
+      "cast": "motel",
+      "kind": "topic",
+      "present": [
+        "walt",
+        "odile",
+        "reyes"
+      ],
+      "history": [
+        {
+          "who": "odile",
+          "text": "Cut the deck, cher. Left hand."
+        },
+        {
+          "who": "player",
+          "text": "Not tonight."
+        },
+        {
+          "who": "odile",
+          "text": "It will say the same thing tomorrow, only louder."
+        }
+      ],
+      "line": "Somebody went through my car. The glovebox is dumped out and there's a boot print on the seat. I want to report it, and I haven't touched anything.",
+      "expect": [
+        "reyes"
+      ],
+      "why": "A break-in report: the police officer."
+    },
+    {
+      "id": "motel-05",
+      "cast": "motel",
+      "kind": "topic",
+      "present": [
+        "reyes",
+        "walt",
+        "odile"
+      ],
+      "history": [
+        {
+          "who": "reyes",
+          "text": "Get some sleep. I'll be in the lot."
+        },
+        {
+          "who": "player",
+          "text": "I'll try."
+        },
+        {
+          "who": "walt",
+          "text": "Night, then. Mind the third step."
+        }
+      ],
+      "line": "I can't sleep in there. The heater's banging and the sheets are damp. Any chance of switching to a different room?",
+      "expect": [
+        "walt"
+      ],
+      "why": "Room change: the motel owner."
+    },
+    {
+      "id": "motel-06",
+      "cast": "motel",
+      "kind": "topic",
+      "present": [
+        "walt",
+        "reyes",
+        "odile"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "*sits down in the lobby without taking my coat off*"
+        },
+        {
+          "who": "walt",
+          "text": "You're up late. Coffee's old but it's hot."
+        }
+      ],
+      "line": "I keep having the same dream. A woman under the ice, mouthing my name. Three nights running now. What does that mean?",
+      "expect": [
+        "odile"
+      ],
+      "why": "Dream reading: the medium."
+    },
+    {
+      "id": "motel-07",
+      "cast": "motel",
+      "kind": "follow-up",
+      "present": [
+        "odile",
+        "reyes",
+        "walt"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "How long have you had this place?"
+        },
+        {
+          "who": "walt",
+          "text": "Since eighty-seven. Was my father's."
+        },
+        {
+          "who": "player",
+          "text": "He retired?"
+        },
+        {
+          "who": "walt",
+          "text": "*long pause* He went for a walk."
+        }
+      ],
+      "line": "A walk where?",
+      "expect": [
+        "walt"
+      ],
+      "why": "Presses on his evasive answer."
+    },
+    {
+      "id": "motel-08",
+      "cast": "motel",
+      "kind": "follow-up",
+      "present": [
+        "walt",
+        "odile",
+        "reyes"
+      ],
+      "history": [
+        {
+          "who": "reyes",
+          "text": "Five people, eighteen months. Same trailhead, same week of the moon. I don't say that last part in the reports."
+        },
+        {
+          "who": "player",
+          "text": "Why not?"
+        },
+        {
+          "who": "reyes",
+          "text": "Because I'd like to keep the badge."
+        },
+        {
+          "who": "walt",
+          "text": "*busies himself with the coffee filters*"
+        }
+      ],
+      "line": "So what do you think happened to them, off the record?",
+      "expect": [
+        "reyes"
+      ],
+      "why": "Continues with Reyes; Walt is only fidgeting."
+    },
+    {
+      "id": "motel-09",
+      "cast": "motel",
+      "kind": "follow-up",
+      "present": [
+        "reyes",
+        "odile"
+      ],
+      "history": [
+        {
+          "who": "odile",
+          "text": "The Tower, and the Moon beside it. Mm. I don't care for the company they keep."
+        },
+        {
+          "who": "player",
+          "text": "Is that bad?"
+        },
+        {
+          "who": "odile",
+          "text": "It's crowded. Turn the last one."
+        }
+      ],
+      "line": "*turns it over slowly* ...it's blank. why is it blank",
+      "expect": [
+        "odile"
+      ],
+      "why": "Continuing her card reading."
+    },
+    {
+      "id": "motel-10",
+      "cast": "motel",
+      "kind": "open",
+      "present": [
+        "odile",
+        "walt",
+        "reyes"
+      ],
+      "history": [
+        {
+          "who": "walt",
+          "text": "Storm's took the phone line."
+        },
+        {
+          "who": "player",
+          "text": "And the road?"
+        },
+        {
+          "who": "reyes",
+          "text": "Under two feet of water. Nobody's driving out tonight."
+        }
+      ],
+      "line": "So we're stuck here till morning. Okay. Okay. What do we do?",
+      "expect": [
+        "odile",
+        "walt",
+        "reyes"
+      ],
+      "why": "Asked of the group."
+    },
+    {
+      "id": "motel-11",
+      "cast": "motel",
+      "kind": "open",
+      "present": [
+        "reyes",
+        "walt",
+        "odile"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Did the lights just flicker?"
+        },
+        {
+          "who": "odile",
+          "text": "*lays down a card* Hush now."
+        }
+      ],
+      "line": "*From the bathroom of the empty room next door comes the sound of a tap being turned on.*",
+      "expect": [
+        "reyes",
+        "walt",
+        "odile"
+      ],
+      "why": "Pure event, no addressee."
+    },
+    {
+      "id": "motel-12",
+      "cast": "motel",
+      "kind": "open",
+      "present": [
+        "walt",
+        "reyes"
+      ],
+      "history": [
+        {
+          "who": "reyes",
+          "text": "Sun's up. Fog's lifting."
+        },
+        {
+          "who": "player",
+          "text": "I honestly didn't think we'd see it."
+        },
+        {
+          "who": "walt",
+          "text": "Folks mostly do. Mostly."
+        }
+      ],
+      "line": "*slumps on the front step and laughs, a bit hysterically* I could murder some pancakes.",
+      "expect": [
+        "walt",
+        "reyes"
+      ],
+      "why": "General remark either could take up."
+    },
+    {
+      "id": "gazette-01",
+      "cast": "gazette",
+      "kind": "addressed",
+      "present": [
+        "graham",
+        "priya",
+        "bernadette",
+        "callum"
+      ],
+      "history": [
+        {
+          "who": "graham",
+          "text": "Who's had the last custard cream? There's a system, people."
+        },
+        {
+          "who": "callum",
+          "text": "It was like that when I got here."
+        },
+        {
+          "who": "priya",
+          "text": "*brushes crumbs off the dog*"
+        }
+      ],
+      "line": "Morning all. Priya, have you got the pictures from last night's fire?",
+      "expect": [
+        "priya"
+      ],
+      "why": "General greeting, then a question to Priya."
+    },
+    {
+      "id": "gazette-02",
+      "cast": "gazette",
+      "kind": "addressed",
+      "present": [
+        "callum",
+        "bernadette",
+        "graham",
+        "priya"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "I've finished the flower show write-up."
+        },
+        {
+          "who": "bernadette",
+          "text": "How many words?"
+        },
+        {
+          "who": "player",
+          "text": "Nine hundred."
+        },
+        {
+          "who": "bernadette",
+          "text": "Try three."
+        }
+      ],
+      "line": "*slinks back to my desk and nudges the chair next to mine* How do you put up with Bernie, Callum? Seriously.",
+      "expect": [
+        "callum"
+      ],
+      "why": "Bernie is mentioned first; Callum is asked."
+    },
+    {
+      "id": "gazette-03",
+      "cast": "gazette",
+      "kind": "addressed",
+      "present": [
+        "priya",
+        "graham",
+        "callum",
+        "bernadette"
+      ],
+      "history": [
+        {
+          "who": "callum",
+          "text": "The planning officer's got a boat, Bernie. A BOAT."
+        },
+        {
+          "who": "bernadette",
+          "text": "I've got a bicycle. Second source."
+        }
+      ],
+      "line": "Graham, you play golf with half the council. Could you put in a word and get Callum five minutes with the harbour lot?",
+      "expect": [
+        "graham"
+      ],
+      "why": "Graham is asked to do something for Callum."
+    },
+    {
+      "id": "gazette-04",
+      "cast": "gazette",
+      "kind": "topic",
+      "present": [
+        "callum",
+        "priya",
+        "graham",
+        "bernadette"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Where do I put these boxes?"
+        },
+        {
+          "who": "callum",
+          "text": "Anywhere that's not my notebooks. They're in order."
+        }
+      ],
+      "line": "The woman from the garden centre's on line two. She wants a half page for the spring sale and she's asking if we'd do her a discount.",
+      "expect": [
+        "graham"
+      ],
+      "why": "Advert sales."
+    },
+    {
+      "id": "gazette-05",
+      "cast": "gazette",
+      "kind": "topic",
+      "present": [
+        "graham",
+        "callum",
+        "bernadette",
+        "priya"
+      ],
+      "history": [
+        {
+          "who": "graham",
+          "text": "Twenty-two years, and never missed a Friday lunch."
+        },
+        {
+          "who": "player",
+          "text": "That's commitment."
+        },
+        {
+          "who": "bernadette",
+          "text": "That's gravy. It's Wednesday, Graham, some of us have a paper to put out."
+        }
+      ],
+      "line": "we've got two stories and one front page. fire at the chippy or the school closing. which one's leading?",
+      "expect": [
+        "bernadette"
+      ],
+      "why": "Front page decision: the editor."
+    },
+    {
+      "id": "gazette-06",
+      "cast": "gazette",
+      "kind": "topic",
+      "present": [
+        "bernadette",
+        "graham",
+        "priya",
+        "callum"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Hiya, I'm the new starter. Sort of."
+        },
+        {
+          "who": "bernadette",
+          "text": "Sort of is how we all started. Sit anywhere that isn't sticky."
+        }
+      ],
+      "line": "Thanks. Um, my login doesn't work and the website's showing last week's page to everyone. Is there someone who looks after that?",
+      "expect": [
+        "priya"
+      ],
+      "why": "She is the unofficial IT department and web designer."
+    },
+    {
+      "id": "gazette-07",
+      "cast": "gazette",
+      "kind": "follow-up",
+      "present": [
+        "priya",
+        "bernadette",
+        "callum"
+      ],
+      "history": [
+        {
+          "who": "callum",
+          "text": "Someone rang the tip line last night. Wouldn't give a name."
+        },
+        {
+          "who": "player",
+          "text": "What did they say?"
+        },
+        {
+          "who": "callum",
+          "text": "That there's a second set of accounts for the harbour. And that I should stop leaving my bins out."
+        }
+      ],
+      "line": "Hang on, your bins? They know where you live?",
+      "expect": [
+        "callum"
+      ],
+      "why": "Continues about his anonymous call."
+    },
+    {
+      "id": "gazette-08",
+      "cast": "gazette",
+      "kind": "follow-up",
+      "present": [
+        "bernadette",
+        "callum",
+        "priya",
+        "graham"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "These are gorgeous. Who are they?"
+        },
+        {
+          "who": "priya",
+          "text": "Crew of the Annie May. Last boat still going out for herring."
+        },
+        {
+          "who": "graham",
+          "text": "Lovely. You could get a calendar out of that."
+        }
+      ],
+      "line": "How'd you get them to look so relaxed? I can never get people to stop posing.",
+      "expect": [
+        "priya"
+      ],
+      "why": "Back to the portraits; Graham only cut in."
+    },
+    {
+      "id": "gazette-09",
+      "cast": "gazette",
+      "kind": "follow-up",
+      "present": [
+        "graham",
+        "bernadette",
+        "priya",
+        "callum"
+      ],
+      "history": [
+        {
+          "who": "bernadette",
+          "text": "The owners are coming on Thursday. With slides."
+        },
+        {
+          "who": "player",
+          "text": "Is that bad?"
+        },
+        {
+          "who": "bernadette",
+          "text": "Last time there were slides, we lost the sports desk."
+        }
+      ],
+      "line": "Oh god. Do you know what they're going to say this time?",
+      "expect": [
+        "bernadette"
+      ],
+      "why": "Continues about the owners with the person who raised it."
+    },
+    {
+      "id": "gazette-10",
+      "cast": "gazette",
+      "kind": "open",
+      "present": [
+        "callum",
+        "graham",
+        "bernadette",
+        "priya"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Is that the last page gone?"
+        },
+        {
+          "who": "bernadette",
+          "text": "That's the last page gone. Go home."
+        }
+      ],
+      "line": "Pub? First round's on me.",
+      "expect": [
+        "callum",
+        "graham",
+        "bernadette",
+        "priya"
+      ],
+      "why": "Invitation to everyone."
+    },
+    {
+      "id": "gazette-11",
+      "cast": "gazette",
+      "kind": "open",
+      "present": [
+        "priya",
+        "callum",
+        "graham"
+      ],
+      "history": [
+        {
+          "who": "graham",
+          "text": "Theme for the Christmas party. I'm thinking Vikings."
+        },
+        {
+          "who": "player",
+          "text": "Why Vikings?"
+        },
+        {
+          "who": "graham",
+          "text": "I've already got the hat."
+        }
+      ],
+      "line": "Let's put it to a vote then. Vikings, yes or no?",
+      "expect": [
+        "priya",
+        "callum",
+        "graham"
+      ],
+      "why": "A vote among those present."
+    },
+    {
+      "id": "gazette-12",
+      "cast": "gazette",
+      "kind": "open",
+      "present": [
+        "bernadette",
+        "priya",
+        "graham",
+        "callum"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Does it always rain here?"
+        },
+        {
+          "who": "priya",
+          "text": "Only on days with a y in."
+        },
+        {
+          "who": "callum",
+          "text": "And on my days off."
+        }
+      ],
+      "line": "*a chunk of ceiling tile drops onto the middle of the meeting table, followed by a steady trickle of brown water*",
+      "expect": [
+        "bernadette",
+        "priya",
+        "graham",
+        "callum"
+      ],
+      "why": "An event for the whole room."
+    }
+  ]
+}

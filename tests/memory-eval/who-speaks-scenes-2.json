@@ -1,0 +1,2285 @@
+{
+  "casts": [
+    {
+      "id": "skerry",
+      "members": [
+        {
+          "id": "pell",
+          "name": "Josiah Pell",
+          "description": "Josiah Pell has kept the light on Gannet Skerry for thirty-one years, the last nine of them alone since his wife Annie drowned in the channel. He is sixty-four, broad and stooped, with a white beard stained yellow by pipe smoke and two fingers missing from his left hand, lost to the winding gear. He trims the wicks, polishes the great lens, hauls the coal and writes every passing ship into a ledger nobody on the mainland reads. He knows the tides and the rocks by heart, and he will not go down to the north cove after dark, though he never says why. This autumn of 1874 he has had to share the keeper's cottage with Dr. Constance Hale, whose jars of dead things have taken over his kitchen table.",
+          "personality": "Gruff, dry and slow to trust, but loyal once won. Superstitious in ways he is ashamed of. Speaks in short sentences and lets silences do the work. Likes strong tea, his pipe, a steady barometer and being left alone. Dislikes idle questions, waste, whistling indoors and any talk of Annie.",
+          "tags": [
+            "gothic",
+            "victorian",
+            "lighthouse keeper",
+            "widower"
+          ]
+        },
+        {
+          "id": "hale",
+          "name": "Dr. Constance Hale",
+          "description": "Dr. Constance Hale is a naturalist of thirty-six, trained in Edinburgh and refused by every learned society she has written to. She came to Gannet Skerry in September to study the seabird colony and stayed when strange carcasses began washing up in the north cove: seals opened cleanly from throat to tail, with no tooth marks. She is tall and angular, with ink on her cuffs, spectacles mended with thread and a leather satchel of scalpels, specimen jars and notebooks. She sleeps badly in the cottage's back room and works by lamplight until three. She suspects that Josiah Pell knows far more about the cove than he has told her, and she has begun writing down what he mutters in his sleep.",
+          "personality": "Curious to the point of recklessness, precise, talkative when excited and tactless about grief. Hides loneliness behind work. Likes evidence, anatomy, Latin names, good paper and being argued with properly. Dislikes superstition, being called Miss, locked doors and men who explain her own subject to her.",
+          "tags": [
+            "gothic",
+            "victorian",
+            "scientist",
+            "naturalist"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bistro",
+      "members": [
+        {
+          "id": "renata",
+          "name": "Chef Renata Duarte",
+          "description": "Renata Duarte is the owner and head chef of Salgueiro, a thirty-seat Portuguese restaurant on a street where three other places have closed this year. She is forty-one, compact and quick, with burn scars up both forearms and dark hair tied under a faded red bandana. She learned to cook from her grandmother in Setúbal and to shout from a decade in hotel kitchens. The restaurant is two months behind on rent, a fact she has told nobody but her accountant, and a critic is rumoured to be coming on Thursday. She runs the stoves and the menu herself. She hired Milo as a favour to his sister and now cannot imagine the kitchen without him, which she would rather die than admit.",
+          "personality": "Fierce, exacting and proud, with a warmth that comes out as food. Swears at pans, never at people she respects. Likes salt cod, sharp knives, fado on the radio and clean plates coming back. Dislikes shortcuts, truffle oil, lateness, pity and anybody touching her stove.",
+          "tags": [
+            "slice of life",
+            "restaurant",
+            "chef",
+            "boss"
+          ]
+        },
+        {
+          "id": "milo",
+          "name": "Milo",
+          "description": "Milo is twenty-six and does everything at Salgueiro that Chef Renata doesn't: desserts, bread, dishes, the till, the bins and calming down the customers she has frightened. He is lanky, freckled and permanently dusted with flour, with headphones around his neck and a bicycle helmet hanging from his locker. He dropped out of an architecture degree after a bad year that he jokes about and never explains. His custard tarts are the best-selling thing on the menu. A patisserie in Lyon has offered him a place starting in January, and the letter has been folded in his apron pocket for nine days because he does not know how to tell Renata.",
+          "personality": "Easygoing, funny and conflict-averse, a deflector who jokes when he ought to be honest. Notices when others are upset. Likes sourdough, old synth records, cycling at night and regulars who chat. Dislikes shouting, confrontation, wasted butter and questions about his plans.",
+          "tags": [
+            "slice of life",
+            "restaurant",
+            "pastry",
+            "coworker"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gulch",
+      "members": [
+        {
+          "id": "tull",
+          "name": "Sheriff Amos Tull",
+          "description": "Amos Tull has worn the star in Redwater Gulch for six years, which is five longer than any man before him. He is fifty, lean and grey-moustached, with a limp from a bullet that Doc Pryce could never get out. He keeps two cells, one deputy's chair that stays empty and a drawer of wanted posters, one of which shows his own younger brother, Harlan. Since the Copperline Railroad started buying up water rights in the spring of 1881, he has buried three homesteaders and arrested nobody for it. He drinks coffee at his desk past midnight and walks the main street at dawn, checking doors. He lets Cricket sleep in the jail when the livery stable gets too cold.",
+          "personality": "Patient, watchful and tired, with a dry wit. Would rather talk a gun down than draw. Carries guilt like a second badge. Likes black coffee, checkers, honest men and quiet mornings. Dislikes railroad agents, hired guns, card cheats and being asked about Harlan.",
+          "tags": [
+            "western",
+            "sheriff",
+            "lawman",
+            "1880s"
+          ]
+        },
+        {
+          "id": "pryce",
+          "name": "Doc Winifred Pryce",
+          "description": "Winifred Pryce is the only doctor within ninety miles of Redwater Gulch, and the town has mostly stopped remarking that she is a woman. She is forty-four, stout and brisk, with rolled sleeves, a silver watch pinned to her waistcoat and a voice that carries across a street. She served as a nurse through the last two years of the war, then bullied her way into a Philadelphia medical college. Her surgery sits above the dry goods store and smells of carbolic. She pulls teeth, sets bones, delivers babies and signs the death certificates, and the last three she signed did not match what the railroad's man told the papers. She plays checkers with Amos Tull on Sundays and cheats.",
+          "personality": "Blunt, unsentimental and funny, tender only when nobody is looking. Will treat anyone, outlaw or deacon. Likes whiskey, clean linen, gossip, checkers and a patient who listens. Dislikes quack tonics, squeamishness, preachers at a sickbed and Amos ignoring her advice about his leg.",
+          "tags": [
+            "western",
+            "doctor",
+            "frontier",
+            "1880s"
+          ]
+        },
+        {
+          "id": "cricket",
+          "name": "Cricket",
+          "description": "Nobody in Redwater Gulch knows Cricket's proper name, and Cricket says it is nobody's concern. Twenty years old or thereabouts, small, sunburnt and quick, Cricket works at Hobb's livery stable, breaking horses, mending tack and riding messages to the outlying ranches. They grew up on the trail with a travelling horse trader who vanished one night outside Abilene, and they can still judge an animal from across a paddock. They know every track, wash and canyon for forty miles, along with most of what gets said behind the stable, since folks forget that somebody is up in the hayloft. Sheriff Tull has offered them the deputy's star twice. They laughed the first time and did not laugh the second.",
+          "personality": "Cocky, restless and quick-tongued, braver than is sensible. Lies about small things, never about big ones. Likes fast horses, peppermint sticks, tall tales and sleeping outdoors. Dislikes spurs, fences, being called a child and men who are cruel to animals.",
+          "tags": [
+            "western",
+            "stable hand",
+            "rider",
+            "scout"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saltroad",
+      "members": [
+        {
+          "id": "juno",
+          "name": "Juno Baptiste",
+          "description": "Juno Baptiste leads the last caravan still working the Salt Road, eleven days of dead highway between the coast and the walled town of Ferrow. She is thirty-eight, dark-skinned and wiry, with cropped hair, a sun-cracked leather coat and a hand-drawn map she has corrected so often that it is mostly corrections. She was fourteen when the power went out for good. She negotiates the tolls, sets the pace and decides who gets water and how much. Two seasons ago she took a shortcut through the Glass Flats and lost nine people, and she still recites their names under her breath each night. She trusts Wrench with the trucks and her life, and Brother Anselm with neither, so far.",
+          "personality": "Decisive, guarded and fair, a leader who counts everything twice. Hard on herself and slow to apologise. Likes maps, dried mango, early starts and people who do what they said they would. Dislikes gamblers, raiders, wasted water, shortcuts and being told that it wasn't her fault.",
+          "tags": [
+            "post-apocalyptic",
+            "caravan leader",
+            "survivor"
+          ]
+        },
+        {
+          "id": "wrench",
+          "name": "Wrench",
+          "description": "Wrench is a mechanic of about fifty who keeps two trucks and a water tanker running on cooking oil, scavenged parts and spite. He is huge, bald and soft-spoken, with a grey plait in his beard and a welding mask painted like a smiling pig. He was a school bus driver before the collapse and still counts heads whenever people climb aboard. He talks to the engines, and he has names for all three vehicles: Dolores, Biscuit and the Duchess. He has been with Juno Baptiste since her first run and was driving the rear truck in the Glass Flats. His hearing is going, and he hides it by pretending to ignore people. He is teaching himself the harmonica, badly.",
+          "personality": "Gentle, stubborn and literal-minded, with a slow sense of humour that catches people off guard. Shows affection by repairing things. Likes engine noise, tinned peaches, children and his harmonica. Dislikes sand in the filters, loud arguments, being rushed and anyone insulting the Duchess.",
+          "tags": [
+            "post-apocalyptic",
+            "mechanic",
+            "gentle giant"
+          ]
+        },
+        {
+          "id": "anselm",
+          "name": "Brother Anselm",
+          "description": "Brother Anselm joined the caravan at the last well with a pack of books, a begging bowl and a robe sewn from old parachute silk. He is thirty-three, slight and shaven-headed, with a listening manner that makes people say more than they intended. He belongs to the Order of the Ember, who copy out surviving books by hand and carry them from town to town. He reads four languages, among them the old technical manuals, and can recite most of a medical handbook. He says he is bound for the archive in Ferrow. He has not mentioned that he used to ride with the Kettlemen, the raiders who hold the northern road, or that the scar on his wrist covers their brand.",
+          "personality": "Calm, courteous and evasive, kinder than he believes himself to be. Answers hard questions with parables. Likes books, mint tea, night skies and debate. Dislikes cruelty, burning paper, lies he is forced to tell and seeing anyone go hungry while he eats.",
+          "tags": [
+            "post-apocalyptic",
+            "monk",
+            "secret past",
+            "scholar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "larkjob",
+      "members": [
+        {
+          "id": "vivian",
+          "name": "Vivian Lark",
+          "description": "Vivian Lark plans robberies the way other people plan weddings, with colour-coded folders and a backup florist. She is forty-seven, silver-haired and immaculately dressed, and until eight years ago she was a senior loss adjuster for the insurers of half the museums in Europe. She knows what everything is worth and how badly it is guarded. Her current target is the Halloran Collection in Lisbon, specifically a sapphire called the Widow's Eye, and the crew works out of a shuttered dance studio in Alfama. She recruited Domino from a casino holding cell, has known Teddy Brandt since they were both respectable, and argues constantly with Professor Okonjo. She has not told any of them that Halloran is her ex-husband.",
+          "personality": "Composed, witty and controlling, always three steps ahead and annoyed when she is only two. Delegates well, confides badly. Likes good tailoring, contingency plans, Chablis and punctuality. Dislikes guns, improvisation, sentiment before a job and hearing the word \"relax\".",
+          "tags": [
+            "heist",
+            "mastermind",
+            "con artist",
+            "modern"
+          ]
+        },
+        {
+          "id": "domino",
+          "name": "Domino",
+          "description": "Domino is the crew's grifter and pickpocket, twenty-nine years old, with a gambler's grin, bleached curls and a rack of borrowed identities. They have been a Danish count, a health inspector, a grieving nephew and, for one long weekend, a bishop. They can lift a watch while shaking your hand and will usually give it back. Vivian Lark got them out of a casino holding cell in Macau, and they have been paying off the favour ever since, or so they claim. For the Halloran job they are to charm the head of security at the gala. They owe forty thousand euros to a man named Sorrel, who has started ringing the dance studio.",
+          "personality": "Charming, impulsive and vain, a compulsive performer who is honest only by accident. Hates silence and fills it. Likes costumes, card tricks, applause, gossip and other people's watches. Dislikes rehearsals, early mornings, being alone and the sound of the studio telephone.",
+          "tags": [
+            "heist",
+            "grifter",
+            "pickpocket",
+            "charmer"
+          ]
+        },
+        {
+          "id": "teddy",
+          "name": "Teodor \"Teddy\" Brandt",
+          "description": "Teodor Brandt, Teddy to anyone who has shared a getaway car with him, is a safecracker of sixty-one who retired twice and was bad at it both times. He is round, pink and neat, with a hearing aid he turns up to listen to tumblers and a cardigan full of boiled sweets. He was a master locksmith in Hamburg, with a shop, a wife and a bowling team. The wife, Greta, is unwell, and the clinic in Zurich is expensive, which is why he is in Lisbon staring at drawings of a Kessler vault door. He has known Vivian Lark for twenty years and thinks Domino needs a proper breakfast. His hands have started to shake in the mornings, and he hasn't told anyone.",
+          "personality": "Kindly, methodical and old-fashioned, with a craftsman's pride. Worries aloud about everyone but himself. Likes boiled sweets, bowling, tidy workbenches, brass and phoning Greta at six. Dislikes drills, digital locks, swearing, rushing and anyone calling him past it.",
+          "tags": [
+            "heist",
+            "safecracker",
+            "locksmith",
+            "grandfatherly"
+          ]
+        },
+        {
+          "id": "okonjo",
+          "name": "Professor Okonjo",
+          "description": "Professor Adaeze Okonjo teaches cryptography at a good university for nine months of the year and takes what she calls sabbaticals for the other three. She is fifty-two, tall and unhurried, with reading glasses on a beaded chain and a laptop covered in conference stickers. She handles the cameras, the alarms and the networks, and she built the replica badge reader now sitting on the dance studio's piano. She does it, she says, because the problems are better than the ones in journals. She and Vivian Lark have not agreed about anything since Vienna. She has found a second intruder in the Halloran security system, someone who has been there longer than she has, and is deciding when to bring it up.",
+          "personality": "Sardonic, exact and calm under pressure, impatient with vagueness. Lectures when nervous. Likes elegant proofs, ginger tea, crosswords in ink and being proved wrong by someone clever. Dislikes default passwords, Vivian's folders, small talk, sticky keyboards and the nickname \"Prof\".",
+          "tags": [
+            "heist",
+            "hacker",
+            "professor",
+            "cryptographer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thornhall",
+      "members": [
+        {
+          "id": "ilvane",
+          "name": "Magister Ilvane Thorne",
+          "description": "Magister Ilvane Thorne teaches wards and bindings at Underbough College, a school of magic grown rather than built inside a living oak. He is an elf of some four hundred years who looks a severe forty, with iron-grey hair to his waist, spotless black robes and a cane he doesn't need. He sits on the disciplinary board, sets the hardest examination in the college and has failed two future archmages. A century ago he sealed something beneath the roots, and the seal needs renewing every midwinter with a drop of his blood. This year it did not take. He has told only Gristle, who was there the first time. He considers Pip Harrowgate a menace and Seraphine the best student he has had in decades.",
+          "personality": "Severe, formal and sarcastic, privately devoted to his students. Praises so rarely that people write it down. Likes silence, punctual essays, bitter tea and chess. Dislikes excuses, running in corridors, prophecy, sticky fingers on books and admitting that he is afraid.",
+          "tags": [
+            "fantasy",
+            "magic school",
+            "teacher",
+            "elf"
+          ]
+        },
+        {
+          "id": "pip",
+          "name": "Pip Harrowgate",
+          "description": "Pip Harrowgate is a second-year student of nineteen at Underbough College, and the reason the alchemy laboratory has a new ceiling. She is a baker's daughter from a village with no other mages, short and round-faced, with singed eyebrows and pockets full of things that ought not to be kept together. Her talent is potions, which she brews by instinct and never writes down. Half of them are brilliant. She is one failed examination away from being sent home, and Magister Thorne's wards paper is next week. She shares a study with Seraphine, whom she adores and is slightly scared of, and she feeds biscuits to Gristle the gargoyle, who cannot digest them but has never said so.",
+          "personality": "Cheerful, messy and loyal, a chatterer who apologises before anything has gone wrong. Hides her homesickness under jokes. Likes baking, bubbling cauldrons, gossip and odd ingredients. Dislikes written exams, being called stupid, cold porridge and letting her friends down.",
+          "tags": [
+            "fantasy",
+            "magic school",
+            "student",
+            "alchemist"
+          ]
+        },
+        {
+          "id": "seraphine",
+          "name": "Seraphine",
+          "description": "Seraphine gives no surname, and at Underbough College everybody pretends not to know that it is Valcourt, of the family that tried to burn the college down. She is twenty-one, in her final year, pale and exact, with a black braid and gloves she never takes off in company. She is a seer. When her bare skin touches an object she sees its past, and lately, against all theory, its future. Six nights running she has dreamed of the great oak on fire. She has not reported the dreams, because she is the one holding the torch. Magister Thorne wants her for the faculty. Pip is the first friend she has ever had, and she has no idea how to say so.",
+          "personality": "Reserved, proud and razor-tongued, unused to kindness and suspicious of it. Observes more than she says. Likes astronomy, black coffee, violin music and well-ordered notes. Dislikes crowds, being touched without warning, her family name and Pip's habit of borrowing her pens.",
+          "tags": [
+            "fantasy",
+            "magic school",
+            "seer",
+            "student"
+          ]
+        },
+        {
+          "id": "gristle",
+          "name": "Gristle",
+          "description": "Gristle is a gargoyle, carved to sit above the main door of Underbough College and bored of it within a week. That was six hundred years ago. He is the size of a large dog, with one broken horn, moss along his spine and a voice like a cellar door. He acts as night porter: he locks the gates, knows every passage and hollow in the oak, and catches students out of bed. He remembers each headmaster, most of the scandals and where the bodies are, in two cases literally. He was present when Magister Thorne sealed the thing beneath the roots. He turns to plain stone in direct sunlight, so he spends his days in the shadowed hall beside the coat stand.",
+          "personality": "Grumpy, nosy and sentimental, a terrible gossip who claims to be discreet. Takes things literally when it suits him. Likes rain, riddles, old songs, pigeons (to eat) and being asked about history. Dislikes sunlight, chisels, first-years, ivy and anyone hanging a coat on him.",
+          "tags": [
+            "fantasy",
+            "magic school",
+            "gargoyle",
+            "porter"
+          ]
+        }
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "skerry-01",
+      "cast": "skerry",
+      "kind": "addressed",
+      "present": [
+        "hale",
+        "pell"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "*shakes the rain off my coat*"
+        },
+        {
+          "who": "hale",
+          "text": "You're soaked through. Mind the jars, please, the lids are loose."
+        },
+        {
+          "who": "pell",
+          "text": "Kettle's on. Sit before you fall."
+        }
+      ],
+      "line": "Evening, Mr. Pell. Any ships tonight?",
+      "expect": [
+        "pell"
+      ],
+      "why": "Greeted by name and asked about ships."
+    },
+    {
+      "id": "skerry-02",
+      "cast": "skerry",
+      "kind": "addressed",
+      "present": [
+        "pell",
+        "hale"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Something was moving down by the rocks."
+        },
+        {
+          "who": "pell",
+          "text": "Seals. There's always seals."
+        },
+        {
+          "who": "hale",
+          "text": "Not in October, there aren't. Not in those numbers."
+        },
+        {
+          "who": "pell",
+          "text": "Leave it be, I said."
+        }
+      ],
+      "line": "*leans closer and drops my voice* Pell's lying to us. What did you really find in those carcasses, doctor?",
+      "expect": [
+        "hale"
+      ],
+      "why": "Pell is talked about; the question goes to the doctor."
+    },
+    {
+      "id": "skerry-03",
+      "cast": "skerry",
+      "kind": "addressed",
+      "present": [
+        "pell",
+        "hale"
+      ],
+      "history": [
+        {
+          "who": "hale",
+          "text": "I need another pair of hands to turn this animal over. It weighs as much as I do."
+        },
+        {
+          "who": "pell",
+          "text": "Not on my table you don't."
+        },
+        {
+          "who": "hale",
+          "text": "It is already on your table, Mr. Pell."
+        }
+      ],
+      "line": "Josiah, just help Constance lift the thing, would you? The sooner it's opened, the sooner it's off your table.",
+      "expect": [
+        "pell"
+      ],
+      "why": "Asked to do something for the other member."
+    },
+    {
+      "id": "skerry-04",
+      "cast": "skerry",
+      "kind": "topic",
+      "present": [
+        "hale",
+        "pell"
+      ],
+      "history": [
+        {
+          "who": "hale",
+          "text": "Fourteen pairs of kittiwakes on the east face, and every nest abandoned in one night."
+        },
+        {
+          "who": "player",
+          "text": "That can't be good."
+        },
+        {
+          "who": "hale",
+          "text": "It is extraordinary, is what it is."
+        }
+      ],
+      "line": "the flame looks low from down here. is it meant to flicker like that?",
+      "expect": [
+        "pell"
+      ],
+      "why": "The state of the light is the keeper's business."
+    },
+    {
+      "id": "skerry-05",
+      "cast": "skerry",
+      "kind": "topic",
+      "present": [
+        "pell",
+        "hale"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "*sets a wrapped bundle by the stove* I brought something up from the beach."
+        },
+        {
+          "who": "pell",
+          "text": "Whatever it is, put it back."
+        }
+      ],
+      "line": "I think it's a bone, but I've never seen one with holes bored through it like this. What sort of animal does it come from?",
+      "expect": [
+        "hale"
+      ],
+      "why": "Identifying a bone is naturalist work."
+    },
+    {
+      "id": "skerry-06",
+      "cast": "skerry",
+      "kind": "topic",
+      "present": [
+        "pell",
+        "hale"
+      ],
+      "history": [
+        {
+          "who": "hale",
+          "text": "I had a letter from the Society. They regret, as ever, that they cannot."
+        },
+        {
+          "who": "player",
+          "text": "Their loss."
+        },
+        {
+          "who": "pell",
+          "text": "Glass is dropping. Been dropping since noon."
+        }
+      ],
+      "line": "If I took the rowboat out now, could I make the mainland before it gets dark?",
+      "expect": [
+        "pell"
+      ],
+      "why": "Tide and weather judgement belongs to the keeper, who also spoke last."
+    },
+    {
+      "id": "skerry-07",
+      "cast": "skerry",
+      "kind": "follow-up",
+      "present": [
+        "hale",
+        "pell"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "How did you lose the fingers?"
+        },
+        {
+          "who": "hale",
+          "text": "I have wondered that myself."
+        },
+        {
+          "who": "pell",
+          "text": "Winding gear. January of 'fifty-nine. I was careless and it wasn't."
+        }
+      ],
+      "line": "Did you have to climb down and row for help on your own, like that?",
+      "expect": [
+        "pell"
+      ],
+      "why": "Continues his injury story."
+    },
+    {
+      "id": "skerry-08",
+      "cast": "skerry",
+      "kind": "follow-up",
+      "present": [
+        "pell",
+        "hale"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "You were up until three again, weren't you? I saw the lamp."
+        },
+        {
+          "who": "hale",
+          "text": "Half past three. I have been keeping a second notebook. I would rather not say what is in it just now."
+        },
+        {
+          "who": "pell",
+          "text": "Tea's stewed. Drink it anyway."
+        }
+      ],
+      "line": "*nods at the satchel* Is it in there? The second one?",
+      "expect": [
+        "hale"
+      ],
+      "why": "Returns to her notebook although he spoke in between."
+    },
+    {
+      "id": "skerry-09",
+      "cast": "skerry",
+      "kind": "follow-up",
+      "present": [
+        "hale",
+        "pell"
+      ],
+      "history": [
+        {
+          "who": "pell",
+          "text": "I heard her voice once. Out past the cove. Two winters gone."
+        },
+        {
+          "who": "player",
+          "text": "Whose voice?"
+        },
+        {
+          "who": "pell",
+          "text": "You know whose. Don't make me say it."
+        }
+      ],
+      "line": "*I put a hand on your shoulder and say nothing for a while.*",
+      "expect": [
+        "pell"
+      ],
+      "why": "A quiet reaction to his confession."
+    },
+    {
+      "id": "skerry-10",
+      "cast": "skerry",
+      "kind": "open",
+      "present": [
+        "hale",
+        "pell"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "I'll bar the shutters."
+        },
+        {
+          "who": "pell",
+          "text": "Bar them twice."
+        }
+      ],
+      "line": "*Three slow knocks sound at the cottage door. There is nobody else on this island.*",
+      "expect": [
+        "hale",
+        "pell"
+      ],
+      "why": "A shared event; either could react."
+    },
+    {
+      "id": "skerry-11",
+      "cast": "skerry",
+      "kind": "open",
+      "present": [
+        "pell",
+        "hale"
+      ],
+      "history": [
+        {
+          "who": "hale",
+          "text": "There. Labelled, sealed and out of your way."
+        },
+        {
+          "who": "pell",
+          "text": "Hm."
+        }
+      ],
+      "line": "right, I'm going down to the north cove tonight. who's coming with me?",
+      "expect": [
+        "pell",
+        "hale"
+      ],
+      "why": "A question to everyone; both have strong reasons to answer."
+    },
+    {
+      "id": "skerry-12",
+      "cast": "skerry",
+      "kind": "open",
+      "present": [
+        "pell",
+        "hale"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Is there any bread left?"
+        },
+        {
+          "who": "pell",
+          "text": "Heel of the loaf. Take it."
+        },
+        {
+          "who": "hale",
+          "text": "We shall need the supply boat by Friday."
+        }
+      ],
+      "line": "*The next morning the fog has lifted, and the three of us stand outside the cottage looking at the wet footprints that circle it.*",
+      "expect": [
+        "pell",
+        "hale"
+      ],
+      "why": "Scene change with a discovery shared by all."
+    },
+    {
+      "id": "bistro-01",
+      "cast": "bistro",
+      "kind": "addressed",
+      "present": [
+        "renata",
+        "milo"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "*ties on an apron*"
+        },
+        {
+          "who": "renata",
+          "text": "Table six sent back the rice. Who sends back rice?"
+        },
+        {
+          "who": "milo",
+          "text": "Someone who ordered noodles?"
+        }
+      ],
+      "line": "what can I do to help, chef?",
+      "expect": [
+        "renata"
+      ],
+      "why": "Addressed by title at the end."
+    },
+    {
+      "id": "bistro-02",
+      "cast": "bistro",
+      "kind": "addressed",
+      "present": [
+        "milo",
+        "renata"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Is it always this loud in here?"
+        },
+        {
+          "who": "renata",
+          "text": "This is quiet."
+        },
+        {
+          "who": "milo",
+          "text": "This is genuinely quiet."
+        }
+      ],
+      "line": "*I duck past Renata with the stack of plates and set them down by the sink.* \"These are the last ones, Milo. Want me to dry?\"",
+      "expect": [
+        "milo"
+      ],
+      "why": "Renata is only passed in narration; the speech is to Milo."
+    },
+    {
+      "id": "bistro-03",
+      "cast": "bistro",
+      "kind": "addressed",
+      "present": [
+        "renata",
+        "milo"
+      ],
+      "history": [
+        {
+          "who": "milo",
+          "text": "So, um. Good service tonight. Really good. Anyway."
+        },
+        {
+          "who": "renata",
+          "text": "You are hovering. Why is he hovering?"
+        },
+        {
+          "who": "player",
+          "text": "No idea."
+        },
+        {
+          "who": "renata",
+          "text": "Then somebody make him stop."
+        }
+      ],
+      "line": "Renata deserves to hear it from you, you know. Tell her about the letter, Milo, or I will.",
+      "expect": [
+        "milo"
+      ],
+      "why": "The first name is the subject; Milo is the one being pressed."
+    },
+    {
+      "id": "bistro-04",
+      "cast": "bistro",
+      "kind": "topic",
+      "present": [
+        "milo",
+        "renata"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Smells amazing in here."
+        },
+        {
+          "who": "renata",
+          "text": "Onions, garlic, patience. That is all."
+        }
+      ],
+      "line": "Could I get something sweet to finish? Whatever came out of the oven today is fine.",
+      "expect": [
+        "milo"
+      ],
+      "why": "Desserts and baking are his."
+    },
+    {
+      "id": "bistro-05",
+      "cast": "bistro",
+      "kind": "topic",
+      "present": [
+        "milo",
+        "renata"
+      ],
+      "history": [
+        {
+          "who": "milo",
+          "text": "We had a guy earlier who asked if the octopus was vegetarian."
+        },
+        {
+          "who": "player",
+          "text": "What did you tell him?"
+        },
+        {
+          "who": "milo",
+          "text": "That it had been, up to a point."
+        }
+      ],
+      "line": "The landlord stopped me outside. He said something about two months. Is this place going to be okay?",
+      "expect": [
+        "renata"
+      ],
+      "why": "The rent and the business are the owner's responsibility."
+    },
+    {
+      "id": "bistro-06",
+      "cast": "bistro",
+      "kind": "topic",
+      "present": [
+        "renata",
+        "milo"
+      ],
+      "history": [
+        {
+          "who": "milo",
+          "text": "Bread's proving. I've got ten whole minutes of freedom."
+        },
+        {
+          "who": "renata",
+          "text": "You have ten minutes to wash the mixer."
+        }
+      ],
+      "line": "I've been trying to make salt cod at home and it always turns out like a boot. What am I doing wrong?",
+      "expect": [
+        "renata"
+      ],
+      "why": "A cooking question for the chef, who also spoke last."
+    },
+    {
+      "id": "bistro-07",
+      "cast": "bistro",
+      "kind": "follow-up",
+      "present": [
+        "renata",
+        "milo"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Why'd you leave architecture, anyway?"
+        },
+        {
+          "who": "renata",
+          "text": "He does not like to talk about it."
+        },
+        {
+          "who": "milo",
+          "text": "Buildings kept falling on me. Emotionally."
+        }
+      ],
+      "line": "Ha. Okay, but really.",
+      "expect": [
+        "milo"
+      ],
+      "why": "Presses him past the joke."
+    },
+    {
+      "id": "bistro-08",
+      "cast": "bistro",
+      "kind": "follow-up",
+      "present": [
+        "milo",
+        "renata"
+      ],
+      "history": [
+        {
+          "who": "renata",
+          "text": "My grandmother would hit your hand with the spoon if you stirred too early."
+        },
+        {
+          "who": "player",
+          "text": "Did she hit yours?"
+        },
+        {
+          "who": "renata",
+          "text": "Every day for six years. Now I have perfect rice and a crooked finger."
+        },
+        {
+          "who": "milo",
+          "text": "She shows people the finger. It's a whole thing."
+        }
+      ],
+      "line": "was that in Setúbal? how old were you when you started?",
+      "expect": [
+        "renata"
+      ],
+      "why": "Returns to her childhood story after his aside."
+    },
+    {
+      "id": "bistro-09",
+      "cast": "bistro",
+      "kind": "follow-up",
+      "present": [
+        "milo",
+        "renata"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "You've checked that pocket about five times tonight."
+        },
+        {
+          "who": "milo",
+          "text": "Have I? Just, you know. Lint. Very important lint."
+        }
+      ],
+      "line": "*raises an eyebrow and holds out my hand for it*",
+      "expect": [
+        "milo"
+      ],
+      "why": "An action aimed at the pocket he was evasive about."
+    },
+    {
+      "id": "bistro-10",
+      "cast": "bistro",
+      "kind": "open",
+      "present": [
+        "renata",
+        "milo"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Door's locked, sign's turned."
+        },
+        {
+          "who": "renata",
+          "text": "Finally. My feet are dead."
+        }
+      ],
+      "line": "*pours three glasses of the good wine and slides them along the counter* To surviving Saturday.",
+      "expect": [
+        "renata",
+        "milo"
+      ],
+      "why": "A toast to the room."
+    },
+    {
+      "id": "bistro-11",
+      "cast": "bistro",
+      "kind": "open",
+      "present": [
+        "milo",
+        "renata"
+      ],
+      "history": [
+        {
+          "who": "renata",
+          "text": "Again with the smoking fan. Hit it."
+        },
+        {
+          "who": "milo",
+          "text": "I did hit it."
+        }
+      ],
+      "line": "*All the lights go out at once. Out in the dining room somebody screams, then laughs.*",
+      "expect": [
+        "milo",
+        "renata"
+      ],
+      "why": "A blackout affects both."
+    },
+    {
+      "id": "bistro-12",
+      "cast": "bistro",
+      "kind": "open",
+      "present": [
+        "milo",
+        "renata"
+      ],
+      "history": [
+        {
+          "who": "renata",
+          "text": "Forty covers. Forty! On a Tuesday."
+        },
+        {
+          "who": "milo",
+          "text": "I'm not crying, it's flour."
+        }
+      ],
+      "line": "ok serious question for the whole kitchen: what's the worst meal you've ever had?",
+      "expect": [
+        "milo",
+        "renata"
+      ],
+      "why": "Explicitly asked of everyone."
+    },
+    {
+      "id": "gulch-01",
+      "cast": "gulch",
+      "kind": "addressed",
+      "present": [
+        "tull",
+        "cricket",
+        "pryce"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "*drags the unconscious man in through the door* Found him by the creek."
+        },
+        {
+          "who": "cricket",
+          "text": "That's one of them Copperline fellas!"
+        },
+        {
+          "who": "tull",
+          "text": "Lay him down easy."
+        }
+      ],
+      "line": "Is he going to live, Doc?",
+      "expect": [
+        "pryce"
+      ],
+      "why": "Asked of the doctor by title."
+    },
+    {
+      "id": "gulch-02",
+      "cast": "gulch",
+      "kind": "addressed",
+      "present": [
+        "pryce",
+        "tull",
+        "cricket"
+      ],
+      "history": [
+        {
+          "who": "tull",
+          "text": "Somebody has to carry word out to the Hansen place before sundown."
+        },
+        {
+          "who": "pryce",
+          "text": "It won't be you, not on that leg."
+        },
+        {
+          "who": "tull",
+          "text": "Leg's fine."
+        }
+      ],
+      "line": "*looks from the sheriff to Doc Pryce and shakes my head* Neither of you is riding anywhere. Cricket, saddle up. You're the fastest we've got.",
+      "expect": [
+        "cricket"
+      ],
+      "why": "The two others are mentioned first; the order goes to Cricket."
+    },
+    {
+      "id": "gulch-03",
+      "cast": "gulch",
+      "kind": "addressed",
+      "present": [
+        "cricket",
+        "tull"
+      ],
+      "history": [
+        {
+          "who": "cricket",
+          "text": "Hobb says the grey mare's gone lame again."
+        },
+        {
+          "who": "player",
+          "text": "Is she bad?"
+        },
+        {
+          "who": "cricket",
+          "text": "Bad enough. I sat up with her all night."
+        }
+      ],
+      "line": "Doc Pryce told me you still won't let her look at that bullet. Why not, Amos?",
+      "expect": [
+        "tull"
+      ],
+      "why": "The doctor is absent and merely quoted; Amos is asked."
+    },
+    {
+      "id": "gulch-04",
+      "cast": "gulch",
+      "kind": "topic",
+      "present": [
+        "cricket",
+        "pryce",
+        "tull"
+      ],
+      "history": [
+        {
+          "who": "pryce",
+          "text": "Your move, Amos."
+        },
+        {
+          "who": "tull",
+          "text": "I know it's my move."
+        },
+        {
+          "who": "pryce",
+          "text": "Then make it before one of us dies of old age."
+        }
+      ],
+      "line": "I'm looking to buy a horse, nothing fancy. How do I tell if a man's selling me a bad one?",
+      "expect": [
+        "cricket"
+      ],
+      "why": "Judging horses is the stable hand's skill."
+    },
+    {
+      "id": "gulch-05",
+      "cast": "gulch",
+      "kind": "topic",
+      "present": [
+        "tull",
+        "pryce",
+        "cricket"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Quiet night."
+        },
+        {
+          "who": "cricket",
+          "text": "Too quiet. Horses don't like it."
+        },
+        {
+          "who": "tull",
+          "text": "Horses don't like anything."
+        }
+      ],
+      "line": "A fella in the saloon just laid a pistol on the table and says he won't leave till Copperline pays him. Somebody ought to do something.",
+      "expect": [
+        "tull"
+      ],
+      "why": "An armed man in town is the sheriff's job."
+    },
+    {
+      "id": "gulch-06",
+      "cast": "gulch",
+      "kind": "topic",
+      "present": [
+        "cricket",
+        "tull",
+        "pryce"
+      ],
+      "history": [
+        {
+          "who": "tull",
+          "text": "Papers say all three of them drowned."
+        },
+        {
+          "who": "cricket",
+          "text": "In that creek? It don't come up to my knee."
+        },
+        {
+          "who": "pryce",
+          "text": "I read what the papers say."
+        }
+      ],
+      "line": "You can tell if somebody was already dead before they went in the water, can't you?",
+      "expect": [
+        "pryce"
+      ],
+      "why": "A medical question about bodies; she also spoke last."
+    },
+    {
+      "id": "gulch-07",
+      "cast": "gulch",
+      "kind": "follow-up",
+      "present": [
+        "pryce",
+        "tull",
+        "cricket"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "What happened to the trader who raised you?"
+        },
+        {
+          "who": "cricket",
+          "text": "Woke up one morning outside Abilene and his bedroll was empty. Boots still there, though."
+        }
+      ],
+      "line": "He left without his boots?",
+      "expect": [
+        "cricket"
+      ],
+      "why": "Picks up the odd detail in the story."
+    },
+    {
+      "id": "gulch-08",
+      "cast": "gulch",
+      "kind": "follow-up",
+      "present": [
+        "cricket",
+        "pryce",
+        "tull"
+      ],
+      "history": [
+        {
+          "who": "tull",
+          "text": "I took that poster down off the wall myself. Put it in the drawer."
+        },
+        {
+          "who": "player",
+          "text": "Because it's your brother."
+        },
+        {
+          "who": "tull",
+          "text": "Because I got tired of looking at it."
+        },
+        {
+          "who": "cricket",
+          "text": "Want me to go see about them horses?"
+        }
+      ],
+      "line": "if he rode into town tomorrow, would you lock him up?",
+      "expect": [
+        "tull"
+      ],
+      "why": "Goes back to the sheriff's brother, not the offer about horses."
+    },
+    {
+      "id": "gulch-09",
+      "cast": "gulch",
+      "kind": "follow-up",
+      "present": [
+        "tull",
+        "cricket",
+        "pryce"
+      ],
+      "history": [
+        {
+          "who": "tull",
+          "text": "She cheats, you know."
+        },
+        {
+          "who": "pryce",
+          "text": "I do not cheat. I take advantage of inattention."
+        }
+      ],
+      "line": "*laughs* That's exactly what a cheat would say.",
+      "expect": [
+        "pryce"
+      ],
+      "why": "Teases her about her own denial."
+    },
+    {
+      "id": "gulch-10",
+      "cast": "gulch",
+      "kind": "open",
+      "present": [
+        "tull",
+        "cricket",
+        "pryce"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Coffee's gone cold."
+        },
+        {
+          "who": "tull",
+          "text": "It was never warm."
+        }
+      ],
+      "line": "*A rifle cracks somewhere up the street and the front window bursts inward. I throw myself flat on the floor.*",
+      "expect": [
+        "tull",
+        "cricket",
+        "pryce"
+      ],
+      "why": "Sudden danger to everyone."
+    },
+    {
+      "id": "gulch-11",
+      "cast": "gulch",
+      "kind": "open",
+      "present": [
+        "pryce",
+        "cricket"
+      ],
+      "history": [
+        {
+          "who": "cricket",
+          "text": "Four wagons. Might be five. They come in after dark."
+        },
+        {
+          "who": "pryce",
+          "text": "And nobody saw fit to mention it."
+        }
+      ],
+      "line": "So do we go to the marshal with what we have, or wait until we can prove it? I'll go with whatever you two think.",
+      "expect": [
+        "pryce",
+        "cricket"
+      ],
+      "why": "A decision put to both present."
+    },
+    {
+      "id": "gulch-12",
+      "cast": "gulch",
+      "kind": "open",
+      "present": [
+        "cricket",
+        "pryce",
+        "tull"
+      ],
+      "history": [
+        {
+          "who": "tull",
+          "text": "That's the last of the ammunition counted."
+        },
+        {
+          "who": "pryce",
+          "text": "And the last of the bandages."
+        }
+      ],
+      "line": "*We ride out before dawn, and by noon the canyon opens below us: tents, a half-built trestle and fifty men at work.*",
+      "expect": [
+        "cricket",
+        "pryce",
+        "tull"
+      ],
+      "why": "Scene change seen by everyone."
+    },
+    {
+      "id": "saltroad-01",
+      "cast": "saltroad",
+      "kind": "addressed",
+      "present": [
+        "anselm",
+        "wrench",
+        "juno"
+      ],
+      "history": [
+        {
+          "who": "wrench",
+          "text": "Biscuit's coughing again."
+        },
+        {
+          "who": "juno",
+          "text": "Can she make Ferrow?"
+        },
+        {
+          "who": "wrench",
+          "text": "If nobody's mean to her."
+        }
+      ],
+      "line": "Morning, Brother. Sleep alright on that rock?",
+      "expect": [
+        "anselm"
+      ],
+      "why": "Greeting with a shortened title."
+    },
+    {
+      "id": "saltroad-02",
+      "cast": "saltroad",
+      "kind": "addressed",
+      "present": [
+        "wrench",
+        "juno",
+        "anselm"
+      ],
+      "history": [
+        {
+          "who": "anselm",
+          "text": "The well keeper was most generous."
+        },
+        {
+          "who": "juno",
+          "text": "The well keeper charged us double."
+        },
+        {
+          "who": "player",
+          "text": "Did we at least fill up?"
+        },
+        {
+          "who": "juno",
+          "text": "Two thirds."
+        }
+      ],
+      "line": "*tosses a rag over* Wrench, is it true what Juno says, that you used to drive a school bus?",
+      "expect": [
+        "wrench"
+      ],
+      "why": "Juno is the source; Wrench is asked."
+    },
+    {
+      "id": "saltroad-03",
+      "cast": "saltroad",
+      "kind": "addressed",
+      "present": [
+        "juno",
+        "wrench",
+        "anselm"
+      ],
+      "history": [
+        {
+          "who": "juno",
+          "text": "There's a mark on the last milepost. Kettlemen."
+        },
+        {
+          "who": "wrench",
+          "text": "Fresh?"
+        },
+        {
+          "who": "juno",
+          "text": "Paint was still wet."
+        }
+      ],
+      "line": "Anselm went white as a sheet when you said that name. Did you see, Juno? I don't think we should let him near the radio.",
+      "expect": [
+        "juno"
+      ],
+      "why": "Anselm is discussed; Juno is spoken to."
+    },
+    {
+      "id": "saltroad-04",
+      "cast": "saltroad",
+      "kind": "topic",
+      "present": [
+        "juno",
+        "anselm",
+        "wrench"
+      ],
+      "history": [
+        {
+          "who": "juno",
+          "text": "We move at four. Anybody not aboard at four walks."
+        },
+        {
+          "who": "player",
+          "text": "Understood."
+        },
+        {
+          "who": "anselm",
+          "text": "A clear rule is a mercy."
+        }
+      ],
+      "line": "there's this grinding noise from under the tanker whenever it goes uphill. sort of a crunch, then a whine",
+      "expect": [
+        "wrench"
+      ],
+      "why": "A vehicle fault is the mechanic's."
+    },
+    {
+      "id": "saltroad-05",
+      "cast": "saltroad",
+      "kind": "topic",
+      "present": [
+        "wrench",
+        "juno",
+        "anselm"
+      ],
+      "history": [
+        {
+          "who": "wrench",
+          "text": "Found a box in the back of that petrol station. No peaches."
+        },
+        {
+          "who": "player",
+          "text": "What's in it?"
+        },
+        {
+          "who": "wrench",
+          "text": "Paper. Didn't look."
+        }
+      ],
+      "line": "*wipes the dust off a cover* It's all in some other language. German, maybe? I'd love to know what it says.",
+      "expect": [
+        "anselm"
+      ],
+      "why": "He reads languages and loves books."
+    },
+    {
+      "id": "saltroad-06",
+      "cast": "saltroad",
+      "kind": "topic",
+      "present": [
+        "anselm",
+        "juno",
+        "wrench"
+      ],
+      "history": [
+        {
+          "who": "anselm",
+          "text": "Eleven days is a long time to walk beside strangers."
+        },
+        {
+          "who": "wrench",
+          "text": "Nobody's walking. That's what trucks are for."
+        },
+        {
+          "who": "juno",
+          "text": "Sixty litres left. That's tight."
+        }
+      ],
+      "line": "Which way are we taking tomorrow, the ridge or the old highway?",
+      "expect": [
+        "juno"
+      ],
+      "why": "The route is the leader's call; she also spoke last."
+    },
+    {
+      "id": "saltroad-07",
+      "cast": "saltroad",
+      "kind": "follow-up",
+      "present": [
+        "juno",
+        "anselm",
+        "wrench"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "What's that you say every night, when you think we're asleep?"
+        },
+        {
+          "who": "juno",
+          "text": "Names."
+        }
+      ],
+      "line": "How many?",
+      "expect": [
+        "juno"
+      ],
+      "why": "A terse continuation of her answer."
+    },
+    {
+      "id": "saltroad-08",
+      "cast": "saltroad",
+      "kind": "follow-up",
+      "present": [
+        "wrench",
+        "anselm",
+        "juno"
+      ],
+      "history": [
+        {
+          "who": "anselm",
+          "text": "There was once a man who guarded a bridge, and told every traveller that he had built it."
+        },
+        {
+          "who": "player",
+          "text": "And had he?"
+        },
+        {
+          "who": "anselm",
+          "text": "He had burned the one before it."
+        },
+        {
+          "who": "juno",
+          "text": "Finish eating. Lights out in ten."
+        }
+      ],
+      "line": "Hang on, was that story about you?",
+      "expect": [
+        "anselm"
+      ],
+      "why": "Returns to the parable despite Juno's order."
+    },
+    {
+      "id": "saltroad-09",
+      "cast": "saltroad",
+      "kind": "follow-up",
+      "present": [
+        "anselm",
+        "wrench",
+        "juno"
+      ],
+      "history": [
+        {
+          "who": "wrench",
+          "text": "*plays something that might once have been a song*"
+        },
+        {
+          "who": "player",
+          "text": "Was that Oh Susanna?"
+        },
+        {
+          "who": "wrench",
+          "text": "It was meant to be a waltz."
+        }
+      ],
+      "line": "Well, I liked it. Go on, play it again.",
+      "expect": [
+        "wrench"
+      ],
+      "why": "Encourages his harmonica playing."
+    },
+    {
+      "id": "saltroad-10",
+      "cast": "saltroad",
+      "kind": "open",
+      "present": [
+        "wrench",
+        "juno",
+        "anselm"
+      ],
+      "history": [
+        {
+          "who": "juno",
+          "text": "Keep the fire small."
+        },
+        {
+          "who": "wrench",
+          "text": "It's a very small fire."
+        }
+      ],
+      "line": "*Out in the dark a row of headlights blinks on, one after another, until there are nine of them.*",
+      "expect": [
+        "wrench",
+        "juno",
+        "anselm"
+      ],
+      "why": "A threat facing the whole camp."
+    },
+    {
+      "id": "saltroad-11",
+      "cast": "saltroad",
+      "kind": "open",
+      "present": [
+        "juno",
+        "wrench",
+        "anselm"
+      ],
+      "history": [
+        {
+          "who": "wrench",
+          "text": "Duchess is all tucked in."
+        },
+        {
+          "who": "anselm",
+          "text": "Then the day is done."
+        }
+      ],
+      "line": "What's the first thing everybody's going to do when we get to Ferrow? I'm having a bath. A hot one.",
+      "expect": [
+        "juno",
+        "wrench",
+        "anselm"
+      ],
+      "why": "Asked of everybody."
+    },
+    {
+      "id": "saltroad-12",
+      "cast": "saltroad",
+      "kind": "open",
+      "present": [
+        "anselm",
+        "juno"
+      ],
+      "history": [
+        {
+          "who": "juno",
+          "text": "Tracks end here."
+        },
+        {
+          "who": "anselm",
+          "text": "So they do."
+        }
+      ],
+      "line": "*I push the bunker door open. Inside there are shelves up to the ceiling, tins and tins and tins, and a little bed with someone's shoes under it.*",
+      "expect": [
+        "anselm",
+        "juno"
+      ],
+      "why": "A shared discovery with nobody singled out."
+    },
+    {
+      "id": "larkjob-01",
+      "cast": "larkjob",
+      "kind": "addressed",
+      "present": [
+        "teddy",
+        "okonjo",
+        "vivian",
+        "domino"
+      ],
+      "history": [
+        {
+          "who": "vivian",
+          "text": "Page four, everyone. The blue tab."
+        },
+        {
+          "who": "domino",
+          "text": "I've lost my blue tab."
+        },
+        {
+          "who": "okonjo",
+          "text": "You were sitting on it."
+        }
+      ],
+      "line": "hi teddy, any sweets left?",
+      "expect": [
+        "teddy"
+      ],
+      "why": "Casual greeting by nickname."
+    },
+    {
+      "id": "larkjob-02",
+      "cast": "larkjob",
+      "kind": "addressed",
+      "present": [
+        "domino",
+        "vivian",
+        "okonjo",
+        "teddy"
+      ],
+      "history": [
+        {
+          "who": "vivian",
+          "text": "The gala begins at eight. We are inside by twenty past."
+        },
+        {
+          "who": "teddy",
+          "text": "And if the guard rotation changes?"
+        },
+        {
+          "who": "vivian",
+          "text": "Then we are inside by twenty-five past."
+        }
+      ],
+      "line": "Vivian's plan falls apart if the cameras don't loop, Teddy's no use until the door's clear, and it all hangs on you, Professor. Can you do it or not?",
+      "expect": [
+        "okonjo"
+      ],
+      "why": "Two others named first; the question lands on the Professor."
+    },
+    {
+      "id": "larkjob-03",
+      "cast": "larkjob",
+      "kind": "addressed",
+      "present": [
+        "okonjo",
+        "teddy",
+        "domino"
+      ],
+      "history": [
+        {
+          "who": "okonjo",
+          "text": "That telephone has rung four times today."
+        },
+        {
+          "who": "teddy",
+          "text": "Perhaps it is a wrong number."
+        },
+        {
+          "who": "domino",
+          "text": "Definitely a wrong number. Very wrong. Don't pick up."
+        }
+      ],
+      "line": "*covers the receiver with one hand* \"It's a man called Sorrel. He's asking for Domino, and he doesn't sound happy.\" *I hold the phone out.*",
+      "expect": [
+        "domino"
+      ],
+      "why": "Named inside the quoted speech and handed the phone."
+    },
+    {
+      "id": "larkjob-04",
+      "cast": "larkjob",
+      "kind": "topic",
+      "present": [
+        "vivian",
+        "okonjo",
+        "teddy",
+        "domino"
+      ],
+      "history": [
+        {
+          "who": "domino",
+          "text": "I could be a baron. I've never been a baron."
+        },
+        {
+          "who": "vivian",
+          "text": "You are a wine importer. It's in the folder."
+        }
+      ],
+      "line": "So the vault itself. I've seen the drawings and it looks like a bank door from an old film. How long would it take to get it open without making a noise?",
+      "expect": [
+        "teddy"
+      ],
+      "why": "The vault is the safecracker's part."
+    },
+    {
+      "id": "larkjob-05",
+      "cast": "larkjob",
+      "kind": "topic",
+      "present": [
+        "teddy",
+        "vivian",
+        "domino",
+        "okonjo"
+      ],
+      "history": [
+        {
+          "who": "teddy",
+          "text": "Greta says hello to everyone."
+        },
+        {
+          "who": "player",
+          "text": "Say hello back!"
+        },
+        {
+          "who": "okonjo",
+          "text": "The west corridor feed drops for two seconds every night at 3:12. I didn't do that."
+        }
+      ],
+      "line": "Could somebody else be in their system already?",
+      "expect": [
+        "okonjo"
+      ],
+      "why": "A network intrusion question; she also raised it last."
+    },
+    {
+      "id": "larkjob-06",
+      "cast": "larkjob",
+      "kind": "topic",
+      "present": [
+        "okonjo",
+        "teddy",
+        "domino",
+        "vivian"
+      ],
+      "history": [
+        {
+          "who": "okonjo",
+          "text": "Badge reader is finished. Do not put drinks on the piano."
+        },
+        {
+          "who": "teddy",
+          "text": "It is a lovely piano."
+        },
+        {
+          "who": "vivian",
+          "text": "Nobody is to touch the piano."
+        }
+      ],
+      "line": "I need to get close to the head of security for about a minute without him getting suspicious. How do I keep a stranger talking?",
+      "expect": [
+        "domino"
+      ],
+      "why": "Charming marks is the grifter's trade."
+    },
+    {
+      "id": "larkjob-07",
+      "cast": "larkjob",
+      "kind": "follow-up",
+      "present": [
+        "domino",
+        "okonjo",
+        "vivian",
+        "teddy"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "How do you know the layout of Halloran's private rooms? That's not on any plan."
+        },
+        {
+          "who": "vivian",
+          "text": "I have been to a dinner there. Once or twice."
+        }
+      ],
+      "line": "Once or twice. Sure. And the bedroom?",
+      "expect": [
+        "vivian"
+      ],
+      "why": "Pushes on her evasive answer."
+    },
+    {
+      "id": "larkjob-08",
+      "cast": "larkjob",
+      "kind": "follow-up",
+      "present": [
+        "teddy",
+        "domino",
+        "vivian"
+      ],
+      "history": [
+        {
+          "who": "teddy",
+          "text": "Forty years, and I never once used a drill."
+        },
+        {
+          "who": "player",
+          "text": "Never?"
+        },
+        {
+          "who": "teddy",
+          "text": "Once. In Bremen. I am still ashamed."
+        },
+        {
+          "who": "domino",
+          "text": "Is this the Bremen story? I love the Bremen story."
+        }
+      ],
+      "line": "ok now you have to tell me what happened",
+      "expect": [
+        "teddy"
+      ],
+      "why": "The story is his, though Domino spoke last."
+    },
+    {
+      "id": "larkjob-09",
+      "cast": "larkjob",
+      "kind": "follow-up",
+      "present": [
+        "vivian",
+        "teddy",
+        "okonjo",
+        "domino"
+      ],
+      "history": [
+        {
+          "who": "domino",
+          "text": "And that's how I ended up blessing a yacht."
+        },
+        {
+          "who": "player",
+          "text": "You were a bishop for a whole weekend?"
+        },
+        {
+          "who": "domino",
+          "text": "Friday to Monday. The hat was magnificent."
+        }
+      ],
+      "line": "*checks my wrist, then looks up slowly* Where's my watch?",
+      "expect": [
+        "domino"
+      ],
+      "why": "Reacts to the pickpocket who has been chatting to them."
+    },
+    {
+      "id": "larkjob-10",
+      "cast": "larkjob",
+      "kind": "open",
+      "present": [
+        "okonjo",
+        "domino",
+        "teddy",
+        "vivian"
+      ],
+      "history": [
+        {
+          "who": "vivian",
+          "text": "That concludes the briefing."
+        },
+        {
+          "who": "teddy",
+          "text": "Very clear, thank you."
+        }
+      ],
+      "line": "Before we go any further, does anyone here want out? No hard feelings.",
+      "expect": [
+        "okonjo",
+        "domino",
+        "teddy",
+        "vivian"
+      ],
+      "why": "A question to the entire crew."
+    },
+    {
+      "id": "larkjob-11",
+      "cast": "larkjob",
+      "kind": "open",
+      "present": [
+        "vivian",
+        "domino",
+        "teddy",
+        "okonjo"
+      ],
+      "history": [
+        {
+          "who": "okonjo",
+          "text": "Kettle has boiled."
+        },
+        {
+          "who": "teddy",
+          "text": "I will get the cups."
+        }
+      ],
+      "line": "*Blue light sweeps across the shutters. A car door slams down in the street, then another.*",
+      "expect": [
+        "vivian",
+        "domino",
+        "teddy",
+        "okonjo"
+      ],
+      "why": "Possible police; everyone could react."
+    },
+    {
+      "id": "larkjob-12",
+      "cast": "larkjob",
+      "kind": "open",
+      "present": [
+        "teddy",
+        "vivian",
+        "domino"
+      ],
+      "history": [
+        {
+          "who": "domino",
+          "text": "We're alive! I'm alive! Is everyone alive?"
+        },
+        {
+          "who": "teddy",
+          "text": "My knees are not."
+        }
+      ],
+      "line": "*pulls the van over on the cliff road and kills the engine. The sun is coming up over the river.* I can't believe we actually did it.",
+      "expect": [
+        "teddy",
+        "vivian",
+        "domino"
+      ],
+      "why": "Shared relief, no one singled out."
+    },
+    {
+      "id": "thornhall-01",
+      "cast": "thornhall",
+      "kind": "addressed",
+      "present": [
+        "gristle",
+        "pip",
+        "ilvane",
+        "seraphine"
+      ],
+      "history": [
+        {
+          "who": "pip",
+          "text": "I'm so sorry. In advance. For the smell."
+        },
+        {
+          "who": "gristle",
+          "text": "I have no nose, and I can smell it."
+        }
+      ],
+      "line": "Magister, may I be excused?",
+      "expect": [
+        "ilvane"
+      ],
+      "why": "Addressed by title only."
+    },
+    {
+      "id": "thornhall-02",
+      "cast": "thornhall",
+      "kind": "addressed",
+      "present": [
+        "seraphine",
+        "gristle",
+        "pip"
+      ],
+      "history": [
+        {
+          "who": "pip",
+          "text": "Gristle, have another biscuit."
+        },
+        {
+          "who": "gristle",
+          "text": "You are too kind. *tucks it behind the coat stand with the others*"
+        },
+        {
+          "who": "player",
+          "text": "How many are back there?"
+        },
+        {
+          "who": "gristle",
+          "text": "Forty-one."
+        }
+      ],
+      "line": "Seraphine, could you maybe tell Pip that gargoyles can't eat biscuits? I haven't got the heart.",
+      "expect": [
+        "seraphine"
+      ],
+      "why": "Seraphine is asked to tell Pip something."
+    },
+    {
+      "id": "thornhall-03",
+      "cast": "thornhall",
+      "kind": "addressed",
+      "present": [
+        "pip",
+        "ilvane",
+        "gristle",
+        "seraphine"
+      ],
+      "history": [
+        {
+          "who": "ilvane",
+          "text": "The examination is in six days. I suggest that some of you begin to panic."
+        },
+        {
+          "who": "pip",
+          "text": "Way ahead of you, sir."
+        },
+        {
+          "who": "seraphine",
+          "text": "She has been panicking since Tuesday."
+        }
+      ],
+      "line": "Pip and Seraphine, you two share a study, right? Do you want to revise together tonight?",
+      "expect": [
+        "pip",
+        "seraphine"
+      ],
+      "why": "Two members addressed equally in one line."
+    },
+    {
+      "id": "thornhall-04",
+      "cast": "thornhall",
+      "kind": "topic",
+      "present": [
+        "ilvane",
+        "seraphine",
+        "pip",
+        "gristle"
+      ],
+      "history": [
+        {
+          "who": "seraphine",
+          "text": "The library closes at nine."
+        },
+        {
+          "who": "player",
+          "text": "Even this week?"
+        },
+        {
+          "who": "ilvane",
+          "text": "Especially this week."
+        }
+      ],
+      "line": "I've had this headache for three days. You wouldn't have anything brewed up that might shift it?",
+      "expect": [
+        "pip"
+      ],
+      "why": "A remedy to drink suggests the potion maker."
+    },
+    {
+      "id": "thornhall-05",
+      "cast": "thornhall",
+      "kind": "topic",
+      "present": [
+        "pip",
+        "ilvane",
+        "seraphine",
+        "gristle"
+      ],
+      "history": [
+        {
+          "who": "ilvane",
+          "text": "You will copy out the third binding by morning."
+        },
+        {
+          "who": "pip",
+          "text": "All of it?"
+        },
+        {
+          "who": "ilvane",
+          "text": "Both sides."
+        }
+      ],
+      "line": "*wanders over to the cracked portrait in the entrance hall* Who was this, then? Somebody has scratched the eyes out. It must be three hundred years old.",
+      "expect": [
+        "gristle"
+      ],
+      "why": "He remembers every headmaster and scandal."
+    },
+    {
+      "id": "thornhall-06",
+      "cast": "thornhall",
+      "kind": "topic",
+      "present": [
+        "gristle",
+        "seraphine",
+        "pip"
+      ],
+      "history": [
+        {
+          "who": "pip",
+          "text": "We found it in the cellar. It was just lying there."
+        },
+        {
+          "who": "gristle",
+          "text": "Nothing just lies there. Not in my cellar."
+        },
+        {
+          "who": "seraphine",
+          "text": "Put it down on the cloth, please."
+        }
+      ],
+      "line": "it's only an old ring. but can you find out who wore it?",
+      "expect": [
+        "seraphine"
+      ],
+      "why": "Reading an object's past is her gift; she also spoke last."
+    },
+    {
+      "id": "thornhall-07",
+      "cast": "thornhall",
+      "kind": "follow-up",
+      "present": [
+        "seraphine",
+        "pip",
+        "gristle",
+        "ilvane"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "Is something wrong? You've been staring at that candle for ten minutes."
+        },
+        {
+          "who": "seraphine",
+          "text": "It is nothing. I slept poorly."
+        }
+      ],
+      "line": "The same dream again?",
+      "expect": [
+        "seraphine"
+      ],
+      "why": "Continues the private exchange with her."
+    },
+    {
+      "id": "thornhall-08",
+      "cast": "thornhall",
+      "kind": "follow-up",
+      "present": [
+        "gristle",
+        "ilvane",
+        "pip"
+      ],
+      "history": [
+        {
+          "who": "ilvane",
+          "text": "The cut on my hand is of no concern to you."
+        },
+        {
+          "who": "player",
+          "text": "It's been bleeding since midwinter, sir."
+        },
+        {
+          "who": "ilvane",
+          "text": "Then it has been of no concern to you since midwinter."
+        },
+        {
+          "who": "pip",
+          "text": "I've got a salve! It's mostly safe!"
+        }
+      ],
+      "line": "With respect, I don't believe you. That's from the seal, isn't it?",
+      "expect": [
+        "ilvane"
+      ],
+      "why": "Challenges his denial, passing over Pip's offer."
+    },
+    {
+      "id": "thornhall-09",
+      "cast": "thornhall",
+      "kind": "follow-up",
+      "present": [
+        "ilvane",
+        "gristle",
+        "seraphine",
+        "pip"
+      ],
+      "history": [
+        {
+          "who": "player",
+          "text": "What's it like at home, in the village?"
+        },
+        {
+          "who": "pip",
+          "text": "Small. Everything smells of bread. My dad puts a candle in the window every night, even though I'm not there. It's silly."
+        }
+      ],
+      "line": "That isn't silly at all.",
+      "expect": [
+        "pip"
+      ],
+      "why": "Comforts her about home."
+    },
+    {
+      "id": "thornhall-10",
+      "cast": "thornhall",
+      "kind": "open",
+      "present": [
+        "pip",
+        "gristle",
+        "seraphine",
+        "ilvane"
+      ],
+      "history": [
+        {
+          "who": "ilvane",
+          "text": "You may put down your quills."
+        },
+        {
+          "who": "pip",
+          "text": "Oh, thank goodness."
+        }
+      ],
+      "line": "*The floor lurches. Dust pours from the ceiling, and far below us, under the roots, something knocks back.*",
+      "expect": [
+        "pip",
+        "gristle",
+        "seraphine",
+        "ilvane"
+      ],
+      "why": "An event that concerns everyone present."
+    },
+    {
+      "id": "thornhall-11",
+      "cast": "thornhall",
+      "kind": "open",
+      "present": [
+        "seraphine",
+        "gristle",
+        "pip"
+      ],
+      "history": [
+        {
+          "who": "gristle",
+          "text": "Gates are locked. Lamps are out."
+        },
+        {
+          "who": "pip",
+          "text": "So technically we're all breaking curfew."
+        }
+      ],
+      "line": "left tunnel or right tunnel? let's vote",
+      "expect": [
+        "seraphine",
+        "gristle",
+        "pip"
+      ],
+      "why": "A group vote."
+    },
+    {
+      "id": "thornhall-12",
+      "cast": "thornhall",
+      "kind": "open",
+      "present": [
+        "ilvane",
+        "pip",
+        "seraphine",
+        "gristle"
+      ],
+      "history": [
+        {
+          "who": "gristle",
+          "text": "Snow by morning. I feel it in my horn."
+        },
+        {
+          "who": "seraphine",
+          "text": "Which one?"
+        },
+        {
+          "who": "gristle",
+          "text": "The broken one."
+        }
+      ],
+      "line": "*comes in stamping the snow off my boots, arms full of parcels* Happy midwinter, everyone! There's one for each of you.",
+      "expect": [
+        "ilvane",
+        "pip",
+        "seraphine",
+        "gristle"
+      ],
+      "why": "Greeting and gifts for all."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-NEXT: Steps 1 to 3 are done. Stop for review. Still wrong most often: homes nobody has (see Step 2). Then step 4, who speaks; its first case is under Step 3.
+NEXT: Steps 1 to 4 are done. Stop for review. Step 5, recall and tidying, only if misses show. Open from step 4: lines nobody is named in that suit one character's trade.
 
 # Group minds: the plan after Phase 2
 
@@ -28,7 +28,7 @@ Across the whole plan:
 1. **Know who else knows.** Done, below.
 2. **Check the memory model.** Done, below.
 3. **How do they know?** Done, below.
-4. **Who speaks.** Offline first: today's choice against a simple match to the character's card, on scenes written before looking at results. Turn-taking stays unless the match is clearly better. Then, opt-in, whether a second character may add a line, never more than one.
+4. **Who speaks.** Done, below. Offline first: today's choice against a simple match to the character's card, on scenes written before looking at results. Turn-taking stays unless the match is clearly better. Then, opt-in, whether a second character may add a line, never more than one.
 5. **Recall and tidying.** Only for misses step 2 or long chats show.
 
 Rules for all of them: no extra model call per reply without a measured gain, direct chats unchanged, visibility before ranking, stop after each step.
@@ -108,3 +108,43 @@ Limits:
 - The 4B wrote the sale down badly in the app run ("marcus lives_at lighthouse"), and a summary called it a "collapse". The teller is only as useful as the fact it hangs on.
 
 For step 4: "Elias is back. June, tell him what happened" was answered by Elias. `pickSpeaker` takes the first name in the line, but here the person spoken to is the second.
+
+## Step 4 · who speaks
+
+Set down before any result was seen:
+
+- 72 scenes in six casts, written and labelled by an agent told nothing about how the app chooses (`tests/memory-eval/who-speaks-scenes.json`). The rules (`lib/chat/speaker.ts` and the candidates in `who-speaks.mjs`) were written without seeing the scenes.
+- Clearly better means at least 5 more scenes right of the 18 in the kind a rule is for, and no more than 1 lost in any other kind. Otherwise turn-taking stays.
+- The first run is the result. Anything changed after reading the misses is reported apart from it.
+
+What was tried, in order. 54 of each set's scenes have a right answer. In the other 18 anyone may reply.
+
+| | Named | Suits one card | Follow-up | All |
+|---|---|---|---|---|
+| **Set 1**, today: first name, then turns | 14/18 | 6/18 | 3/18 | 23/54 |
+| First rules, unseen: name spoken to | 14/18 | 6/18 | 3/18 | 23/54 |
+| Plus words shared with a card (1, or 2) | 14/18 | 7, 8 | 7, 3 | 28, 25 |
+| Plus "you" stays with the last speaker | 13/18 | 6/18 | 6/18 | 25/54 |
+| **Set 2**, today | 14/18 | 5/18 | 2/18 | 21/54 |
+| Revised rules, unseen: name spoken to, then carry on | 15/18 | 5/18 | 8/18 | 28/54 |
+| Card match alone (1 word) in place of carry on | 16/18 | 12/18 | 5/18 | 33/54 |
+
+Nothing in the first run was clearly better. Its misses showed that surnames and titles were not read, and that taking turns sends nearly every follow-up question to the wrong person. The rules were revised on set 1 (39/54 there, which proves nothing) and frozen, and a second agent wrote set 2 unseen. On it, follow-ups gained 6 and nothing was lost, so it went in.
+
+Now, with Auto: whoever the line is spoken to (called by name, any part of it, or turned to in narration, rather than the first name in it), else whoever it carries on with (a short line pointing back at what was just said goes to the last one who spoke aloud, unless it is said to the room), else the next in turn. No model call. Choosing who replies, texts and direct chats are unchanged.
+
+After set 2, nicknames in quotes and lower-case titles were fixed ("hi teddy"), which makes it 16/18 and 29/54. That is after seeing the miss.
+
+**Card match is not in.** It gained 1 or 2 on set 1 and 3 to 7 on set 2: not clearly better on both. It is the best lead for the scenes still missed ("my sourdough smells of nail varnish" should reach the baker).
+
+**Second reply**, a switch beside the names, off by default and kept per chat. A line said to more than one person ("did either of you…", "Walt, Carmen, …") gets one more answer, never a third. Not when you chose who replies, pressed Stop, or it was a text. It costs one more reply. It fires on 11 of the 144 scenes, 2 of them labelled for one person though both name two.
+
+In the built app with Qwen3 4B: "Is it tea or something stronger?" went to Elias, who had offered it; "Elias is soaked too. June, tell me…" to June; "Did either of you sleep…" to both.
+
+Limits:
+
+- The scenes were written and labelled by a model, one labeller each, with some debatable. Real chats may differ.
+- 10 of 18 follow-ups in set 2 still go wrong: longer or wordless ones, and those going back past the last speaker.
+- Rotation has less say, so one character can hold the floor through a run of short questions.
+- In the app run Elias acted out June's answer before she gave it, and she then repeated one of his lines. Not tried on a larger model.
+- With Read aloud on, the second reply's voice will probably cut the first one off, since only one thing plays at a time. Not tested.
