@@ -89,3 +89,20 @@ test("a small fact you just brought up beats unrelated ones scored higher, and o
   assert.ok(ask().some((l) => l.includes("Lila")) && ask().some((l) => l.includes("deep water")), "family and fears keep their places");
   assert.equal(ask().length, 20);
 });
+
+test("the same fear or promise written three times takes one of the kept places", () => {
+  const store = seed();
+  const add = (predicate, objectLiteral, importance) => store.assertFact(CHAT, { subjectId: "player", predicate, objectLiteral, importance });
+  add("has_fear", "the crypt door", 0.9); add("fears", "crypt", 0.9); add("is_afraid_of", "crypt_door", 0.9);
+  add("has_daughter", "Rowena", 0.8);
+  const out = retrieveFactsForPrompt(store, CHAT, CHAR, { limit: 10 }).slice(0, 4);
+  assert.equal(out.filter((l) => l.includes("crypt")).length, 1);
+  for (const word of ["Rowena", "Lila", "deep water"]) assert.ok(out.some((l) => l.includes(word)), word);
+});
+
+test("a thing somebody has is not as important as the model says", () => {
+  const store = seed();
+  for (let i = 0; i < 30; i++) store.assertFact(CHAT, { subjectId: "player", predicate: "has", objectLiteral: `trinket ${i}`, importance: 0.9 });
+  store.assertFact(CHAT, { subjectId: "player", predicate: "is_allergic_to", objectLiteral: "walnuts", importance: 0.6 });
+  assert.ok(retrieveFactsForPrompt(store, CHAT, CHAR, { limit: 10 }).some((l) => l.includes("walnuts")));
+});

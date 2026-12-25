@@ -1,4 +1,4 @@
-NEXT: Steps 1 to 4 done, and the recall half of step 5, with matching by meaning through LM Studio. Stop for review; Ronan is holding pushes (nothing pushed since b3afbba). Open: tidying, not measured yet.
+NEXT: Steps 1 to 5 done. Stop for review; Ronan is holding pushes (nothing pushed since b3afbba). Leads: things a character has still fill the memory, the same fact is written several times, and the prompt lists your own promises only after five of theirs.
 
 # Group minds: the plan after Phase 2
 
@@ -189,7 +189,6 @@ Limits:
 - By words, nearly all of the gain is lines sharing a word with the fact (6 to 18 of 20). Lines that say it in other words did not improve (3 to 2), and the kept places can push such a fact out: June's being left at the altar was lost for one line that hinted at it.
 - By meaning needs `nomic-embed-text`, in Ollama or loaded in LM Studio; see below.
 - One story, written by a model, with importance handed out by a fixed pattern.
-- Tidying (duplicates, small talk stored as facts) is not measured.
 
 ### By meaning, through LM Studio
 
@@ -198,3 +197,36 @@ Limits:
 - In the built app with 200 facts and none embedded at first: 34 of 60 needed facts with the model loaded, 26 without.
 - Having vectors also turns on folding of repeated facts, which was already there for Ollama. None of the story's 200 different facts would be folded. Near-twins that differ only in a number or a date are ("owes Marcus 20 pounds", then "200 pounds"), and the newer one wins.
 - Still missed: "two-for-one on crab rolls, my treat?" did not bring back June's shellfish allergy.
+
+### Tidying
+
+`tests/memory-eval/everyday.mjs`: ordinary chats of 45 turns, most of it tea and weather, with 15 lasting facts in each, written blind. The real extractor with Qwen3 4B, then the real recall. After 45 turns there were 100 to 176 facts, about half of them neither lasting nor asked for, and 10 to 13 of the 15 lasting facts were written more than once.
+
+What was wrong:
+
+- **Made-up family.** The cat was somebody's father, a mother was also a sister. Family is always kept in the prompt.
+- **Parts of words.** "kin" for family matched "loo-kin-g", "rank" matched "d-rank". Such facts were always kept. With this model's wording it was one row, in the 200-fact story it cost a quarter of family, fears and vows (75% kept, now 100%).
+- **Repeats in the kept places.** Three notes about one crypt left no room for a daughter.
+- **Belongings.** "has a scarf" scored as high as a job.
+
+What changed, none of it with a model call:
+
+- A family fact is only written if that relation (or its other side) was said in the new lines. Stories not in English are left alone.
+- Hints match whole words.
+- One kept place for each fear, relative or promise, promises last, since up to five open ones are in the prompt anyway. Bare "has", "has_object" and "will_…" facts count as minor.
+
+The bar, set beforehand: 2 more of 15 in the prompt per story, wrong family halved, at most 1 lasting fact fewer written. "ferry" and "keep" were used to work it out. "ship" was written after that, with the rules frozen, and run twice with each version:
+
+| ship, unseen | Before | After |
+|---|---|---|
+| Wrong family facts stored | 14, 17 | 2, 0 |
+| Lasting facts in the prompt, mean over turns 8 to 45 | 10.4, 7.0 | 9.1, 10.3 |
+| Lasting facts written down | 15, 15 | 12, 15 |
+
+- The family check passes. All its refusals in 32 repeated turns were wrong, or a true tie already written.
+- The recall part misses the bar. On the same memories it gave -0.4, +1.7, +1.0 and +2.0 (it was +1.7 on both of the other stories). Kept because it costs nothing and true family lines in the prompt rose in all four, but it is a commit of its own and can be reverted alone.
+- The three facts not written in one run (an allergy, marzipan, a promise) are nothing the check looks at. The model varies that much from run to run.
+
+Tried and dropped: hiding a second relation to the same person when recalling. It changed nothing.
+
+In the built app, asked about family from the ship memories, the captain named the daughter and the late husband, the wedding and the watch. He said he had promised the husband to be home for it. It was the daughter.

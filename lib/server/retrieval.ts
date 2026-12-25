@@ -11,7 +11,7 @@
 import type { FableStore } from "@/lib/db/store";
 import type { DbFact, DbMemoryCard } from "@/lib/db/models";
 import { knows } from "@/lib/db/audience";
-import { isDurableFact, isIdentityCoreFact } from "@/lib/db/predicates";
+import { identityKind, isDurableFact } from "@/lib/db/predicates";
 import { embeddingRelevance } from "@/lib/llm/embeddings";
 import { contentWords, coverage, topicWords } from "@/lib/text/overlap";
 
@@ -26,6 +26,14 @@ export interface RetrievalOptions {
   queryEmbedding?: Float32Array | null;
   /** Places kept for what the conversation is about right now. Default: a quarter of `limit` */
   recall?:         number;
+}
+
+/** Two family, fear or promise facts about one person whose objects share most of their words. */
+function saysTheSame(a: DbFact, b: DbFact): boolean {
+  if (a.subjectId !== b.subjectId || identityKind(a.predicate) !== identityKind(b.predicate)) return false;
+  const [x, y] = [a, b].map((f) => topicWords((f.objectId ?? f.objectLiteral ?? "").replace(/_/g, " ")));
+  const [small, large] = x.size < y.size ? [x, y] : [y, x];
+  return small.size > 0 && coverage(small, large) >= 0.6;
 }
 
 /**
@@ -96,7 +104,9 @@ export function retrieveFactsForPrompt(
   // model that under-scores kinship/fear/promise facts can't age them out),
   // then relevance to the current exchange, then confidence, then recency.
   const importanceOf = (f: DbFact): number =>
-    Math.max(f.importance, isDurableFact(f.predicate) ? 0.75 : 0);
+    // "has a scarf", "will need a bag": models score these as high as a job or a fear
+    /^(?:has|has_object|will_\w+)$/.test(f.predicate) ? Math.min(f.importance, 0.4)
+      : Math.max(f.importance, isDurableFact(f.predicate) ? 0.75 : 0);
   const rank = (a: DbFact, b: DbFact) =>
     (importanceOf(b) - importanceOf(a)) ||
     (relevanceOf(b) - relevanceOf(a)) ||
@@ -120,15 +130,20 @@ export function retrieveFactsForPrompt(
   const userPinned = all.filter((f) => f.pinned).sort(rank).slice(0, Math.max(2, Math.floor(limit * 0.5)));
   const userPinnedIds = new Set(userPinned.map((f) => f.id));
   const PIN_CAP = Math.max(2, Math.floor(limit * 0.4));
-  const pinned = [
-    ...userPinned,
-    ...all
-      .filter((f) => !userPinnedIds.has(f.id)
-        && (involves(f, characterId) || involves(f, playerId)) && isIdentityCoreFact(f.predicate))
-      .sort(rank)
-      .slice(0, PIN_CAP),
-  ];
-  const isPinned = new Set(pinned.map((f) => f.id));
+  // Models write the same fear or promise down again each time it comes up. One
+  // place each, or three notes about a crypt push out a daughter. Promises come
+  // last: up to five open ones are in the prompt by themselves (Core Memory).
+  const core: DbFact[] = [], repeats = new Set<number>();
+  const vow = (f: DbFact) => Number(identityKind(f.predicate) === "vow");
+  for (const f of all
+    .filter((f) => !userPinnedIds.has(f.id)
+      && (involves(f, characterId) || involves(f, playerId)) && identityKind(f.predicate))
+    .sort((a, b) => (vow(a) - vow(b)) || rank(a, b))) {
+    if (core.some((held) => saysTheSame(held, f))) repeats.add(f.id);
+    else if (core.length < PIN_CAP) core.push(f);
+  }
+  const pinned = [...userPinned, ...core];
+  const isPinned = new Set([...pinned.map((f) => f.id), ...repeats]);
 
   // ── What the conversation just touched ────────────────────────────────
   // By meaning when there are embeddings. Otherwise by shared words, where a
