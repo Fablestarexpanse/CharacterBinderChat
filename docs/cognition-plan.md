@@ -1,4 +1,4 @@
-NEXT: Step 1 is done (Phase 3 in this plan). Stop for review. Step 2 needs Ronan's OK to download the memory model (about 2.5 GB).
+NEXT: Steps 1 and 2 are done. Stop for review. Still wrong most often: homes nobody has (see Step 2). Then step 3, how they know.
 
 # Group minds: the plan after Phase 2
 
@@ -26,7 +26,7 @@ Across the whole plan:
 ## Steps
 
 1. **Know who else knows.** Done, below.
-2. **Check the memory model.** Run the group scene and the stored-fact checks on Qwen3 4B, the model FableChat installs for people. Count wrong, missing and nonsense facts over repeated runs, and fix the worst cause. Needs a download.
+2. **Check the memory model.** Done, below.
 3. **How do they know?** Record on a fact whether it was seen, or told and by whom. Then a character can say "June told me", doubt it, and be corrected. Measure: asked how they know, do they name the right person?
 4. **Who speaks.** Offline first: today's choice against a simple match to the character's card, on scenes written before looking at results. Turn-taking stays unless the match is clearly better. Then, opt-in, whether a second character may add a line, never more than one.
 5. **Recall and tidying.** Only for misses step 2 or long chats show.
@@ -56,3 +56,32 @@ Limits:
 - The wording was adjusted once after seeing the 28B's answers to these same questions, so 64/64 is a best case.
 - A line whose speaker never named a secret is marked too: the mark says who was away, not what is private.
 - If you tell June and Elias the same fact separately, the two rows become one and June's memory says "Elias knows too" though nobody told her.
+
+## Step 2 · check the memory model
+
+`tests/memory-eval/group-facts.mjs` runs the real extractor on two fixed group stories with known answers. The prompt was tuned on "letter"; "lamp" was written afterwards. Qwen3 4B in Ollama, five runs each:
+
+| | Letter, before | Letter, after | Lamp, before | Lamp, after |
+|---|---|---|---|---|
+| Right things remembered | 38/55 | 53/55 | 16/25 | 22/25 |
+| Promises closed too early | 34 | 0 | 16 | 0 |
+| Wrong facts found by the check | 11 | 16 | 20 | 17 |
+| Seconds a turn | 2.7 | 2.9 | 1.7 | 1.8 |
+
+What was wrong: the model lists a promise as made and as kept in the same answer, and the app believed it. Almost every promise was forgotten within a turn or two. That also hid that real completions were not recognised, since everything was already closed.
+
+What changed:
+
+- The model is shown the promises still open (only those everyone present knows), after the conversation. Higher up it overlooked them.
+- To close one it must quote the words that show it. The app checks the quote is in the new lines, is not the promise itself, and has not already closed another promise. Only a promise open before this turn can be closed. No quote, no change.
+- The prompt asks for family ties (sister and brother were 2 of 15 before, 14 of 15 after) and for the thing itself as the object. "null" is no longer stored as a fact.
+
+Tried and dropped: an example about an aunt named Rosa, which turned up as a fact in the story; a rule about what counts as a home, which changed nothing.
+
+Limits:
+
+- Wrong facts did not improve (31 before, 33 after, over ten runs). Two thirds are homes nobody has: "elias lives_at glasgow", when he said his brother moved there. Debts are also sometimes turned round.
+- Small talk still leaves about two to five rows a time, partly earlier lines being read again.
+- A kept promise is missed sometimes (3 of 5 in "lamp"). It stays open, which is the safer mistake.
+- An edited memory prompt still gets the open promises and the request for a quote, because they are added after it.
+- Not run on a larger model, or on a long story.

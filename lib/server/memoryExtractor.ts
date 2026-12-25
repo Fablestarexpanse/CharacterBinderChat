@@ -21,7 +21,7 @@ import type { MemoryTaskRequest } from "@/lib/types";
 import { buildExtractionPrompt } from "@/lib/server/extractionPrompt";
 import { promptTemplate } from "@/lib/server/prompts";
 import type { ProviderType } from "@/lib/llm/callers";
-import { contentWords, coverage, jaccard } from "@/lib/text/overlap";
+import { contentWords, coverage, jaccard, normalizeText } from "@/lib/text/overlap";
 
 // ─── Extraction result shape ──────────────────────────────────────────────────
 
@@ -33,7 +33,7 @@ interface RawExtraction {
   facts?:       Array<{ subject: string; predicate: string; object: string; confidence?: number; importance?: number }>;
   stat_changes?:Array<{ observer: string; target: string; stat: StatName; delta: number }>;
   commitments?: Array<{ promisor: string; promisee?: string; description: string }>;
-  resolved_commitments?: Array<{ match: string; status: string }>;
+  resolved_commitments?: Array<{ match: string; status: string; quote?: string }>;
   shared_language?: Array<{ kind: string; text: string }>;
   story_time?: string | null;
 }
@@ -153,6 +153,7 @@ function writeFacts(
   const writtenFacts: number[] = [];
   for (const raw of extracted.facts ?? []) {
     if (!raw.subject || !raw.predicate || !raw.object) continue;
+    if (/^(null|none|undefined|unknown|n\/a)$/i.test(String(raw.object).trim())) continue; // no answer, not a fact
 
     // Route the fact onto canonical entities before anything is written
     const f = {
@@ -300,22 +301,30 @@ function writeCommitments(
 
 /** Close out commitments the scene fulfilled or broke. */
 function resolveCommitments(
-  store: FableStore, chatId: string, extracted: RawExtraction, witnessIds: string[]
+  store: FableStore, chatId: string, extracted: RawExtraction, witnessIds: string[],
+  openBefore: Set<number>, newLines: string
 ): void {
+  const used = new Set<string>();
   for (const res of extracted.resolved_commitments ?? []) {
     if (!text(res?.match) || !["fulfilled", "broken"].includes(text(res.status))) continue;
     const words = contentWords(res.match);
     if (words.size === 0) continue;
+    // Asked which promises were kept, small models name ones nobody has touched. They
+    // must quote what shows it, from the new lines: the promise being made is not proof,
+    // and one quote closes one promise.
+    const quote = normalizeText(text(res.quote));
+    if (!quote || used.has(quote) || !newLines.includes(quote) || coverage(contentWords(quote), words) >= 0.6) continue;
     // Coverage, not Jaccard: the model quotes a fragment of a longer promise,
     // so what matters is how much of the fragment the commitment contains —
     // scoring symmetrically would penalise the commitment for being longer.
-    const active = store.listAllCommitments(chatId, "active").filter((c) => overlaps(c.knownTo, witnessIds));
+    const active = store.listAllCommitments(chatId, "active").filter((c) => openBefore.has(c.id) && overlaps(c.knownTo, witnessIds));
     let best: { c: (typeof active)[number]; score: number } | null = null;
     for (const c of active) {
       const score = coverage(words, contentWords(c.description));
       if (score >= 0.5 && (!best || score > best.score)) best = { c, score };
     }
     if (best) {
+      used.add(quote);
       // The same promise may be held separately by people who heard it at different times
       const { promisorId, description } = best.c;
       for (const c of active) {
@@ -401,8 +410,12 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
     if (!existing) knownEntities.push({ id, name, type: "character" });
     else if (id === "player") existing.name = name;
   }
+  const nameOf = new Map(allEntities.map((e) => [e.id, e.name]));
+  const openPromises = store.listAllCommitments(chatId, "active")
+    .filter((c) => covers(c.knownTo, witnessIds.length ? witnessIds : [characterId]))
+    .map((c) => ({ by: nameOf.get(c.promisorId) ?? c.promisorId, description: c.description }));
   const prompt = buildExtractionPrompt({
-    messages, contextCount,
+    messages, contextCount, openPromises,
     characterName: characterName ?? characterId,
     characterId,
     userLabel: personaName ?? "User",
@@ -472,8 +485,12 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
     const writtenFacts       = writeFacts(store, chatId, extracted, resolver, witnessIds);
     const writtenStats       = writeStatChanges(store, chatId, extracted, resolver, witnessIds);
     const foldedFacts        = applyEmbeddings(store, chatId, writtenFacts, vectors);
+    // Small models list a new promise as made and kept in the same answer. Only one
+    // that was already open can be closed; wrongly closed, it would be forgotten.
+    const openBefore = new Set(store.listAllCommitments(chatId, "active").map((c) => c.id));
     const writtenCommitments = writeCommitments(store, chatId, extracted, resolver, witnessIds);
-    resolveCommitments(store, chatId, extracted, witnessIds);
+    resolveCommitments(store, chatId, extracted, witnessIds, openBefore,
+      normalizeText(messages.slice(contextCount).map((m) => m.content).join(" ")));
     const writtenSharedLanguage        = writeSharedLanguage(store, chatId, extracted, witnessIds);
 
     // ── Story clock ───────────────────────────────────────────────────────

@@ -149,8 +149,8 @@ test("a promise kept while someone is away is still open to them, and told twice
   await extractMemory(task("promise", ["june"]));
   await extractMemory(task("promise", ["june", "elias"]));
   assert.deepEqual([open("june"), open("elias")], [1, 1]);
-  seen.reply = { resolved_commitments: [{ match: "repair harbor lantern", status: "fulfilled" }] };
-  await extractMemory(task("promise", ["june"]));
+  seen.reply = { resolved_commitments: [{ match: "repair harbor lantern", status: "fulfilled", quote: "It shines again" }] };
+  await extractMemory(task("promise", ["june"], "june", { messages: [{ role: "user", speaker: "Nora", content: "It shines again!" }] }));
   assert.deepEqual([open("june"), open("elias")], [0, 1]);
 });
 

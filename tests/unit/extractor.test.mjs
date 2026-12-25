@@ -173,3 +173,56 @@ test("a mood stat change is refused — mood belongs to Drawer 1", async () => {
   assert.equal(getStore().getStat(chatId, "ash", "player", "mood"), null,
     "the extractor writing mood put a stray -11 in a soak run once");
 });
+
+test("a promise is not kept by the turn that makes it, only by a later one", async () => {
+  const chatId = freshChat();
+  const status = () => getStore().listAllCommitments(chatId).map(c => c.status);
+  const promise = { promisor: "ash", description: "Fetch the letter for Ronan on Friday" };
+  stubModel({ commitments: [promise], resolved_commitments: [{ match: "fetch the letter for Ronan", status: "fulfilled", quote: "I hate deep water" }] });
+  await extractMemory(task(chatId));
+  assert.deepEqual(status(), ["active"], "small models list every promise as made and kept at once");
+  const later = async (quote) => {
+    stubModel({ resolved_commitments: [{ match: "fetch the letter", status: "fulfilled", quote }] });
+    await extractMemory(task(chatId, { messages: [{ role: "assistant", content: "*slides it over* I did. Here's your letter." }] }));
+  };
+  for (const quote of [undefined, "", "I'll fetch it Friday", "fetch the letter"]) {
+    await later(quote);
+    assert.deepEqual(status(), ["active"], `not on the strength of ${JSON.stringify(quote)}`);
+  }
+  await later("I did. Here's your letter.");
+  assert.deepEqual(status(), ["fulfilled"]);
+});
+
+test("one quote closes one promise, and an empty answer is not a fact", async () => {
+  const chatId = freshChat();
+  stubModel({ commitments: [{ promisor: "ash", description: "Fetch the letter" }, { promisor: "ash", description: "Keep the secret from Bea" }] });
+  await extractMemory(task(chatId));
+  const quote = "I did. Here's your letter.";
+  stubModel({ resolved_commitments: ["fetch the letter", "keep the secret"].map(match => ({ match, status: "fulfilled", quote })),
+    facts: [{ subject: "ash", predicate: "lives_at", object: "Null Street" }, { subject: "ash", predicate: "lives_at", object: "null" }] });
+  await extractMemory(task(chatId, { messages: [{ role: "assistant", content: quote }] }));
+  assert.deepEqual(getStore().listAllCommitments(chatId, "active").map(c => c.description), ["Keep the secret from Bea"]);
+  assert.deepEqual(getStore().queryAllLiveFacts(chatId).map(f => f.objectLiteral), ["Null Street"]);
+});
+
+test("the model is shown the open promises, but none that someone present did not hear", async () => {
+  const chatId = freshChat();
+  const people = [{ id: "ash", name: "Ash" }, { id: "bea", name: "Bea" }, { id: "player", name: "Ronan" }];
+  const s = getStore();
+  s.ensureEntity(chatId, "ash", "character", "Ash");
+  s.insertCommitment(chatId, "ash", "Mend the net", "player", ["ash", "bea", "player"]);
+  s.insertCommitment(chatId, "ash", "Hide the ledger from Bea", "player", ["ash", "player"]);
+  s.insertCommitment(chatId, "ash", "An old kept one", "player", []);
+  s.resolveCommitmentFor(chatId, s.listAllCommitments(chatId).find(c => c.description === "An old kept one"), "fulfilled", []);
+  let prompt = "";
+  const ask = async (who) => {
+    stubModel({}); const stub = globalThis.fetch;
+    globalThis.fetch = async (u, i) => { if (!String(u).includes("embed")) prompt = JSON.parse(i.body).prompt; return stub(u, i); };
+    await extractMemory(task(chatId, { participants: who }));
+  };
+  await ask(people);
+  assert.match(prompt, /OPEN PROMISES[\s\S]*Ash: Mend the net/);
+  assert.doesNotMatch(prompt, /ledger|old kept one/);
+  await ask([people[0], people[2]]);
+  assert.match(prompt, /Mend the net/); assert.match(prompt, /ledger/);
+});

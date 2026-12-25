@@ -319,7 +319,7 @@ Return ONLY valid JSON. No markdown, no explanation, just the JSON object.
     { "promisor": "entity_id", "promisee": "entity_id", "description": "what was promised, concretely, with any deadline" }
   ],
   "resolved_commitments": [
-    { "match": "distinctive words from the earlier promise", "status": "fulfilled|broken" }
+    { "match": "distinctive words from the earlier promise", "status": "fulfilled|broken", "quote": "the exact words in the newest lines that show it was done or broken" }
   ],
   "shared_language": [
     { "kind": "nickname|joke|ritual|phrase", "text": "the running bit, in a few words" }
@@ -338,7 +338,8 @@ could return to.
 
 COMMITMENTS — capture promises, oaths, debts and deadlines as commitments, not
 just facts. When a conversation shows an earlier promise being kept or broken,
-emit a resolved_commitments entry instead of a new commitment.
+emit a resolved_commitments entry instead of a new commitment. A promise being
+made now is not resolved yet: "I'll do it Friday" goes in commitments only.
 Commitments are for stakes the story could hold someone to. Playful banter,
 running jokes, teasing "deals" and pet rituals are NOT commitments — put those
 in shared_language instead.
@@ -375,6 +376,10 @@ gives — the new fact supersedes the old one.)
 Rules:
 - Only include entities actually mentioned or clearly implied
 - Facts should be concrete statements: X knows Y, X lives_at Y, X distrusts Y
+- Family named in the conversation is always worth a fact, with the relation in the
+  predicate: has_sister, has_brother, has_father
+- The verb goes in the predicate and the thing itself in the object: fears with
+  the thing feared, never "is" with "afraid of"
 - Use a predicate only for what it means: works_at only for a job or a workplace
   (walking or spending time somewhere is frequents), lives_at only for a person or
   an animal (a show, a business or a group is located_at)

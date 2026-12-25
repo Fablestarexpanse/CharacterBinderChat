@@ -70,7 +70,7 @@ function story(t, id, replies = ["Oak", "Elm"]) {
       facts: say.facts.map(([predicate, object]) => ({ subject: "june", predicate, object })),
       stat_changes: [{ observer: "june", target: "player", stat: "trust", delta: say.delta }],
       commitments: [{ promisor: "june", description: say.promise }],
-      resolved_commitments: say.resolved ? [{ match: say.resolved, status: "fulfilled" }] : [],
+      resolved_commitments: say.resolved ? [{ match: say.resolved, status: "fulfilled", quote: stub.reply }] : [],
       shared_language: say.bond ? [{ kind: "joke", text: say.bond }] : [],
     }) });
   });

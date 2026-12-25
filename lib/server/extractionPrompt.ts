@@ -18,13 +18,15 @@ export interface ExtractionPromptInput {
   userId:         string;
   /** Existing entities, so the model reuses ids instead of minting new ones */
   knownEntities:  Array<{ id: string; name: string; type: string }>;
+  /** Promises still open that everyone present knows of, so a kept one can be recognised */
+  openPromises?:  Array<{ by: string; description: string }>;
   /** Everyone in the scene, for group chats */
   participants:   Array<{ id: string; name: string }>;
 }
 
 export function buildExtractionPrompt({
   messages, contextCount = 0, characterName, characterId, userLabel, userId,
-  knownEntities, participants,
+  knownEntities, openPromises = [], participants,
 }: ExtractionPromptInput, template = promptDef("memory.extraction").template): string {
   // Group messages carry an explicit speaker label; 1:1 falls back to role
   const start = Math.max(0, messages.length - 12);
@@ -59,6 +61,19 @@ ${knownEntities.slice(0, 40).map((e) => `- ${e.id} (${e.type}) "${e.name}"`).joi
 `
     : "";
 
+  // ── Open promises ─────────────────────────────────────────────────────────
+  // Last of all, after the conversation: a small model overlooks them further up.
+  // Added outside the template, so an edited one gets them too.
+  const promiseCheck = openPromises.length > 0
+    ? `
+
+OPEN PROMISES, made earlier. Check each one against the newest lines above. Did someone
+just do it, or say it is done? Then resolved_commitments must have it, as
+{ "match": "the promise, copied from this list", "status": "fulfilled", "quote": "the exact words above that show it" },
+or "broken" if they failed or refused to. One that is still to come stays out of both lists:
+${openPromises.slice(0, 12).map((c) => `- ${c.by}: ${c.description}`).join("\n")}`
+    : "";
+
   return renderTemplate(template, {
     character_name:  characterName,
     // One fallback where the old text had three ("char_x", "the character's
@@ -71,5 +86,5 @@ ${knownEntities.slice(0, 40).map((e) => `- ${e.id} (${e.type}) "${e.name}"`).joi
     participant_ids: anchorBlock,
     known_entities:  rosterBlock,
     conversation,
-  });
+  }) + promiseCheck;
 }
