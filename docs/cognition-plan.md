@@ -1,4 +1,4 @@
-NEXT: Steps 1 to 4 are done. Stop for review. Step 5, recall and tidying, only if misses show. Open from step 4: lines nobody is named in that suit one character's trade.
+NEXT: Steps 1 to 4 done, and the recall half of step 5. Stop for review. Open: recall by meaning without the extra Ollama model (LM Studio could serve it), and tidying, not measured yet.
 
 # Group minds: the plan after Phase 2
 
@@ -146,5 +146,47 @@ Limits:
 - The scenes were written and labelled by a model, one labeller each, with some debatable. Real chats may differ.
 - 10 of 18 follow-ups in set 2 still go wrong: longer or wordless ones, and those going back past the last speaker.
 - Rotation has less say, so one character can hold the floor through a run of short questions.
-- In the app run Elias acted out June's answer before she gave it, and she then repeated one of his lines. Not tried on a larger model.
-- With Read aloud on, the second reply's voice will probably cut the first one off, since only one thing plays at a time. Not tested.
+- Small models copy the first answer in the second one; see below.
+
+### After step 4: two replies in a row
+
+**Read aloud.** The second reply now waits until the first has been heard out. Stopping the first drops the second, a reply to a new line of yours still plays at once, and someone without a voice holds nobody up. Tested with a stand-in for the audio only: no voice server is installed here.
+
+**Playing the other's part, or copying them.** `tests/memory-eval/own-part.mjs`, twelve casts, 48 lines a set, half of them answered by a second character as well:
+
+| | Qwen3 4B, set a | Qwen3 4B, set b | Muse Glimmer 28B, set a |
+|---|---|---|---|
+| First reply flagged as playing the other, of 48 | 1 | 3 | 3 |
+| Second reply copies 6 or more words, of 24 | 12 | 10 | 1 |
+
+The flags overcount: all those read on the 28B only talk about the other person. So what Elias did in the app run is rare. Copying is common on the 4B and close to absent on the 28B.
+
+Tried and dropped: a closing note to the second speaker ("Elias has answered. Now June answers too, … nothing Elias already said"). 12 to 5 on set a, which looked good, but 10 to 10 on set b. A larger model is the cure.
+
+## Step 5 · recall
+
+Set down before any result was seen (25 December 2026):
+
+- Suspected from reading the code: facts are sorted by importance strictly before relevance, so with more than 20 known, a small thing you just brought up loses to any unrelated fact scored higher.
+- Change: a quarter of the 20 places go to the facts that best match the last three lines, whatever their importance. Pinned facts, family, fears and vows keep their places. No model call.
+- Check: `tests/memory-eval/recall.mjs`, 200 facts and 60 lines written by an agent told nothing about how recall works. The rules were frozen first (retrieval.ts 110c82148a71, overlap.ts 127cc3b3cbef).
+- Worth it means at least 10 more of the 60 needed facts in the prompt, with 200 facts and mixed importance, and family, fears and vows kept as often as before. Otherwise it comes out.
+
+Result, first run on the blind story. Needed facts that reached the prompt, of 60:
+
+| Facts known | By words, before | By words, after | By meaning, before | By meaning, after |
+|---|---|---|---|---|
+| 40 | 44 | 50 | 45 | 53 |
+| 100 | 26 | 35 | 27 | 45 |
+| 200 | 15 | 25 | 18 | 33 |
+
+That is with mixed importance. With every fact equally important the gain is 4 to 8. The bar was 10 at 200 by words, and it gained exactly 10, so it goes in. Family, fears and vows were kept as often as before (75% at 200 facts), except by meaning with equal importance at 200, 100% to 97%.
+
+In the built app with Qwen3 4B and 200 facts, "Do you ever wonder what it said, June? The one you burned." got an answer that knew it was a letter and an apology. By the check, that fact did not reach the prompt before.
+
+Limits:
+
+- By words, nearly all of the gain is lines sharing a word with the fact (6 to 18 of 20). Lines that say it in other words did not improve (3 to 2), and the kept places can push such a fact out: June's being left at the altar was lost for one line that hinted at it.
+- By meaning needs `nomic-embed-text` in Ollama. The figures here used the same model served by LM Studio, which the app cannot use for this yet.
+- One story, written by a model, with importance handed out by a fixed pattern.
+- Tidying (duplicates, small talk stored as facts) is not measured.

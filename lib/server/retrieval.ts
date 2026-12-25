@@ -13,7 +13,7 @@ import type { DbFact, DbMemoryCard } from "@/lib/db/models";
 import { knows } from "@/lib/db/audience";
 import { isDurableFact, isIdentityCoreFact } from "@/lib/db/predicates";
 import { embeddingRelevance } from "@/lib/llm/embeddings";
-import { contentWords, coverage } from "@/lib/text/overlap";
+import { contentWords, coverage, topicWords } from "@/lib/text/overlap";
 
 /**
  * `context` is recent conversation text. Without it relevance is 0 everywhere
@@ -24,6 +24,8 @@ export interface RetrievalOptions {
   limit?:          number;
   context?:        string;
   queryEmbedding?: Float32Array | null;
+  /** Places kept for what the conversation is about right now. Default: a quarter of `limit` */
+  recall?:         number;
 }
 
 /**
@@ -43,6 +45,10 @@ export interface RetrievalOptions {
  *    a handful of turns. Durable facts (identity, kinship, fears, promises,
  *    location) are therefore ranked ahead of incidental ones inside each group.
  *
+ * 3. Importance still came strictly before relevance, so with more facts than
+ *    places, a small thing you had just brought up lost to any unrelated fact
+ *    scored higher. A few places now go to the best matches, whatever their score.
+ *
  * Facts about neither participant — world knowledge picked up along the way —
  * compete for the remaining slots on relevance to the current conversation.
  *
@@ -53,7 +59,7 @@ export function retrieveFactsForPrompt(
   store: FableStore,
   chatId: string,
   characterId: string,
-  { limit = 20, context = "", queryEmbedding = null }: RetrievalOptions = {}
+  { limit = 20, context = "", queryEmbedding = null, recall = Math.floor(limit / 4) }: RetrievalOptions = {}
 ): string[] {
   // The player's entity id is fixed app-wide; facts are stored against it
   // literally, so there is nothing for a caller to vary here.
@@ -124,6 +130,27 @@ export function retrieveFactsForPrompt(
   ];
   const isPinned = new Set(pinned.map((f) => f.id));
 
+  // ── What the conversation just touched ────────────────────────────────
+  // By meaning when there are embeddings. Otherwise by shared words, where a
+  // word few facts have ("lantern") says more than one many have ("house").
+  const said = topicWords(context);
+  const wordsOf = new Map(queryEmbedding || !said.size ? [] : all.map((f) => [f.id, topicWords([
+    ...[f.subjectId, f.objectId ?? ""].filter((id) => id !== characterId && id !== playerId),
+    f.predicate, f.objectLiteral ?? "",
+  ].join(" ").replace(/_/g, " "))]));
+  const holders = new Map<string, number>();
+  for (const words of wordsOf.values()) for (const w of words) holders.set(w, (holders.get(w) ?? 0) + 1);
+  const touched = (f: DbFact) => queryEmbedding ? relevanceOf(f)
+    : [...(wordsOf.get(f.id) ?? [])].reduce((sum, w) => sum + (said.has(w) ? Math.log(1 + all.length / holders.get(w)!) : 0), 0);
+  const recalled = all
+    .filter((f) => !isPinned.has(f.id))
+    .map((f) => ({ f, score: touched(f) }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => (b.score - a.score) || rank(a.f, b.f))
+    .slice(0, Math.min(recall, limit - pinned.length))
+    .map((x) => x.f);
+  for (const f of recalled) isPinned.add(f.id);
+
   const aboutCharacter = all.filter((f) => !isPinned.has(f.id) && involves(f, characterId)).sort(rank);
   const aboutPlayer    = all.filter((f) => !isPinned.has(f.id) && !involves(f, characterId) && involves(f, playerId)).sort(rank);
   const world          = all.filter((f) => !isPinned.has(f.id) && !involves(f, characterId) && !involves(f, playerId)).sort(rank);
@@ -131,11 +158,12 @@ export function retrieveFactsForPrompt(
   // Each participant gets a guaranteed share of the remaining room so
   // neither can be crowded out. Take quotas first, then backfill any unused
   // room in group order, so a sparse group never wastes slots.
-  const room = Math.max(0, limit - pinned.length);
+  const room = Math.max(0, limit - pinned.length - recalled.length);
   const quota = Math.max(1, Math.floor(room * 0.4));
   const groups = [aboutCharacter, aboutPlayer, world];
   const topFacts: DbFact[] = [
     ...pinned,
+    ...recalled,
     ...aboutCharacter.slice(0, quota),
     ...aboutPlayer.slice(0, quota),
   ];

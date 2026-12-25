@@ -72,3 +72,39 @@ test("the narrator is on only with a voice, and its sample is kept by the asset 
   s.setKv("voice:narrator", JSON.stringify({ enabled: false }));
   assert.equal(s.gcAssets(), 1, "once nothing uses it, it is swept");
 });
+
+test("read aloud: a second character waits for the first, and stopping the first silences both", async () => {
+  const { readAloudIfOn, stopSpeaking } = await import("../../lib/chat/speech.ts");
+  const { useFableStore } = await import("../../lib/store/index.ts");
+  const played = [];
+  globalThis.Audio = class { constructor(url) { this.url = url; } async play() { played.push(this); } pause() {} };
+  const real = globalThis.fetch;
+  globalThis.fetch = async (u, i) => new Response(JSON.stringify(
+    String(u).startsWith("/api/voice/runtime") ? { runtime: { installed: true } }
+    : String(u).startsWith("/api/voice/speak") ? { ok: true, url: JSON.parse(i.body).text } : {}));
+  const settle = () => new Promise((r) => setTimeout(r, 30));
+  const voice = { demo: "x" };
+  const say = (id, who) => ({ id, chatId: "g", role: who ? "assistant" : "user", characterId: who, content: `“Line ${id}”`, timestamp: "" });
+  const people = (junesVoice = voice, eliasVoice = voice) => [{ id: "elias", name: "Elias", voice: eliasVoice }, { id: "june", name: "June", voice: junesVoice }];
+  const scene = (characters, ...messages) => useFableStore.setState({ characters, chats: [{ id: "g", name: "g", memberIds: ["elias", "june"], readAloud: true, messages }] });
+  const urls = () => played.map((a) => a.url.replace(/^Line /, ""));
+  try {
+    scene(people(), say("1"), say("2", "elias"), say("3", "june"));
+    readAloudIfOn("g", "2"); readAloudIfOn("g", "3"); await settle();
+    assert.deepEqual(urls(), ["2"], "June waits");
+    played[0].onended(); await settle();
+    assert.deepEqual(urls(), ["2", "3"]);
+
+    // A new line of yours: the answer does not wait for the old one
+    scene(people(), say("3", "june"), say("4"), say("5", "elias"), say("6", "june"));
+    readAloudIfOn("g", "5"); await settle();
+    assert.deepEqual(urls(), ["2", "3", "5"]);
+    readAloudIfOn("g", "6"); stopSpeaking(); await settle();
+    assert.deepEqual(urls(), ["2", "3", "5"], "Stop silences the one waiting too");
+
+    // Someone without a voice holds nobody up
+    scene(people(voice, null), say("7"), say("8", "elias"), say("9", "june"));
+    readAloudIfOn("g", "8"); readAloudIfOn("g", "9"); await settle();
+    assert.deepEqual(urls().at(-1), "9");
+  } finally { stopSpeaking(); globalThis.fetch = real; delete globalThis.Audio; }
+});

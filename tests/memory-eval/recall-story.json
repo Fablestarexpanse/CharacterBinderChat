@@ -1,0 +1,1506 @@
+{
+ "facts": [
+  {
+   "n": 1,
+   "subject": "player",
+   "predicate": "moved_from",
+   "object": "Leeds"
+  },
+  {
+   "n": 2,
+   "subject": "player",
+   "predicate": "inherited",
+   "object": "Aunt Maud's house on Cable Street"
+  },
+  {
+   "n": 3,
+   "subject": "june",
+   "predicate": "works_as",
+   "object": "night host at Harbour FM"
+  },
+  {
+   "n": 4,
+   "subject": "elias",
+   "predicate": "works_as",
+   "object": "baker"
+  },
+  {
+   "n": 5,
+   "subject": "elias",
+   "predicate": "owns",
+   "object": "the Crumb and Anchor bakery"
+  },
+  {
+   "n": 6,
+   "subject": "june",
+   "predicate": "puts_in_coffee",
+   "object": "a pinch of salt"
+  },
+  {
+   "n": 7,
+   "subject": "player",
+   "predicate": "works_as",
+   "object": "bookbinder"
+  },
+  {
+   "n": 8,
+   "subject": "maud",
+   "predicate": "died_of",
+   "object": "a stroke in February"
+  },
+  {
+   "n": 9,
+   "subject": "june",
+   "predicate": "is_allergic_to",
+   "object": "shellfish"
+  },
+  {
+   "n": 10,
+   "subject": "elias",
+   "predicate": "wakes_at",
+   "object": "half past three every morning"
+  },
+  {
+   "n": 11,
+   "subject": "cable_street_house",
+   "predicate": "has_problem",
+   "object": "leaking roof over the back bedroom"
+  },
+  {
+   "n": 12,
+   "subject": "player",
+   "predicate": "is_allergic_to",
+   "object": "penicillin"
+  },
+  {
+   "n": 13,
+   "subject": "june",
+   "predicate": "wore_when_first_met",
+   "object": "a yellow raincoat with a torn pocket"
+  },
+  {
+   "n": 14,
+   "subject": "elias",
+   "predicate": "gave_on_first_morning",
+   "object": "a burnt cinnamon bun to Nora"
+  },
+  {
+   "n": 15,
+   "subject": "saltmere",
+   "predicate": "is",
+   "object": "a harbour town of two thousand people"
+  },
+  {
+   "n": 16,
+   "subject": "pilot",
+   "predicate": "is",
+   "object": "Maud's one-eyed grey cat"
+  },
+  {
+   "n": 17,
+   "subject": "player",
+   "predicate": "drives",
+   "object": "a dented green Volvo"
+  },
+  {
+   "n": 18,
+   "subject": "june",
+   "predicate": "lives_at",
+   "object": "flat above the chandlery"
+  },
+  {
+   "n": 19,
+   "subject": "elias",
+   "predicate": "hums_while_working",
+   "object": "old sea shanties"
+  },
+  {
+   "n": 20,
+   "subject": "the_pelican",
+   "predicate": "is",
+   "object": "the pub on the quay"
+  },
+  {
+   "n": 21,
+   "subject": "elias",
+   "predicate": "has_father",
+   "object": "Anselm"
+  },
+  {
+   "n": 22,
+   "subject": "anselm",
+   "predicate": "used_to_be",
+   "object": "the lighthouse keeper"
+  },
+  {
+   "n": 23,
+   "subject": "elias",
+   "predicate": "has_not_spoken_to",
+   "object": "his father in six years"
+  },
+  {
+   "n": 24,
+   "subject": "june",
+   "predicate": "had_brother",
+   "object": "Danny, two years younger"
+  },
+  {
+   "n": 25,
+   "subject": "danny",
+   "predicate": "died_by",
+   "object": "drowning off Gull Point at nineteen"
+  },
+  {
+   "n": 26,
+   "subject": "june",
+   "predicate": "fears",
+   "object": "deep water"
+  },
+  {
+   "n": 27,
+   "subject": "june",
+   "predicate": "hosts_show",
+   "object": "The Small Hours, midnight to four"
+  },
+  {
+   "n": 28,
+   "subject": "player",
+   "predicate": "divorced",
+   "object": "Callum Reeve two years ago"
+  },
+  {
+   "n": 29,
+   "subject": "elias",
+   "predicate": "has_scar",
+   "object": "burn across his left palm from an oven tray"
+  },
+  {
+   "n": 30,
+   "subject": "player",
+   "predicate": "collects",
+   "object": "old train tickets"
+  },
+  {
+   "n": 31,
+   "subject": "june",
+   "predicate": "smokes",
+   "object": "only when it rains"
+  },
+  {
+   "n": 32,
+   "subject": "elias",
+   "predicate": "hates",
+   "object": "coriander"
+  },
+  {
+   "n": 33,
+   "subject": "pilot",
+   "predicate": "sleeps_in",
+   "object": "the bathroom sink"
+  },
+  {
+   "n": 34,
+   "subject": "the_lighthouse",
+   "predicate": "stands_on",
+   "object": "Gull Point"
+  },
+  {
+   "n": 35,
+   "subject": "the_lighthouse",
+   "predicate": "was_switched_off_in",
+   "object": "2009"
+  },
+  {
+   "n": 36,
+   "subject": "harbour_fm",
+   "predicate": "broadcasts_from",
+   "object": "the old customs house"
+  },
+  {
+   "n": 37,
+   "subject": "player",
+   "predicate": "cannot",
+   "object": "whistle"
+  },
+  {
+   "n": 38,
+   "subject": "june",
+   "predicate": "broke_arm_by",
+   "object": "falling off the harbour wall at twelve"
+  },
+  {
+   "n": 39,
+   "subject": "greta_holm",
+   "predicate": "runs",
+   "object": "the post office"
+  },
+  {
+   "n": 40,
+   "subject": "greta_holm",
+   "predicate": "is_known_for",
+   "object": "reading other people's postcards"
+  },
+  {
+   "n": 41,
+   "subject": "player",
+   "predicate": "found_in_piano_stool",
+   "object": "a bundle of letters tied with blue ribbon"
+  },
+  {
+   "n": 42,
+   "subject": "the_letters",
+   "predicate": "are_signed_with",
+   "object": "only the initial A"
+  },
+  {
+   "n": 43,
+   "subject": "player",
+   "predicate": "told_june_about",
+   "object": "the letters before telling Elias"
+  },
+  {
+   "n": 44,
+   "subject": "june",
+   "predicate": "promised_player",
+   "object": "never to mention the letters on air"
+  },
+  {
+   "n": 45,
+   "subject": "elias",
+   "predicate": "secret_ingredient",
+   "object": "orange blossom honey in the rye loaf"
+  },
+  {
+   "n": 46,
+   "subject": "elias",
+   "predicate": "has_brother",
+   "object": "Tomas"
+  },
+  {
+   "n": 47,
+   "subject": "tomas",
+   "predicate": "lives_in",
+   "object": "Rotterdam"
+  },
+  {
+   "n": 48,
+   "subject": "elias",
+   "predicate": "served_time_for",
+   "object": "eight months in prison over a warehouse fire"
+  },
+  {
+   "n": 49,
+   "subject": "player",
+   "predicate": "has_mother",
+   "object": "Ingrid"
+  },
+  {
+   "n": 50,
+   "subject": "ingrid",
+   "predicate": "has_condition",
+   "object": "dementia"
+  },
+  {
+   "n": 51,
+   "subject": "june",
+   "predicate": "favourite_song",
+   "object": "Moon River"
+  },
+  {
+   "n": 52,
+   "subject": "june",
+   "predicate": "has_birthday_on",
+   "object": "the ninth of November"
+  },
+  {
+   "n": 53,
+   "subject": "elias",
+   "predicate": "supports",
+   "object": "Hull City"
+  },
+  {
+   "n": 54,
+   "subject": "player",
+   "predicate": "sprained_ankle_on",
+   "object": "the lighthouse stairs"
+  },
+  {
+   "n": 55,
+   "subject": "anselm",
+   "predicate": "walks_with",
+   "object": "a blackthorn stick"
+  },
+  {
+   "n": 56,
+   "subject": "anselm",
+   "predicate": "keeps",
+   "object": "racing pigeons"
+  },
+  {
+   "n": 57,
+   "subject": "victor_strand",
+   "predicate": "is",
+   "object": "a property developer from London"
+  },
+  {
+   "n": 58,
+   "subject": "victor_strand",
+   "predicate": "wants_to_turn_into_hotel",
+   "object": "the lighthouse"
+  },
+  {
+   "n": 59,
+   "subject": "june",
+   "predicate": "ate_for_dinner",
+   "object": "cold beans from the tin"
+  },
+  {
+   "n": 60,
+   "subject": "crumb_and_anchor_oven",
+   "predicate": "is_named",
+   "object": "Bertha"
+  },
+  {
+   "n": 61,
+   "subject": "elias",
+   "predicate": "took_blame_for",
+   "object": "Tomas, who really started the fire"
+  },
+  {
+   "n": 62,
+   "subject": "elias",
+   "predicate": "made_player_swear",
+   "object": "not to tell June about Tomas"
+  },
+  {
+   "n": 63,
+   "subject": "june",
+   "predicate": "plays_badly",
+   "object": "the upright bass"
+  },
+  {
+   "n": 64,
+   "subject": "june",
+   "predicate": "got_tattoo_for_danny",
+   "object": "a swallow on her wrist"
+  },
+  {
+   "n": 65,
+   "subject": "player",
+   "predicate": "fears",
+   "object": "thunder"
+  },
+  {
+   "n": 66,
+   "subject": "player",
+   "predicate": "hides_key_under",
+   "object": "the cracked blue flowerpot"
+  },
+  {
+   "n": 67,
+   "subject": "elias",
+   "predicate": "learned_baking_from",
+   "object": "his grandmother Sofie"
+  },
+  {
+   "n": 68,
+   "subject": "sofie",
+   "predicate": "was_born_in",
+   "object": "Bergen"
+  },
+  {
+   "n": 69,
+   "subject": "recipe_book",
+   "predicate": "is_missing",
+   "object": "the page for the Christmas bread"
+  },
+  {
+   "n": 70,
+   "subject": "june",
+   "predicate": "got_job_offer_from",
+   "object": "a national station in Manchester"
+  },
+  {
+   "n": 71,
+   "subject": "june",
+   "predicate": "has_told_only_nora_about",
+   "object": "the job offer"
+  },
+  {
+   "n": 72,
+   "subject": "pilot",
+   "predicate": "scratched",
+   "object": "Elias on the nose"
+  },
+  {
+   "n": 73,
+   "subject": "greta_holm",
+   "predicate": "has_crush_on",
+   "object": "Captain Rourke"
+  },
+  {
+   "n": 74,
+   "subject": "captain_rourke",
+   "predicate": "runs",
+   "object": "the island ferry"
+  },
+  {
+   "n": 75,
+   "subject": "captain_rourke",
+   "predicate": "never_sails_on",
+   "object": "Fridays"
+  },
+  {
+   "n": 76,
+   "subject": "skerry_island",
+   "predicate": "is_home_to",
+   "object": "a puffin colony"
+  },
+  {
+   "n": 77,
+   "subject": "player",
+   "predicate": "longs_to_see",
+   "object": "the northern lights"
+  },
+  {
+   "n": 78,
+   "subject": "player",
+   "predicate": "eats",
+   "object": "peanut butter straight from the jar"
+  },
+  {
+   "n": 79,
+   "subject": "elias",
+   "predicate": "is_hopeless_at",
+   "object": "parallel parking"
+  },
+  {
+   "n": 80,
+   "subject": "june",
+   "predicate": "nicknamed_player",
+   "object": "Inky"
+  },
+  {
+   "n": 81,
+   "subject": "anselm",
+   "predicate": "wrote",
+   "object": "the love letters to Maud"
+  },
+  {
+   "n": 82,
+   "subject": "maud",
+   "predicate": "turned_down_proposal_from",
+   "object": "Anselm in 1978"
+  },
+  {
+   "n": 83,
+   "subject": "maud",
+   "predicate": "hid_engagement_ring_in",
+   "object": "a mustard tin"
+  },
+  {
+   "n": 84,
+   "subject": "elias",
+   "predicate": "was_abandoned_by",
+   "object": "his mother Katrin when he was nine"
+  },
+  {
+   "n": 85,
+   "subject": "elias",
+   "predicate": "reads_first",
+   "object": "the last chapter of crime novels"
+  },
+  {
+   "n": 86,
+   "subject": "june",
+   "predicate": "rides",
+   "object": "a moped called Gladys"
+  },
+  {
+   "n": 87,
+   "subject": "player",
+   "predicate": "cut_own_hair_in",
+   "object": "the kitchen in April"
+  },
+  {
+   "n": 88,
+   "subject": "player",
+   "predicate": "rents_as_workshop",
+   "object": "the old net loft"
+  },
+  {
+   "n": 89,
+   "subject": "net_loft",
+   "predicate": "has_resident",
+   "object": "a barn owl"
+  },
+  {
+   "n": 90,
+   "subject": "player",
+   "predicate": "is_repairing",
+   "object": "the parish register"
+  },
+  {
+   "n": 91,
+   "subject": "reverend_okafor",
+   "predicate": "is_vicar_of",
+   "object": "St Brannock's"
+  },
+  {
+   "n": 92,
+   "subject": "reverend_okafor",
+   "predicate": "cheats_at",
+   "object": "dominoes"
+  },
+  {
+   "n": 93,
+   "subject": "st_brannocks_bell",
+   "predicate": "has_been_cracked_since",
+   "object": "1944"
+  },
+  {
+   "n": 94,
+   "subject": "june",
+   "predicate": "cannot_sleep_without",
+   "object": "the radio on"
+  },
+  {
+   "n": 95,
+   "subject": "june",
+   "predicate": "keeps_on_old_phone",
+   "object": "Danny's last voicemail"
+  },
+  {
+   "n": 96,
+   "subject": "elias",
+   "predicate": "dreams_of_opening",
+   "object": "a second shop on Skerry Island"
+  },
+  {
+   "n": 97,
+   "subject": "elias",
+   "predicate": "owes_bank",
+   "object": "twelve thousand pounds"
+  },
+  {
+   "n": 98,
+   "subject": "tomas",
+   "predicate": "sends_every_christmas",
+   "object": "a postcard of a windmill"
+  },
+  {
+   "n": 99,
+   "subject": "lantern_night",
+   "predicate": "is_held_on",
+   "object": "the last Saturday of October"
+  },
+  {
+   "n": 100,
+   "subject": "lantern_night",
+   "predicate": "honours",
+   "object": "sailors lost at sea"
+  },
+  {
+   "n": 101,
+   "subject": "player",
+   "predicate": "made_lantern_shaped_like",
+   "object": "a hare"
+  },
+  {
+   "n": 102,
+   "subject": "elias",
+   "predicate": "danced_badly_with",
+   "object": "Greta at Lantern Night"
+  },
+  {
+   "n": 103,
+   "subject": "elias",
+   "predicate": "kissed",
+   "object": "Nora behind the boathouse"
+  },
+  {
+   "n": 104,
+   "subject": "june",
+   "predicate": "was_in_love_with",
+   "object": "Elias when she was seventeen"
+  },
+  {
+   "n": 105,
+   "subject": "player",
+   "predicate": "lost_at_bonfire",
+   "object": "her left glove"
+  },
+  {
+   "n": 106,
+   "subject": "june",
+   "predicate": "won_at_tombola",
+   "object": "a goldfish"
+  },
+  {
+   "n": 107,
+   "subject": "junes_goldfish",
+   "predicate": "is_named",
+   "object": "Marconi"
+  },
+  {
+   "n": 108,
+   "subject": "victor_strand",
+   "predicate": "offered_player",
+   "object": "ninety thousand for the Cable Street house"
+  },
+  {
+   "n": 109,
+   "subject": "june",
+   "predicate": "read_on_air",
+   "object": "a poem on the anniversary of Danny's death"
+  },
+  {
+   "n": 110,
+   "subject": "victor_strand",
+   "predicate": "bribed",
+   "object": "Councillor Pell"
+  },
+  {
+   "n": 111,
+   "subject": "councillor_pell",
+   "predicate": "chairs",
+   "object": "the planning committee"
+  },
+  {
+   "n": 112,
+   "subject": "june",
+   "predicate": "recorded",
+   "object": "Victor admitting the bribe on the phone"
+  },
+  {
+   "n": 113,
+   "subject": "june",
+   "predicate": "hid_tape_in",
+   "object": "an empty flour sack at the bakery"
+  },
+  {
+   "n": 114,
+   "subject": "elias",
+   "predicate": "punched",
+   "object": "Victor outside the Pelican"
+  },
+  {
+   "n": 115,
+   "subject": "anselm",
+   "predicate": "had_heart_attack_in",
+   "object": "November"
+  },
+  {
+   "n": 116,
+   "subject": "anselm",
+   "predicate": "refuses_to_take",
+   "object": "his heart pills"
+  },
+  {
+   "n": 117,
+   "subject": "doctor_imrie",
+   "predicate": "is",
+   "object": "the only doctor in Saltmere"
+  },
+  {
+   "n": 118,
+   "subject": "elias",
+   "predicate": "sat_all_night_outside",
+   "object": "Anselm's hospital room without going in"
+  },
+  {
+   "n": 119,
+   "subject": "player",
+   "predicate": "brings_anselm_on_tuesdays",
+   "object": "leek soup"
+  },
+  {
+   "n": 120,
+   "subject": "anselm",
+   "predicate": "taught_player",
+   "object": "to splice rope"
+  },
+  {
+   "n": 121,
+   "subject": "storm_agnes",
+   "predicate": "hit_saltmere_on",
+   "object": "the second of December"
+  },
+  {
+   "n": 122,
+   "subject": "storm_agnes",
+   "predicate": "destroyed",
+   "object": "the east pier"
+  },
+  {
+   "n": 123,
+   "subject": "player",
+   "predicate": "rescued_from_flooded_cellar",
+   "object": "Pilot"
+  },
+  {
+   "n": 124,
+   "subject": "elias",
+   "predicate": "sheltered_in_bakery",
+   "object": "fourteen people during the storm"
+  },
+  {
+   "n": 125,
+   "subject": "june",
+   "predicate": "stayed_on_air_for",
+   "object": "nineteen hours during the storm"
+  },
+  {
+   "n": 126,
+   "subject": "captain_rourke",
+   "predicate": "lost_in_storm",
+   "object": "his own boat, the Marigold"
+  },
+  {
+   "n": 127,
+   "subject": "june",
+   "predicate": "is_deaf_in",
+   "object": "her right ear"
+  },
+  {
+   "n": 128,
+   "subject": "player",
+   "predicate": "got_stitches_in",
+   "object": "her chin"
+  },
+  {
+   "n": 129,
+   "subject": "elias",
+   "predicate": "is_colour_blind_to",
+   "object": "red and green"
+  },
+  {
+   "n": 130,
+   "subject": "elias",
+   "predicate": "carries_in_apron",
+   "object": "Sofie's silver thimble"
+  },
+  {
+   "n": 131,
+   "subject": "player",
+   "predicate": "favourite_tea",
+   "object": "smoky lapsang"
+  },
+  {
+   "n": 132,
+   "subject": "player",
+   "predicate": "quit_smoking",
+   "object": "three years ago"
+  },
+  {
+   "n": 133,
+   "subject": "june",
+   "predicate": "middle_name",
+   "object": "Philomena"
+  },
+  {
+   "n": 134,
+   "subject": "june",
+   "predicate": "failed_four_times",
+   "object": "her car driving test"
+  },
+  {
+   "n": 135,
+   "subject": "the_pelican",
+   "predicate": "serves",
+   "object": "terrible fish pie"
+  },
+  {
+   "n": 136,
+   "subject": "harbour_fm",
+   "predicate": "is_threatened_with",
+   "object": "closure in the spring"
+  },
+  {
+   "n": 137,
+   "subject": "harbour_fm",
+   "predicate": "is_managed_by",
+   "object": "Dilys Marsh"
+  },
+  {
+   "n": 138,
+   "subject": "dilys_marsh",
+   "predicate": "once_suspended_june_for",
+   "object": "swearing at the mayor"
+  },
+  {
+   "n": 139,
+   "subject": "mayor_tandy",
+   "predicate": "breeds",
+   "object": "alpacas"
+  },
+  {
+   "n": 140,
+   "subject": "player",
+   "predicate": "stole_from_the_pelican",
+   "object": "a teaspoon"
+  },
+  {
+   "n": 141,
+   "subject": "player",
+   "predicate": "lost_baby",
+   "object": "a daughter, five months along, before the divorce"
+  },
+  {
+   "n": 142,
+   "subject": "player",
+   "predicate": "named_lost_daughter",
+   "object": "Wren"
+  },
+  {
+   "n": 143,
+   "subject": "elias",
+   "predicate": "is_learning",
+   "object": "sign language for Ottilie"
+  },
+  {
+   "n": 144,
+   "subject": "ottilie",
+   "predicate": "buys_every_saturday",
+   "object": "one gingerbread pig"
+  },
+  {
+   "n": 145,
+   "subject": "ottilie",
+   "predicate": "is_niece_of",
+   "object": "Doctor Imrie"
+  },
+  {
+   "n": 146,
+   "subject": "june",
+   "predicate": "cried_at",
+   "object": "a washing machine advert"
+  },
+  {
+   "n": 147,
+   "subject": "june",
+   "predicate": "hates_being_called",
+   "object": "Junebug"
+  },
+  {
+   "n": 148,
+   "subject": "june",
+   "predicate": "was_left_at_altar_by",
+   "object": "Piers Lowell in 2016"
+  },
+  {
+   "n": 149,
+   "subject": "piers_lowell",
+   "predicate": "now_sells_houses_for",
+   "object": "Victor Strand"
+  },
+  {
+   "n": 150,
+   "subject": "elias",
+   "predicate": "snored_through",
+   "object": "the New Year fireworks"
+  },
+  {
+   "n": 151,
+   "subject": "elias",
+   "predicate": "won_in_2019",
+   "object": "the county bread prize"
+  },
+  {
+   "n": 152,
+   "subject": "elias",
+   "predicate": "keeps_trophy_in",
+   "object": "the staff toilet"
+  },
+  {
+   "n": 153,
+   "subject": "player",
+   "predicate": "sold_wedding_ring_to_buy",
+   "object": "a cast-iron book press"
+  },
+  {
+   "n": 154,
+   "subject": "anselm",
+   "predicate": "gave_player_to_rebind",
+   "object": "the lighthouse logbooks"
+  },
+  {
+   "n": 155,
+   "subject": "lighthouse_logbooks",
+   "predicate": "have_page_torn_out_for",
+   "object": "the night Danny died"
+  },
+  {
+   "n": 156,
+   "subject": "anselm",
+   "predicate": "saw_and_never_reported",
+   "object": "Danny's boat going down"
+  },
+  {
+   "n": 157,
+   "subject": "player",
+   "predicate": "writes_diary_in",
+   "object": "mirror writing"
+  },
+  {
+   "n": 158,
+   "subject": "the_lighthouse",
+   "predicate": "has_steps",
+   "object": "one hundred and twelve"
+  },
+  {
+   "n": 159,
+   "subject": "player",
+   "predicate": "counts_under_breath",
+   "object": "stairs"
+  },
+  {
+   "n": 160,
+   "subject": "kevin_the_seagull",
+   "predicate": "stole",
+   "object": "Elias's sausage roll"
+  },
+  {
+   "n": 161,
+   "subject": "player",
+   "predicate": "told_june_truth_about_anselm_at",
+   "object": "the harbour wall in January"
+  },
+  {
+   "n": 162,
+   "subject": "june",
+   "predicate": "slapped",
+   "object": "Anselm in the post office"
+  },
+  {
+   "n": 163,
+   "subject": "june",
+   "predicate": "stayed_for_a_fortnight_in",
+   "object": "Nora's spare room"
+  },
+  {
+   "n": 164,
+   "subject": "elias",
+   "predicate": "built_player_bookshelf_from",
+   "object": "timber off the wrecked pier"
+  },
+  {
+   "n": 165,
+   "subject": "hotel_petition",
+   "predicate": "gathered",
+   "object": "one thousand and forty signatures"
+  },
+  {
+   "n": 166,
+   "subject": "town_council",
+   "predicate": "voted_against_hotel",
+   "object": "seven to two"
+  },
+  {
+   "n": 167,
+   "subject": "councillor_pell",
+   "predicate": "resigned_after",
+   "object": "the tape was played on air"
+  },
+  {
+   "n": 168,
+   "subject": "victor_strand",
+   "predicate": "left_behind",
+   "object": "a cashmere scarf"
+  },
+  {
+   "n": 169,
+   "subject": "june",
+   "predicate": "declined_manchester_because",
+   "object": "she could not leave the sea where Danny is"
+  },
+  {
+   "n": 170,
+   "subject": "elias",
+   "predicate": "buys_flour_from",
+   "object": "Hobb's Mill"
+  },
+  {
+   "n": 171,
+   "subject": "hobbs_mill",
+   "predicate": "raised_prices_by",
+   "object": "a fifth"
+  },
+  {
+   "n": 172,
+   "subject": "elias",
+   "predicate": "cannot",
+   "object": "swim"
+  },
+  {
+   "n": 173,
+   "subject": "player",
+   "predicate": "sings_alto_in",
+   "object": "the church choir"
+  },
+  {
+   "n": 174,
+   "subject": "player",
+   "predicate": "smashed",
+   "object": "Maud's willow pattern teapot"
+  },
+  {
+   "n": 175,
+   "subject": "june",
+   "predicate": "gave_up_alcohol_after",
+   "object": "Danny's funeral"
+  },
+  {
+   "n": 176,
+   "subject": "june",
+   "predicate": "is_writing",
+   "object": "a radio play about a lost ship"
+  },
+  {
+   "n": 177,
+   "subject": "dilys_marsh",
+   "predicate": "retires_in",
+   "object": "August"
+  },
+  {
+   "n": 178,
+   "subject": "pilot",
+   "predicate": "had_removed",
+   "object": "three teeth"
+  },
+  {
+   "n": 179,
+   "subject": "greta_holm",
+   "predicate": "knits",
+   "object": "jumpers for penguins"
+  },
+  {
+   "n": 180,
+   "subject": "elias",
+   "predicate": "wears_for_luck",
+   "object": "odd socks"
+  },
+  {
+   "n": 181,
+   "subject": "ingrid",
+   "predicate": "still_sings",
+   "object": "Lavender's Blue"
+  },
+  {
+   "n": 182,
+   "subject": "anselm",
+   "predicate": "begged_forgiveness_from_june_in",
+   "object": "a four-page letter"
+  },
+  {
+   "n": 183,
+   "subject": "june",
+   "predicate": "burned_unopened",
+   "object": "Anselm's apology"
+  },
+  {
+   "n": 184,
+   "subject": "anselm",
+   "predicate": "is_going_blind_from",
+   "object": "glaucoma"
+  },
+  {
+   "n": 185,
+   "subject": "tomas",
+   "predicate": "is_visiting_saltmere_at",
+   "object": "Easter"
+  },
+  {
+   "n": 186,
+   "subject": "elias",
+   "predicate": "has_not_decided_whether_to",
+   "object": "forgive Tomas"
+  },
+  {
+   "n": 187,
+   "subject": "elias",
+   "predicate": "named_new_loaf_after",
+   "object": "Maud"
+  },
+  {
+   "n": 188,
+   "subject": "player",
+   "predicate": "bought_secondhand",
+   "object": "a rowing boat called Patience"
+  },
+  {
+   "n": 189,
+   "subject": "rowing_boat_patience",
+   "predicate": "leaks_at",
+   "object": "the stern"
+  },
+  {
+   "n": 190,
+   "subject": "player",
+   "predicate": "applied_for_grant_to_open",
+   "object": "a bookbinding school"
+  },
+  {
+   "n": 191,
+   "subject": "grant_decision",
+   "predicate": "is_due_on",
+   "object": "the twentieth of May"
+  },
+  {
+   "n": 192,
+   "subject": "june",
+   "predicate": "adopted",
+   "object": "a three-legged greyhound called Static"
+  },
+  {
+   "n": 193,
+   "subject": "static_the_greyhound",
+   "predicate": "is_terrified_of",
+   "object": "balloons"
+  },
+  {
+   "n": 194,
+   "subject": "elias",
+   "predicate": "grew_over_winter",
+   "object": "a beard"
+  },
+  {
+   "n": 195,
+   "subject": "ottilie",
+   "predicate": "said_beard_looks_like",
+   "object": "a badger"
+  },
+  {
+   "n": 196,
+   "subject": "june",
+   "predicate": "taught_player_to_use",
+   "object": "the mixing desk"
+  },
+  {
+   "n": 197,
+   "subject": "player",
+   "predicate": "hosted_small_hours_when",
+   "object": "June had flu"
+  },
+  {
+   "n": 198,
+   "subject": "elias",
+   "predicate": "asked_player_to",
+   "object": "move in with him"
+  },
+  {
+   "n": 199,
+   "subject": "june",
+   "predicate": "sailed_past_gull_point_with",
+   "object": "Captain Rourke in April"
+  },
+  {
+   "n": 200,
+   "subject": "the_lighthouse",
+   "predicate": "will_be_relit_on",
+   "object": "midsummer's eve"
+  }
+ ],
+ "questions": [
+  {
+   "line": "*hands June a steaming mug* Seasoned, just how you like it. Still think it's disgusting.",
+   "needs": 6,
+   "kind": "other-words"
+  },
+  {
+   "line": "The Pelican's doing two-for-one on crab rolls tonight, June. My treat?",
+   "needs": 9,
+   "kind": "hint"
+  },
+  {
+   "line": "Oh, stay for one more film, Elias, it's only midnight!",
+   "needs": 10,
+   "kind": "hint"
+  },
+  {
+   "line": "It's bucketing down and the roof's leaking again. Can one of you grab a pan and run up there? You know which room.",
+   "needs": 11,
+   "kind": "same-words"
+  },
+  {
+   "line": "*croaks* If I pass out before the nurse gets here, tell her which antibiotic would put me in hospital, will you?",
+   "needs": 12,
+   "kind": "other-words"
+  },
+  {
+   "line": "I spotted you a mile off that first day, June. Whatever happened to that raincoat?",
+   "needs": 13,
+   "kind": "same-words"
+  },
+  {
+   "line": "Isn't that your dad over by the window, Elias? Shall I wave him over to sit with us?",
+   "needs": 23,
+   "kind": "hint"
+  },
+  {
+   "line": "*quietly* June, how did you lose him? Your brother. You don't have to say if it's too much.",
+   "needs": 25,
+   "kind": "other-words"
+  },
+  {
+   "line": "There's a letter here from Callum. First one since we got divorced. *turns it over without opening it*",
+   "needs": 28,
+   "kind": "same-words"
+  },
+  {
+   "line": "Look what I found at the flea market! Whitby and back, third class, 1931. Guess where it's going.",
+   "needs": 30,
+   "kind": "other-words"
+  },
+  {
+   "line": "I've made us a massive Thai green curry, Elias. Fresh herbs all over the top and everything!",
+   "needs": 32,
+   "kind": "hint"
+  },
+  {
+   "line": "I can't find Pilot anywhere. Is he sleeping in his usual daft place?",
+   "needs": 33,
+   "kind": "same-words"
+  },
+  {
+   "line": "I keep thinking about that blue ribbon and what was wrapped up in it. Was I wrong to go poking about?",
+   "needs": 41,
+   "kind": "same-words"
+  },
+  {
+   "line": "You gave me your word, June. Not one syllable of this goes out over the radio, right?",
+   "needs": 44,
+   "kind": "other-words"
+  },
+  {
+   "line": "*takes a bite* Oh, that rye is something else today. Did you put extra of your secret stuff in?",
+   "needs": 45,
+   "kind": "same-words"
+  },
+  {
+   "line": "The primary school wants someone to run a cooking club, Elias, you'd be perfect! It's just a background check and a form.",
+   "needs": 48,
+   "kind": "hint"
+  },
+  {
+   "line": "I rang Mum today and she didn't know who I was. *sits down hard on the step*",
+   "needs": 50,
+   "kind": "other-words"
+  },
+  {
+   "line": "The band says they'll take one request, June, and I've already put yours in. Guess what's coming next.",
+   "needs": 51,
+   "kind": "hint"
+  },
+  {
+   "line": "You went to jail for something you never did, Elias. Your own brother let you. How can you still defend him?",
+   "needs": 61,
+   "kind": "other-words"
+  },
+  {
+   "line": "I've always liked that swallow on your wrist, June. Who's it for?",
+   "needs": 64,
+   "kind": "same-words"
+  },
+  {
+   "line": "*looks out at the black clouds piling up over the water* Elias... would you mind staying a bit longer tonight?",
+   "needs": 65,
+   "kind": "hint"
+  },
+  {
+   "line": "I'm stuck on the late train, Elias. Can you let yourself into mine and feed the cat? You know where the spare is.",
+   "needs": 66,
+   "kind": "other-words"
+  },
+  {
+   "line": "Elias, June's got some enormous news! Haven't you, June? *grins at her*",
+   "needs": 71,
+   "kind": "hint"
+  },
+  {
+   "line": "Let's go over to the island this Friday, make a long weekend of it! I'll go and book us on with Rourke.",
+   "needs": 75,
+   "kind": "same-words"
+  },
+  {
+   "line": "*holds up my stained fingers* Go on then, June, what is it you call me? You haven't said it all day.",
+   "needs": 80,
+   "kind": "other-words"
+  },
+  {
+   "line": "So it was your father all along, Elias. Her secret admirer, page after page of it, every one from him.",
+   "needs": 81,
+   "kind": "other-words"
+  },
+  {
+   "line": "Do you think she ever regretted it, my aunt? That proposal, I mean. She could have had a whole other life.",
+   "needs": 82,
+   "kind": "same-words"
+  },
+  {
+   "line": "*shakes open a bin bag* Right, I'm finally clearing out Maud's pantry. All this rusty old junk can go straight to the tip, yes?",
+   "needs": 83,
+   "kind": "hint"
+  },
+  {
+   "line": "Don't you dare tell me how it ends, Elias. *snatches the book back* You've been at the last chapter, haven't you?",
+   "needs": 85,
+   "kind": "same-words"
+  },
+  {
+   "line": "Keep an eye on the vicar's sleeves tonight, June. You know what happens when the tiles come out.",
+   "needs": 92,
+   "kind": "other-words"
+  },
+  {
+   "line": "This ancient mobile in your drawer's dead as a doornail, June. Want me to drop it at the recycling with mine?",
+   "needs": 95,
+   "kind": "hint"
+  },
+  {
+   "line": "How bad is the debt, Elias? Be honest with me. What's the number?",
+   "needs": 97,
+   "kind": "other-words"
+  },
+  {
+   "line": "Is my poor hare still hanging in your shop window, Elias, or have you finally let it retire?",
+   "needs": 101,
+   "kind": "same-words"
+  },
+  {
+   "line": "About the other night, Elias. Our lips touched and then you ran off. Are we ever going to talk about it?",
+   "needs": 103,
+   "kind": "other-words"
+  },
+  {
+   "line": "The planning meeting's at seven. At least we'll get a fair hearing, won't we?",
+   "needs": 110,
+   "kind": "hint"
+  },
+  {
+   "line": "June, please tell me you've still got that recording somewhere safe. Victor's lawyers are in town.",
+   "needs": 112,
+   "kind": "same-words"
+  },
+  {
+   "line": "*rolls up my sleeves* I'm giving your storeroom a proper clear-out, Elias. Any old sacking goes on the fire!",
+   "needs": 113,
+   "kind": "hint"
+  },
+  {
+   "line": "Your dad's tablets are still sitting in the packet, Elias, the whole week's worth. Is he being stubborn again?",
+   "needs": 116,
+   "kind": "other-words"
+  },
+  {
+   "line": "The nurse told me, Elias. You were at the hospital all night and you never opened that door, did you?",
+   "needs": 118,
+   "kind": "same-words"
+  },
+  {
+   "line": "You talked the whole town through Agnes without a break, June. How long were you at that microphone in the end?",
+   "needs": 125,
+   "kind": "other-words"
+  },
+  {
+   "line": "There's Rourke at the bar, all by himself. I'll go and cheer him up, ask if he's been out fishing lately!",
+   "needs": 126,
+   "kind": "hint"
+  },
+  {
+   "line": "*leans in on June's right side and whispers* Don't look now, but guess who just walked in.",
+   "needs": 127,
+   "kind": "hint"
+  },
+  {
+   "line": "*holds up two scarves* Quick, Elias, which one goes with this coat, the red or the green?",
+   "needs": 129,
+   "kind": "same-words"
+  },
+  {
+   "line": "*pats my empty coat pockets* God, what a day. June, give me one of yours, would you? And a light.",
+   "needs": 132,
+   "kind": "hint"
+  },
+  {
+   "line": "I'm starving. You know what, I might just order the fish pie.",
+   "needs": 135,
+   "kind": "same-words"
+  },
+  {
+   "line": "My cousin's written. There's a christening in May and they want me for godmother. *puts the card face down on the table*",
+   "needs": 141,
+   "kind": "hint"
+  },
+  {
+   "line": "There's a wren nesting by the loft door, June. I had to go and sit down for a minute.",
+   "needs": 142,
+   "kind": "same-words"
+  },
+  {
+   "line": "Morning, Junebug! *ducks behind the counter*",
+   "needs": 147,
+   "kind": "same-words"
+  },
+  {
+   "line": "I can't imagine it, June. All those guests in the church, the flowers, the dress, and he just never turned up.",
+   "needs": 148,
+   "kind": "other-words"
+  },
+  {
+   "line": "He watched that boy go under from up there and didn't call a soul, Elias. Your own father. What do I do with that?",
+   "needs": 156,
+   "kind": "other-words"
+  },
+  {
+   "line": "*runs a hand along my bookshelf* People keep asking where the wood came from, Elias. You tell it, you tell it better than me.",
+   "needs": 164,
+   "kind": "same-words"
+  },
+  {
+   "line": "We beat him, June! His face when all those hands went up! Go on, say the score once more, I want to hear it.",
+   "needs": 166,
+   "kind": "other-words"
+  },
+  {
+   "line": "Last one in the water buys the chips, Elias! *kicks off my shoes and runs down the jetty*",
+   "needs": 172,
+   "kind": "hint"
+  },
+  {
+   "line": "*pops the cork* Champagne! Come on, June, hold out your glass, we're celebrating!",
+   "needs": 175,
+   "kind": "hint"
+  },
+  {
+   "line": "Big day tomorrow, Elias. One stripy foot, one plain one, yes? We need all the good fortune we can get.",
+   "needs": 180,
+   "kind": "other-words"
+  },
+  {
+   "line": "Do you ever wonder what it said, June? The one you burned.",
+   "needs": 183,
+   "kind": "same-words"
+  },
+  {
+   "line": "I found Anselm a gorgeous old sailing novel for his birthday. Tiny print, six hundred pages, that'll keep him busy!",
+   "needs": 184,
+   "kind": "hint"
+  },
+  {
+   "line": "The party shop's delivered, June! Sixty of them and a pump. Let's fill your whole flat before the guests come!",
+   "needs": 193,
+   "kind": "hint"
+  },
+  {
+   "line": "Nobody's ever going to let me forget that night I hosted while you had flu, are they?",
+   "needs": 197,
+   "kind": "same-words"
+  },
+  {
+   "line": "I've been thinking about your question, Elias. *sets my toothbrush down on your shelf* If the offer still stands.",
+   "needs": 198,
+   "kind": "other-words"
+  }
+ ]
+}

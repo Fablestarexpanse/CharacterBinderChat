@@ -76,3 +76,16 @@ test("context reorders the facts that compete on relevance", () => {
   assert.match(neutral[0], /stopwatch/);       // insertion order, nothing to prefer
   assert.match(steered[0], /fresh bread/);     // the exchange pulled it up
 });
+
+test("a small fact you just brought up beats unrelated ones scored higher, and only for those who know it", () => {
+  const store = seed();
+  for (let i = 0; i < 40; i++) store.assertFact(CHAT, { subjectId: "kael", predicate: `did_thing_${i}`, objectLiteral: `item ${i}`, importance: 0.9 });
+  store.assertFact(CHAT, { subjectId: "kael", predicate: "collects", objectLiteral: "old lanterns", importance: 0.1 });
+  store.assertFact(CHAT, { subjectId: "kael", predicate: "stole", objectLiteral: "the mayor's lantern", importance: 0.1, knownTo: ["vex"] });
+  const ask = (opts) => retrieveFactsForPrompt(store, CHAT, CHAR, { limit: 20, context: "Look, a lantern in the window!", ...opts });
+  assert.ok(ask().some((l) => l.includes("old lanterns")));
+  assert.equal(ask({ recall: 0 }).some((l) => l.includes("old lanterns")), false, "without the kept places it is crowded out");
+  assert.equal(ask().some((l) => l.includes("mayor")), false, "matching is no way round who knows it");
+  assert.ok(ask().some((l) => l.includes("Lila")) && ask().some((l) => l.includes("deep water")), "family and fears keep their places");
+  assert.equal(ask().length, 20);
+});

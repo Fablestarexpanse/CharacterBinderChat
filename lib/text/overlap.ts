@@ -14,6 +14,20 @@ export function contentWords(text: string): Set<string> {
   );
 }
 
+// Common words that say nothing about what a line is about
+const FILLER = new Set(("the and for are was were has had have with that this from they them their there then than what when where who why how you your "
+  + "yours his her him she its our ours out off into onto over about been being but not can could would should will just like some any all one two did does "
+  + "done get got let too very more most much here now know said say says tell told think want back still even ever never really maybe okay yes").split(" "));
+
+/** The words that tell what a text is about: no filler, and endings cut so "boats" meets "boat". */
+export function topicWords(text: string): Set<string> {
+  return new Set(
+    text.toLowerCase().replace(/['’]\w+/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").split(" ")
+      .filter((w) => w.length > 2 && !FILLER.has(w))
+      .map((w) => w.length > 4 ? w.replace(/(?:ies|ied)$/, "y").replace(/(?:ing|ed|es|s|e)$/, "") : w.replace(/(?<=\w{3})s$/, ""))
+  );
+}
+
 /** Whole text, lowercased and punctuation-flattened — for comparing short strings whole. */
 export function normalizeText(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();

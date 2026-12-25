@@ -4,7 +4,8 @@
 // (`speech`), and played here. The asset is keyed by the words and the voice,
 // so playing it again costs nothing, and an edited reply or a changed voice is
 // spoken afresh. "Read replies aloud" (`chat.readAloud`) speaks each new reply
-// once, as it finishes. One thing plays at a time.
+// once, as it finishes. One thing plays at a time; a reply that follows another
+// character's waits for that one to be heard out.
 //
 // With a narrator (Settings → Media → Narrator) a story reply is read like an
 // audiobook: the narrator reads the narration, the character speaks what is in
@@ -137,11 +138,20 @@ export const forgetNarrator = () => { narratorCache = null; };
 // ── Playing ──────────────────────────────────────────────────────────────────
 
 let audio: HTMLAudioElement | null = null;
+/** Told how the message being spoken ended: heard out (true), or stopped (false) */
+let onOver: ((heardOut: boolean) => void) | null = null;
 
 /** Stop whatever is playing (or being made: its audio is kept, it just does not play) */
 export function stopSpeaking(): void {
+  over(false);
+}
+
+function over(heardOut: boolean): void {
+  const tell = onOver;
+  onOver = null;
   if (audio) { audio.pause(); audio.src = ""; audio = null; }
   useUiStore.getState().setSpeaking(null);
+  tell?.(heardOut);
 }
 
 function find(chatId: string, messageId: string) {
@@ -154,10 +164,11 @@ function find(chatId: string, messageId: string) {
 /**
  * Speak one reply, making its audio first if it has none for these words in
  * this voice. Resolves when it starts playing; rejects with a reason to show.
+ * `whenOver` is told once it has been heard out (true) or stopped (false).
  */
-export async function playMessage(chatId: string, messageId: string): Promise<void> {
+export async function playMessage(chatId: string, messageId: string, whenOver?: (heardOut: boolean) => void): Promise<void> {
   const { msg, who } = find(chatId, messageId);
-  if (!msg) return;
+  if (!msg) { whenOver?.(true); return; }
   const narrator = await narratorSettings();
   const parts = speechParts(msg, narrator.enabled);
   if (!parts.length) throw new Error("There is nothing to say out loud in this message.");
@@ -165,6 +176,7 @@ export async function playMessage(chatId: string, messageId: string): Promise<vo
   if (!hasVoice(who.voice)) throw new Error(`${who.name} has no voice yet: choose one in their editor (Voice).`);
 
   stopSpeaking();
+  onOver = whenOver ?? null;
   const ui = useUiStore.getState();
   const key = partsKey(parts, who.voice, narrator.voice);
   let url = msg.speech?.key === key ? msg.speech.url : null;
@@ -184,18 +196,34 @@ export async function playMessage(chatId: string, messageId: string): Promise<vo
   }
   const a = new Audio(url);
   audio = a;
-  a.onended = () => { if (audio === a) stopSpeaking(); };
-  a.onerror = () => { if (audio === a) stopSpeaking(); };
+  a.onended = () => { if (audio === a) over(true); };
+  a.onerror = () => { if (audio === a) over(true); };
   useUiStore.getState().setSpeaking({ messageId, phase: "playing" });
   await a.play().catch((e: unknown) => { if (audio === a) stopSpeaking(); throw e; });
 }
 
-/** Called as a reply finishes: with Read replies aloud on in that chat, speak it once */
+/** The last reply read aloud on its own, and whether it was heard out */
+let lastRead: { messageId: string; heardOut: Promise<boolean> } | null = null;
+
+/**
+ * Called as a reply finishes: with Read replies aloud on in that chat, speak it
+ * once. Right after another character's reply it waits for that one, and stopping
+ * that one drops this one too. After a line of yours it plays at once.
+ */
 export function readAloudIfOn(chatId: string, messageId: string): void {
   const chat = useFableStore.getState().chats.find((c) => c.id === chatId);
   if (!chat?.readAloud) return;
-  void voiceReady().then((ready) => {
-    if (!ready) return;
-    return playMessage(chatId, messageId);
-  }).catch((e: unknown) => console.warn("[read aloud]", e instanceof Error ? e.message : e));
+  const before = chat.messages[chat.messages.findIndex((m) => m.id === messageId) - 1];
+  const wait = before && lastRead?.messageId === before.id ? lastRead.heardOut : Promise.resolve(true);
+  const heardOut = wait.then(async (go) => {
+    if (!go) return false;
+    if (!(await voiceReady())) return true;
+    return new Promise<boolean>((done) => {
+      playMessage(chatId, messageId, done).catch((e: unknown) => {
+        console.warn("[read aloud]", e instanceof Error ? e.message : e);
+        done(true); // no voice, or it could not be made: the next one still speaks
+      });
+    });
+  });
+  lastRead = { messageId, heardOut };
 }
