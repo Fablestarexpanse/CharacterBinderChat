@@ -1,4 +1,4 @@
-NEXT: Phase 1 is complete (A, B, C). Stop for review. Then Phase 2, visibility before release (docs/cognition-gate-a.md, checkpoint 2). Before real chats: try 1C once with a real memory model, since every run so far used stand-in replies.
+NEXT: Phase 1 is complete (A, B, C). Stop for review. Then Phase 2, visibility before release (docs/cognition-gate-a.md, checkpoint 2). Real-model check done with small models, not yet with the app's own memory model (Qwen3 4B, not installed here).
 
 # Phase 1 · group attendance at settlement
 
@@ -80,7 +80,20 @@ Picked up by Claude from 12e0d26 on 24 December 2026. Where this section differs
 
 ### Still open
 
-- No real memory model has been used in any of Phase 1.
+- The app's own memory model (qwen3:4b-instruct-2507) has not been run: it is not installed on this PC.
 - A branch made from a chat older than snapshots still copies live stats and summary, and is flagged approximate.
 - Reinforced importance of an older card or fact is not rewound in a branch.
 - Group characters can still see private information. That is Phase 2.
+
+### Real-model check, 24 December 2026
+
+One story on a disposable database, through the real settlement code: settle, settle, discard, new take, edit, branch. The discarded take was about a brother Marcus, a ruby necklace and Lisbon.
+
+| Model | Rewind checks | What it learned |
+|---|---|---|
+| qwen/qwen3-1.7b, LM Studio | all passed | Learned Marcus and ruby, and none of it was left after the discard. After the edit, Philippa and the rowing club replaced the old wording. 4 to 8 s a turn |
+| qwen2.5:0.5b, Ollama | all passed | Too small to be useful: it copied prompt text in as a promise. 1 to 6 s a turn |
+
+- After each discard, memory equalled the state before that turn, row for row.
+- The first LM Studio attempt failed with HTTP 500 and the retry worked. Probably two requests arriving while the model was still loading (not confirmed). In the app nothing is lost: a turn that fails has no receipt, so its lines are read with the next one.
+- The quality of what small models write (a promise marked fulfilled too early, a summary that invents a harbor visit) is separate from Phase 1 and was not changed.
