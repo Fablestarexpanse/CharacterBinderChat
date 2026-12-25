@@ -37,3 +37,17 @@ test("durable and identity-core predicates are recognised", () => {
   assert.equal(isIdentityCoreFact("sister"), true);
   assert.equal(isIdentityCoreFact("ate_breakfast"), false);
 });
+
+test("a word inside another word makes nothing family, a fear or a title", () => {
+  for (const p of ["is_looking_at", "is_drinking", "is_talking_to", "is_making", "drank", "poisoned", "is_a_person", "reason_for",
+    "prevented", "is_working_on", "favourite_song", "skin_is", "entitled_to", "childish_about"]) {
+    assert.equal(isIdentityCoreFact(p), false, p);
+    assert.equal(isDurableFact(p), false, p);
+  }
+  for (const p of ["has_sister", "had_brother", "is_son_of", "grandmother", "has_step_mother", "brother_in_law", "has_children", "Is Afraid Of", "fears", "claustrophobic",
+    "promised_to", "owes", "owes_bank", "swore_to", "has_event", "nickname", "is_named", "job", "middle_name"]) assert.equal(isIdentityCoreFact(p), true, p);
+  for (const p of ["loves", "distrusts", "wants_to", "betrayed_by", "hopes_for"]) {
+    assert.equal(isDurableFact(p), true, p);
+    assert.equal(isIdentityCoreFact(p), false, p);
+  }
+});

@@ -65,40 +65,33 @@ export function isSingleValued(p: string): boolean {
 }
 
 /**
- * Substrings marking a predicate as character-defining rather than incidental.
+ * Words marking a predicate as character-defining rather than incidental.
  *
  * These are the facts a player expects a character to hold onto for the whole
  * story — who their family is, what they fear, what they promised. Ranking on
  * recency alone ages them out within a few exchanges, so retrieval reserves
- * space for them. Matched as substrings because non-vocabulary predicates are
- * free-form ("has_sister", "is_afraid_of", "promised_to").
+ * space for them. Free-form predicates ("has_sister", "is_afraid_of",
+ * "promised_to") are read word by word. They used to be searched for pieces, and
+ * "kin" made family of "is_loo[kin]g_at", "rank" a title of "d[rank]", so small
+ * talk took the places kept for sisters and fears.
  */
-const KINSHIP_HINTS = [
-  "sister", "brother", "sibling", "mother", "father", "parent", "child",
-  "son", "daughter", "wife", "husband", "spouse", "married", "family", "kin",
-];
-const FEAR_HINTS = ["fear", "afraid", "phobia", "dread"];
-const OBLIGATION_HINTS = [
-  "promis", "owes", "owed", "swore", "vow", "oath", "commit", "debt", "deadline",
+const hints = (words: string) => new RegExp(`(?:^|_)(?:${words})(?=_|$)`);
+
+const KINSHIP = "(?:step|grand|half_?|god|foster_?)?(?:sister|brother|sibling|mother|father|parent|child|children|son|daughter)s?(?:_in_law)?"
+  + "|mum|mom|dad|twin|aunt|uncle|cousin|niece|nephew|wife|husband|spouse|married|engaged_to|widow(?:ed|er)?|family|kin";
+const FEAR = "fear(?:s|ed|ful)?|afraid|terrified|scared|\\w*phobi[ac]|dreads?";
+const OBLIGATION = "promis(?:e|es|ed)|owe[sd]?|swore|sworn|vow(?:s|ed)?|oath|commit(?:s|ted|ment)|debts?|deadline"
   // Scheduled things the other person is expected to remember — soak #3
   // stored "the Friday symposium" as has_event at importance 0.5, which
   // neither the importance floor nor the kinship/fear hints caught.
-  "event", "appointment",
-];
-const SELF_DEFINITION_HINTS = [
-  "name", "alias", "title", "rank", "occupation", "job", "profession", "role",
-];
+  + "|events?|appointments?";
+const SELF_DEFINITION = "(?:nick|sur)?names?|is_named|alias|title|rank|occupation|job|profession|role";
 // Standing relations and drives: durable, but they restate relationship
 // progress constantly and must NOT be pinned — they're what crowds the window.
-const RELATION_HINTS = [
-  "loves", "hates", "trusts", "distrusts", "loyal", "betray", "protect", "trust",
-  "hope", "want",
-];
+const RELATION = "love[sd]?|hate[sd]?|(?:dis)?trust(?:s|ed)?|loyal(?:ty)?|betray(?:s|ed|al)?|protect(?:s|ed|ive)?|hope[sd]?|want(?:s|ed)?";
 
-const DURABLE_PREDICATE_HINTS = [
-  ...KINSHIP_HINTS, ...FEAR_HINTS, ...OBLIGATION_HINTS,
-  ...SELF_DEFINITION_HINTS, ...RELATION_HINTS,
-];
+const IDENTITY_CORE = { kin: hints(KINSHIP), fear: hints(FEAR), vow: hints(OBLIGATION), self: hints(SELF_DEFINITION) };
+const DURABLE = hints([KINSHIP, FEAR, OBLIGATION, SELF_DEFINITION, RELATION].join("|"));
 
 /**
  * Whether a fact should be treated as part of the character sheet, and so given
@@ -107,13 +100,8 @@ const DURABLE_PREDICATE_HINTS = [
  */
 export function isDurableFact(predicate: string): boolean {
   if (isSingleValued(predicate)) return true;
-  const p = normPredicate(predicate);
-  return DURABLE_PREDICATE_HINTS.some((hint) => p.includes(hint));
+  return DURABLE.test(normPredicate(predicate));
 }
-
-const IDENTITY_CORE_HINTS = [
-  ...KINSHIP_HINTS, ...FEAR_HINTS, ...OBLIGATION_HINTS, ...SELF_DEFINITION_HINTS,
-];
 
 /**
  * The subset of durable facts that define WHO someone is — family, fears,
@@ -125,7 +113,14 @@ const IDENTITY_CORE_HINTS = [
  * crowding this exists to fix.
  */
 export function isIdentityCoreFact(predicate: string): boolean {
+  return identityKind(predicate) !== undefined;
+}
+
+/** Which kind: two facts of one kind about the same thing say the same ("fears crypt", "has_fear the crypt door"). */
+export function identityKind(predicate: string): string | undefined {
   const p = normPredicate(predicate);
-  return IDENTITY_CORE_HINTS.some((hint) => p.includes(hint));
+  // Says less than the relation does, so it never stands in for "has_father"
+  if (/family|(?:^|_)kin(?:_|$)/.test(p)) return "family";
+  return Object.entries(IDENTITY_CORE).find(([, re]) => re.test(p))?.[0];
 }
 

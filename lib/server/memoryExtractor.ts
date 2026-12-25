@@ -14,6 +14,7 @@ import { getStore } from "@/lib/db";
 import type { FableStore } from "@/lib/db/store";
 import { callLLM, parseLLMJson } from "@/lib/llm/callers";
 import { embedTexts, vecToBuffer } from "@/lib/llm/embeddings";
+import { familyWasSaid } from "@/lib/db/kinship";
 import { factText } from "@/lib/server/embedMissing";
 import { syncStatsToCore, syncCommitmentsToCore } from "@/lib/server/coreMemory";
 import { isEntityType, isWritableStatName } from "@/lib/db/models";
@@ -162,7 +163,7 @@ function tellerOf(lines: SpokenLine[], subject: string, object: string): string 
 
 function writeFacts(
   store: FableStore, chatId: string, extracted: RawExtraction,
-  resolver: EntityResolver, witnessIds: string[], lines: SpokenLine[]
+  resolver: EntityResolver, witnessIds: string[], lines: SpokenLine[], newLines: string
 ): number[] {
   // ── Write extracted facts ─────────────────────────────────────────────
   // Dedup and supersession are store.assertFact's job — the invariant
@@ -175,6 +176,7 @@ function writeFacts(
   for (const raw of extracted.facts ?? []) {
     if (!raw.subject || !raw.predicate || !raw.object) continue;
     if (/^(null|none|undefined|unknown|n\/a)$/i.test(String(raw.object).trim())) continue; // no answer, not a fact
+    if (!familyWasSaid(String(raw.predicate), String(raw.object), newLines)) continue; // a relative nobody mentioned
 
     // Route the fact onto canonical entities before anything is written
     const f = {
@@ -510,7 +512,8 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
       return by ? [{ by, words: lineWords(m.content) }] : [];
     }) : [];
     const writtenEntities    = writeEntities(store, chatId, extracted, resolver, witnessIds);
-    const writtenFacts       = writeFacts(store, chatId, extracted, resolver, witnessIds, spoken);
+    const writtenFacts       = writeFacts(store, chatId, extracted, resolver, witnessIds, spoken,
+      messages.slice(contextCount).map((m) => m.content).join(" "));
     const writtenStats       = writeStatChanges(store, chatId, extracted, resolver, witnessIds);
     const foldedFacts        = applyEmbeddings(store, chatId, writtenFacts, vectors);
     // Small models list a new promise as made and kept in the same answer. Only one

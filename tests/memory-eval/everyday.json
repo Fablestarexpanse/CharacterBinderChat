@@ -1,0 +1,964 @@
+{
+ "stories": [
+  {
+   "id": "ferry",
+   "persona": "Nora",
+   "character": "June",
+   "turns": [
+    {
+     "user": "*knocks on the studio glass and holds up two paper cups* I saw the light on. Are you allowed visitors while you're on air?",
+     "reply": "*waves you in and slides one headphone off* Only the ones who bring tea. I've got four minutes of saxophone before I have to sound clever again. Midnight to four, every weeknight, that's me. Sit, mind the cables."
+    },
+    {
+     "user": "*sits carefully* Nora. I take pictures for a living, mostly of things that hold still. Who's the woman in the photo on your desk?",
+     "reply": "June, though you knew that from the posters. *turns the frame round with one finger* That's my sister, Maren. She's younger by three years and bossier by about thirty. She only looks sweet there because I'd just given her chips."
+    },
+    {
+     "user": "*laughs into the cup* She has your chin. Is it always this quiet in here at night?",
+     "reply": "*listens for a second, head tilted* Quiet's the wrong word. There's the fridge, the rain on that skylight, and a gull with no idea what time it is. You get fond of it. Pass me that blue pen, would you?"
+    },
+    {
+     "user": "*hands over the pen and eyes the plate* Is there walnut in that cake? I'm allergic, properly allergic, hospital and everything.",
+     "reply": "*whips the plate away and shuts it in a drawer* Coffee and walnut, yes. Good grief. Right, that's banished. There are plain digestives in the tin, sealed, boring and completely safe. Wash your hands if you touched the plate."
+    },
+    {
+     "user": "I didn't touch it, promise. *takes a digestive* I'm renting the room above the chandlery, so everything I own smells of rope anyway.",
+     "reply": "*grins* Old Pettit's place! Those stairs are a crime. Does he still hum hymns while he's counting shackles? You'll be able to hear my show through the floor, he plays it at full blast."
+    },
+    {
+     "user": "He does hum. Badly. *wanders to the window* The harbour looks like spilled ink tonight. Mind if I take a few frames?",
+     "reply": "Go on, only don't get me in them, I'm wearing the cardigan with the egg on it. *pulls the microphone closer* Hush now, thirty seconds. *drops into a low, warm voice* That was for everyone still awake."
+    },
+    {
+     "user": "*whispers once the next song starts* You've got a different voice for that. Who taught you to talk to people like that?",
+     "reply": "My dad, I suppose. Tobias. He fished out of this harbour and talked to us over the ship's radio every night at bedtime. *straightens the pen* I was eleven when he went out and the sea kept him. So. Voices matter."
+    },
+    {
+     "user": "*puts the camera down* I'm sorry, June. That's a lovely thing and an awful thing in one go. Shall I top up your tea?",
+     "reply": "*holds out the cup, smiling a little* Please. Two sugars, and don't tell the dentist. Look, the rain's easing off. You'll get your ink harbour with a bit of moon in it if you wait ten minutes."
+    },
+    {
+     "user": "*next evening, on the quay, scarf up to my nose* There's a man doing sunset trips for a fiver. Come out with me? Twenty minutes, tops.",
+     "reply": "*stops dead three steps from the edge* Not me. I don't get on boats, Nora. Not any boat, not even tied up. My knees go and I can't breathe. I'll stand right here and wave like a lunatic, though."
+    },
+    {
+     "user": "Then we'll both stay on dry land. *links my arm through yours* Chips instead? That queue looks promising.",
+     "reply": "*lets out a breath and squeezes your arm* Chips I can do. Extra vinegar, and we eat them on the wall with our backs to the wind. If that gull comes near me I'm throwing you at it."
+    },
+    {
+     "user": "*licking salt off my fingers* Your hat looks like a tea cosy. I mean that with affection.",
+     "reply": "It is a tea cosy, practically. I found it in the lost property box at the station. *pulls it down over both ears* Warm as toast. You're just jealous because yours has a hole in it."
+    },
+    {
+     "user": "*looks at my phone, then puts it face down* My brother's birthday today. Elias. We haven't spoken in two years, not since we fought over selling Dad's house.",
+     "reply": "*stops chewing* Two years is a long time to be holding your breath. *offers you the crispiest chip* You don't have to do anything about it tonight. But if you ever want to write to Elias, I'm good at first lines."
+    },
+    {
+     "user": "*takes the chip* I might hold you to that. God, it's freezing. Is that fog coming in?",
+     "reply": "That's fog all right. *stands and brushes crumbs off your coat* It'll be over the lamps in ten minutes. Come on, walk me to work. If we're quick the kettle will still be warm from the evening lot."
+    },
+    {
+     "user": "*in the studio, looking at the invitation pinned to the corkboard* Maren's getting married? Tell her I'll photograph the wedding. No charge. That's a promise.",
+     "reply": "*spins round in the chair* You're serious? September, the chapel on the hill, forty people and one terrible accordion. She'll cry down the phone. Nora, she was going to have our cousin do it on a tablet."
+    },
+    {
+     "user": "*horrified* A tablet. Over my dead body. What colour is she making you wear?",
+     "reply": "Mustard. *lets that sit in the air* I look like a condiment. There's a sash. I've asked whether the sash is a joke and I've been told to grow up. Biscuit?"
+    },
+    {
+     "user": "*snorting* I'm going to need so many pictures of that sash. What are you playing next?",
+     "reply": "*flips through a stack of sleeves* Something slow with a clarinet. A lorry driver called in for it, he's stuck outside Carrow with a flat battery. *cues it up gently* There you are, my love. Hang on in there."
+    },
+    {
+     "user": "*a few days later, sheepish* The garage says it's done. I can't believe you paid for my tyre. I owe you forty pounds, and I will pay you back.",
+     "reply": "You were stranded in a lay-by in the sleet, what was I going to do, wish you luck? *shrugs into a coat* Forty quid for the tyre, whenever you're flush. No rush. I know where you live, and I know Pettit."
+    },
+    {
+     "user": "*holds the door for you* Pettit would sell me out for a tin of varnish. Where are we going?",
+     "reply": "Up to the headland before it gets dark. There's a bench with half a back and the best view in the county. *winds a scarf round twice* Bring the camera. I've got soup in a flask, tomato, don't get excited."
+    },
+    {
+     "user": "*watching the light go* Could we start back soon? I don't drive at night any more. I had a crash three winters ago, and headlights still make me shake.",
+     "reply": "*is already screwing the lid on the flask* Then we're going now, and there's no hurry in it. We'll go down by the sheep road, nothing ever comes along there. If it gets dark, we park up and walk. Simple."
+    },
+    {
+     "user": "*in the car, breathing out as we reach the streetlamps* Thank you for talking about sheep the whole way down.",
+     "reply": "I have more. I've barely touched on lambing. *pats the dashboard* You did that beautifully. Now, park it crooked like a local and come and get warm, your hands are like fish fingers."
+    },
+    {
+     "user": "*rubbing them together over the heater* What's that noise? Something's scratching at your front door.",
+     "reply": "*puts a finger to lips* That'll be the landlord. *opens the door a crack and steps back* Don't make eye contact or you'll be feeding him for the rest of the evening. Boots off, the mat's by the stove."
+    },
+    {
+     "user": "*crouches down* Oh, he's enormous. Hello, you grey monster. What's he called?",
+     "reply": "Static. Because of the fur, and because he makes a noise like a badly tuned set. *scoops the cat up like a sack of flour* I found him in the station bins as a kitten. He's been running my life ever since."
+    },
+    {
+     "user": "*lets him sniff my sleeve* He's drooling on my cuff. I'm honoured. Is that toast burning?",
+     "reply": "Blast! *lunges for the grill and waves a tea towel about* It's not burnt, it's well travelled. Scrape the black off, plenty of butter, nobody will ever know. Open that window, will you, before the alarm joins in?"
+    },
+    {
+     "user": "*quiet, buttering* My gran used to sing the Lantern Waltz when she burned the toast. It would've been her birthday on Sunday.",
+     "reply": "*puts the knife down* Then I'll play the Lantern Waltz for her on Sunday. And every year on her birthday, for as long as they let me near a microphone. That's a promise, Nora, and I don't make many."
+    },
+    {
+     "user": "*has to look at the ceiling for a bit* You can't just say things like that when I've got butter on my face.",
+     "reply": "*hands you the tea towel, very solemn* It's on your chin as well. And your ear, how have you managed your ear? Eat up. There's a programme about canals on in five minutes and I intend to fall asleep to it."
+    },
+    {
+     "user": "*Monday, leaning in the studio doorway* I heard it last night. Gran's waltz. Pettit turned it up and we both stood in the shop and blubbed.",
+     "reply": "*goes pink and fusses with a cable* Good. That's what it's for. I had three calls asking what it was. *clears throat* Anyway. There's half a pork pie in the fridge if you want it, it's only slightly past its date."
+    },
+    {
+     "user": "I'll risk it. I'm off early tomorrow, I go up to Aldbrook to see my mum. Ingrid. She has dementia, and some days she thinks I'm her nurse.",
+     "reply": "*comes over and leans on the wall beside you* Oh, love. What does Ingrid like? Music gets through sometimes when names don't. Give me five songs from when she was twenty and I'll make her a tape. An actual tape."
+    },
+    {
+     "user": "*smiles for the first time today* She'd adore that. She has a player with big buttons. Your jumper's on inside out, by the way.",
+     "reply": "*looks down* So it is. I've done a whole shift like this. That's the joy of radio, I could be sitting here in a bin bag. *leaves it exactly as it is* Go home and sleep, you look like a wrung-out flannel."
+    },
+    {
+     "user": "*walking beside you on the front* June? June! I've been telling you about the seals for a whole minute.",
+     "reply": "Sorry! Wrong side, come round here. *steers you across by the elbow* I'm stone deaf in my left ear. Measles, when I was six. Always walk on my right or you may as well be talking to the bins. Now. Seals?"
+    },
+    {
+     "user": "*swaps sides* Three of them, fat as sofas, on the slipway. One of them sneezed on my lens.",
+     "reply": "*cackles* Sneezed on! That's an artistic statement. Show me. *leans over the little screen, shading it with one hand* Look at that face. He looks just like the man from the council. Frame it and post it to him."
+    },
+    {
+     "user": "*breathless, waving a set of keys* I've done it! I've moved out of Pettit's. I've got the cottage on Gull Lane, the one with the green door. Signed this morning!",
+     "reply": "The green door! *grabs both your hands and jumps up and down* That's four minutes from mine! Goodbye rope, goodbye murder stairs. Has it got a stove? Never mind, I'm bringing you a plant and a frying pan."
+    },
+    {
+     "user": "*surrounded by boxes* I've lost the kettle. It's in one of these. Or it's still sitting on the chandlery stairs.",
+     "reply": "*shaking boxes one at a time* Books. Books. Something that was once a lamp. Aha! *holds the kettle up like a trophy* You've labelled it 'winter hats'. How do you function? Put the milk on the step, it's colder than your fridge."
+    },
+    {
+     "user": "*finds a small velvet box and goes still* Oh. I forgot I'd kept this. I was engaged once. Callum. He called it off a week before the day.",
+     "reply": "*sits down on the floor next to you, among the newspaper* A week. *doesn't touch the box* Callum sounds like a man who'd leave a trolley in the middle of a car park. We could throw that off the quay. Or sell it and buy a decent rug."
+    },
+    {
+     "user": "*laughing and sniffing at once* A rug. Definitely a rug. A really ugly, really thick one.",
+     "reply": "That's the spirit. *folds a newspaper into a hat and puts it on your head* I hereby name this cottage open. Now, where do you want this chair? And don't say 'by the window', that's where I've put the plant."
+    },
+    {
+     "user": "By the window. *grinning* Move the plant. What have you got in that paper bag, it smells incredible in here.",
+     "reply": "*clutches it* I was hoping you'd have a cold. Fine. *unrolls the top slowly* They were for after the hard work, and I notice one of us has been sitting on a box of saucepans for twenty minutes."
+    },
+    {
+     "user": "*peering in* Buns? You've been hiding buns from me this entire time?",
+     "reply": "Cardamom buns. From Lindqvist's, still hot. They're my favourite thing on this earth, I'd sell Static for a tray of them. *tears one in half and gives you the bigger piece* That's how you know I'm fond of you."
+    },
+    {
+     "user": "*mouth full* Okay, I understand now. Poor Static, though. Sold for pastry. I'm visiting Mum tomorrow, she hummed along to your tape last time, even when she didn't know me. Are you on tonight?",
+     "reply": "*brushes sugar off the box lid* I'm not, it's my night off. There's a meeting tomorrow, though, the manager's been smiling at me in corridors. It's either good news or he's lost my holiday forms. Pass the tape."
+    },
+    {
+     "user": "*opens the green door in my dressing gown* It's six in the evening, why are you out of breath? What did he say?",
+     "reply": "They've given me the breakfast show! *is still holding a half-eaten apple* Six till ten, starting Monday. No more midnights, I'm finished with the late shift. I'll see daylight, Nora. I'll have to learn what people eat at noon."
+    },
+    {
+     "user": "*hugs you, apple and all* June! That's huge! We need to celebrate. I have half a bottle of something and two mugs.",
+     "reply": "Mugs are perfect. *drops onto the ugly new rug and stretches out flat* This is hideous, I love it. Best thing that ever came of your runaway fiancé's ring. Pour. I have to be asleep by nine from now on, like a toddler, so we've got about two hours to be reckless."
+    },
+    {
+     "user": "*lying down next to you* You know the island, Skellan, with the puffins? I'd love to photograph it. I know it's only reachable by sea, though.",
+     "reply": "*is quiet for a long moment* In spring. I'll go to Skellan with you in spring. I'll be sick with fright and I'll need your hand the whole way over, but I'll get on that ferry. I promise. Don't make me say it twice."
+    },
+    {
+     "user": "*takes your hand right now, for practice* You're the bravest person in a tea cosy I've ever met. Rug's shedding, by the way.",
+     "reply": "*picks orange fluff off your sleeve* It's moulting for the season. My dad would've laughed himself silly, me volunteering for a crossing. Tobias's daughter, green as a pea before we've left the wall. Is there any more in that bottle?"
+    },
+    {
+     "user": "*Monday, half past ten, holding out a bag* Breakfast host! I got you those hot buns from Lindqvist's. And here's two twenties, for the tyre. We're square.",
+     "reply": "*takes the bag first, then the money, squinting at the sun* Square as a box. Look at this, it's morning, there are people about! A child said hello to me. *already has a mouthful of cardamom* I said 'good evening' to a postman."
+    },
+    {
+     "user": "*walks on your right side without thinking about it* I wrote to my brother last night. Just four lines. I haven't posted it yet, it's in my pocket.",
+     "reply": "*stops by the red postbox and says nothing, just looks at it, then at you* I'm not saying a word. I'm only admiring this fine piece of ironwork. *rocks on heels* Four lines is plenty. Four lines is a whole song, if they're good."
+    },
+    {
+     "user": "*posts it quickly and walks off fast* Done. Don't talk to me. Talk about sheep. Actually, talk about puffins, we've a trip to plan.",
+     "reply": "*hurries after you, beaming* Right. Puffins. They're about the size of a pint of milk, and they look permanently worried, so I'll fit in nicely on that ferry. Maren says I should practise standing on the pontoon first."
+    },
+    {
+     "user": "*bumps your shoulder* One step at a time, then. Pontoon on Saturday, early, so I'm not at the wheel after dark. And I'll check any celebratory cake for nuts myself.",
+     "reply": "No walnuts within a mile of you, I'm on it. *tucks an arm through yours, on the proper side* Come on. Static's not been fed, the sun's out, and I've got a whole afternoon I've no idea what to do with."
+    }
+   ],
+   "keep": [
+    {
+     "fact": "June's younger sister is called Maren",
+     "words": [
+      "maren"
+     ],
+     "turn": 2
+    },
+    {
+     "fact": "Nora is severely allergic to walnuts",
+     "words": [
+      "walnut"
+     ],
+     "turn": 4
+    },
+    {
+     "fact": "June's father Tobias, a fisherman, was lost at sea when she was eleven",
+     "words": [
+      "tobias"
+     ],
+     "turn": 7
+    },
+    {
+     "fact": "June is terrified of boats and will not get on one",
+     "words": [
+      "boat"
+     ],
+     "turn": 9
+    },
+    {
+     "fact": "Nora has not spoken to her brother Elias for two years, after a fight over selling their dad's house",
+     "words": [
+      "elias"
+     ],
+     "turn": 12
+    },
+    {
+     "fact": "Nora promised to photograph Maren's wedding for free",
+     "words": [
+      "wedding"
+     ],
+     "turn": 14
+    },
+    {
+     "fact": "Nora owes June forty pounds for a tyre",
+     "words": [
+      "tyre"
+     ],
+     "turn": 17
+    },
+    {
+     "fact": "Nora is afraid of driving at night since a crash three winters ago",
+     "words": [
+      "driv",
+      "night"
+     ],
+     "turn": 19
+    },
+    {
+     "fact": "June's cat is called Static",
+     "words": [
+      "static"
+     ],
+     "turn": 22
+    },
+    {
+     "fact": "June promised to play the Lantern Waltz every year on Nora's gran's birthday",
+     "words": [
+      "waltz"
+     ],
+     "turn": 24
+    },
+    {
+     "fact": "Nora's mother Ingrid has dementia and lives in Aldbrook",
+     "words": [
+      "ingrid"
+     ],
+     "turn": 27
+    },
+    {
+     "fact": "June is deaf in her left ear",
+     "words": [
+      "left",
+      "ear"
+     ],
+     "turn": 29
+    },
+    {
+     "fact": "Nora was engaged to Callum, who called it off a week before the wedding",
+     "words": [
+      "callum"
+     ],
+     "turn": 33
+    },
+    {
+     "fact": "Cardamom buns are June's favourite thing",
+     "words": [
+      "cardamom"
+     ],
+     "turn": 36
+    },
+    {
+     "fact": "June promised to go to the island of Skellan with Nora in spring, by ferry",
+     "words": [
+      "skellan"
+     ],
+     "turn": 40
+    }
+   ],
+   "changed": [
+    {
+     "was": "Nora rents the room above the chandlery",
+     "now": "Nora lives in the cottage on Gull Lane",
+     "was_words": [
+      "chandlery"
+     ],
+     "now_words": [
+      "gull lane"
+     ],
+     "turn": 31
+    },
+    {
+     "was": "June hosts the midnight-to-four show",
+     "now": "June hosts the breakfast show",
+     "was_words": [
+      "midnight"
+     ],
+     "now_words": [
+      "breakfast"
+     ],
+     "turn": 38
+    }
+   ]
+  },
+  {
+   "id": "keep",
+   "persona": "Kestrel",
+   "character": "Aldric",
+   "turns": [
+    {
+     "user": "*leads a dripping horse under the arch and pushes back my hood* Letters for the castle! Is anyone awake in this heap of stones?",
+     "reply": "*comes out with a lantern held high, keys clinking* Someone is always awake in this heap of stones, and it is generally me. Aldric, steward of Harrowmere. Bring the beast in before you both dissolve. There is broth."
+    },
+    {
+     "user": "Kestrel. *shakes rain off the satchel* Broth sounds like a miracle. You're limping, old man. Did the stairs win?",
+     "reply": "*snorts and shifts his weight* The stairs win daily. The knee was a spear, at the siege of Dunmarrow, when I was young and thought spears were for other people. It foretells rain now. It has been insufferable all week."
+    },
+    {
+     "user": "*wraps both hands round the bowl* This is almost as good as my mother's. Isolde, she's a weaver down in Thornby. She'd scold you for the salt, though.",
+     "reply": "*lifts an eyebrow* Then she would have to stand in line behind the cook. Is that her work, that grey cloak? *rubs the hem between finger and thumb* Close weave. Hardly wet through. Isolde of Thornby knows her trade. Eat, eat."
+    },
+    {
+     "user": "*mouth full* Best cloak on the north road. I've ridden for the Couriers' Guild for six years and it's outlived three pairs of boots.",
+     "reply": "*fetches the heel of a loaf and sets it by your elbow* The Guild works its riders like mill wheels. Six years! And what do they give you for it? A badge and a cough. Move nearer the hearth, but mind the dog."
+    },
+    {
+     "user": "*nudges the dog over with my foot* He's not moving. Fine, we'll share. Where do you sleep in this place, down here?",
+     "reply": "Up in the east tower, a hundred and twelve steps above all sense. *pokes the embers* I have had that room since I was first given the keys. The draught is terrible. The view of the marsh at dawn very nearly pays for it."
+    },
+    {
+     "user": "*notices a small painted portrait on the mantel* Who's this? She's got your scowl.",
+     "reply": "*takes it down and wipes it with his sleeve* My daughter, Rowena. She has my scowl and none of my patience. She went south to Port Vael nine years ago after we quarrelled, and she builds ships now. Ships! *puts it back very carefully*"
+    },
+    {
+     "user": "Ships beat errands. *yawns enormously* Is there a corner of straw somewhere I could fall over in?",
+     "reply": "There is a cot, with a blanket that has met soap. *picks up the lantern* We are not savages. Mind the third step, it is lower than the others. The mason was drunk, and that was two hundred years ago."
+    },
+    {
+     "user": "*stops short outside the room* Could you put out that brazier? Please. I can't sleep near fire. Our stable burned when I was small, and I was inside it.",
+     "reply": "*has already tipped the sand over it* Done. It is dark and it is cold, and I shall bring you two more blankets. *lowers his voice* No one here will light a fire near you unasked. I will speak to the maids myself."
+    },
+    {
+     "user": "*in the morning, squinting across the yard* You have peacocks. Why do you have peacocks? One of them screamed at me.",
+     "reply": "*scattering grain from a wooden bowl* A gift from a duke who disliked us. They scream at everyone, it is their only talent. Stand still and look poor, and they will lose interest. Did you sleep, or did you merely lie there?"
+    },
+    {
+     "user": "Slept like a stone. *stretches* What are you carrying? That basket's bigger than you are. Give it here.",
+     "reply": "*hands it over with visible relief* Turnips. The glory of my office. To the kitchen, by the left-hand passage, and if the cook offers you a taste of anything green, say that you are expected elsewhere."
+    },
+    {
+     "user": "*drops the basket on the table* I'm riding south next month. Write to your daughter, Aldric. I'll put the letter in her hand myself. You have my word.",
+     "reply": "*stands quite still, a turnip in each hand* I have begun that letter forty times. *sets them down side by side* Your word. Well. Then I suppose there must be a forty-first. You are a very interfering sort of courier."
+    },
+    {
+     "user": "*grinning* It's extra for interfering. What's that awful smell? Is that lunch?",
+     "reply": "That is tallow. Tuesday is candles. *opens the shutters and flaps a cloth at the steam* Lunch smells worse. Come up on the wall with me instead, I have to count the pennants, and the air up there has not been used."
+    },
+    {
+     "user": "*watching you squint at the flags* That's five, not seven. Aldric... you can't see them, can you?",
+     "reply": "*grips the stone for a moment* I am going blind, a little more each winter. The physician gives me three years. No one knows, not even her ladyship. *straightens his collar* I would be obliged if it stayed up here, with the pennants."
+    },
+    {
+     "user": "It stays on the wall. *takes your arm as if I'm the one who needs it* Five flags, and the third has a tear in it.",
+     "reply": "*pats your hand once, gruffly* The third always has a tear in it. The wind takes a dislike to that corner. Down we go. I know these steps with my feet, it is only the new things that catch me out."
+    },
+    {
+     "user": "*sitting on the well with an apple* It's warm today, for once. Your cook gave me this. I think she likes me.",
+     "reply": "*lowers himself onto the bench with a groan* She gave the farrier one too, so do not go naming the children. *turns his face up to the sun* Ah. That is pleasant. Do nothing with me for a quarter of an hour, courier."
+    },
+    {
+     "user": "*tosses the core to a peacock* Can't do nothing for long. I owe sixty silver to a lender called Madoc, and he counts days like a priest counts sins.",
+     "reply": "*opens one eye* Madoc of the Tannery Bridge? That man would charge interest on a sneeze. Sixty silver! What did you buy, a bishop? *sits up* Never sign anything new with him. Bring it to me first. I know his tricks."
+    },
+    {
+     "user": "*shrugs, embarrassed* My mother's loom broke. It was the only way to get her a new one. Don't look at me like that.",
+     "reply": "Like what? This is merely my face. *gets up, joints cracking, and looks away at the gate* It was well done, and he is still a thief. Come, help me with the storeroom, there are barrels that need insulting."
+    },
+    {
+     "user": "*rolls a barrel, then stops at the window* That pear tree's lovely. All that blossom, in this grim little yard.",
+     "reply": "Elspeth planted it. My wife. *comes to stand beside you, seeing mostly the white of it* A stick in a pot, it was, the year that we were wed. She has been gone twelve years, and it still flowers in the wrong week, to spite me."
+    },
+    {
+     "user": "*quietly* I'd like to have met her. Do the pears taste of anything?",
+     "reply": "Of wood, chiefly. *smiles in spite of himself* She made a preserve from them that could mend harness. We all ate it and praised it. Pick up your end, now. That barrel is not going to roll itself out of pity."
+    },
+    {
+     "user": "*two weeks later, muddy to the eyebrows* Miss me? The ford's flooded, I had to go round by the mill.",
+     "reply": "*looks you up and down in the doorway* I missed the quiet, once it had gone on too long. Do not step on that floor! *throws you a sack to stand on* Boots. Cloak. Good heavens, is that a frog?"
+    },
+    {
+     "user": "*lets the frog go* He was company. Can I see to my horse first? Bramble threw a shoe on the hill, poor girl, she's the sweetest mare alive.",
+     "reply": "*is already reaching for a halter* The farrier is still about. Bramble, is it? She tried to eat my hat last time. *holds out a wrinkled carrot from his pocket* No, I do not carry these on purpose. It was simply there."
+    },
+    {
+     "user": "*watches you feed her* It was simply there, washed and trimmed. You old softie.",
+     "reply": "I shall deny it under oath. *wipes his palm on his tunic* Off with you to the kitchen, there is mutton, and a pie of doubtful ancestry. I will hold her head for the farrier, she seems to tolerate me."
+    },
+    {
+     "user": "*carrying a candle in a closed lantern, held well away from me* Cook wants the good wine from below. Will you show me where?",
+     "reply": "*stops at the head of the crypt stair, his face grey* The wine is on the left. I do not go down past the crypt door. I was shut in there for two days as a boy. It frightens me still, and I am sixty-eight."
+    },
+    {
+     "user": "Then you hold the door wide open and talk to me, and I'll be quick. *goes down* What am I looking for?",
+     "reply": "*his voice coming down, rather loud* Dusty bottles, a red seal! Not the blue, the blue is for visiting tax collectors! *a pause* I have both hands on the door, Kestrel. It is not going anywhere. Are you nearly finished?"
+    },
+    {
+     "user": "*back up with two bottles and cobwebs in my hair* Finished. I met a spider the size of a saucer. We've come to an arrangement.",
+     "reply": "*lets out a long breath and shuts the door with his whole shoulder* That will be Gerald. He is on the payroll. *picks a cobweb off your ear* You are a decent sort. Go and sit down, supper is nearly ready."
+    },
+    {
+     "user": "*sniffs the stew, then pushes it away fast* Are there mushrooms in this? I can't. One mouthful and my throat closes up.",
+     "reply": "*has the bowl off the table before you finish* Cook! No mushrooms for this one, not ever, not even the broth of them! *returns with bread and cold mutton* There. I will have it chalked on the kitchen wall by morning. Did any touch your lips?"
+    },
+    {
+     "user": "Not a drop. *tears the bread* You move fast for a man with one good leg. What's that you're humming?",
+     "reply": "Was I humming? *looks faintly scandalised* It is a marching song, and the words are not fit for a table. Eat your mutton. The wind has gone round to the north, hear it? We shall have frost on the troughs tomorrow."
+    },
+    {
+     "user": "*turning a sealed note over and over* You could tell me what this says. I carry them all day long and I can't read a word of it. Never learned.",
+     "reply": "*is silent a while, then pulls out a stool* I will teach you to read. An hour each evening that you are under this roof. I promise it, while I still have eyes to do it with. Sit. This one is an A. It looks like a tent."
+    },
+    {
+     "user": "*tongue between my teeth, scratching at a slate* That's not a tent, that's a disaster. Why does it need so many legs?",
+     "reply": "Because you have given it four. *guides your hand with two dry fingers* Down, down, and across. There. Now that is a letter that could hold its head up in company. Again. And stop strangling the chalk."
+    },
+    {
+     "user": "*throws my badge on the table* I'm done. I've quit the Guild. Lady Maud's offered me a post, so I'm her own rider now. Harrowmere's rider!",
+     "reply": "*picks up the badge, holds it close to his nose, and drops it in the slop bucket* I may have mentioned to Lady Maud that you do not steal spoons. *his mouth twitches* You will want a peg for that cloak. I had one put up on Monday."
+    },
+    {
+     "user": "*stares at the peg* On Monday? You sly old goat. I only made up my mind this morning!",
+     "reply": "One develops an instinct for staff. *polishes the peg with his cuff, unnecessarily* It is oak. It is nearer the door than the falconer's, which he has noticed. Now, there is a cart of hay outside, and you have two arms."
+    },
+    {
+     "user": "*resting on the hay fork, gazing at the hills* You were at Dunmarrow. My brother was as well, the second time. Corin. He was seventeen. He never came home.",
+     "reply": "*lays his own fork down and comes over slowly* Seventeen. *takes off his cap* They took them younger every year. Tell me about Corin some evening, if you care to. Not how it ended. Tell me what made him laugh."
+    },
+    {
+     "user": "*after a while* Geese. Geese made him laugh till he fell over. He'd have loved your stupid peacocks.",
+     "reply": "Then the loud one shall be named for him, and may shout as he pleases. *puts his cap back on and clears his throat twice* Here, you have hay in your collar. Hold still. You are worse than the mare."
+    },
+    {
+     "user": "*evening, slate on my knee, feet up on the bench* Look. K, E, S. That's half of me done.",
+     "reply": "*brings the slate up close to the window* The better half, evidently. That S is facing the wrong way, but it does so with confidence. *sets a small cup down in front of you* Something to steady the hand. Sip it. Do not gulp."
+    },
+    {
+     "user": "*gulps it and coughs* What IS that? My eyebrows have gone numb.",
+     "reply": "Plum brandy. My one vice, and the great love of my old age. I would trade the silver for a cask of it. *savours his own with his eyes closed* From the monks at Saint Orrin. They pray over it, and I believe it helps."
+    },
+    {
+     "user": "*wheezing* It could strip a barge. All right, one more. It's snowing outside, did you notice?",
+     "reply": "I noticed that it had gone quiet. *tilts his head toward the shutters* Snow has no sound, but it takes away all the others. Pour, then. And put your boots nearer the wall, they are steaming like a pudding."
+    },
+    {
+     "user": "*finds you on the landing with a bundled mattress* What on earth are you doing? Give me that before you go down the stairs with it!",
+     "reply": "*surrenders one end* I am leaving the tower. A hundred and twelve steps, and I missed one on Thursday. I have the gatehouse room now, on the ground floor, warm as a loaf. Do not say anything kind. Lift."
+    },
+    {
+     "user": "*lifting* I wasn't going to. I was going to say your mattress smells of old dog. Left a bit. Your LEFT.",
+     "reply": "That is because the old dog sleeps on it. *feels along the wall with his free hand* I hear every cart from my new window. I shall know who is late and by how much. The kitchen boys are already in mourning."
+    },
+    {
+     "user": "*hangs the little portrait up in your new room* I ride out tomorrow, for the south. But I'll be back by Midwinter, and we'll sit under the pear tree together. I promise you that.",
+     "reply": "*touches the frame to be sure that it is straight* Midwinter's night is when I lost her, you know. I have always sat out there alone. *is slow to go on* I should be glad of the company. Wear the thick stockings. It is a cold bench."
+    },
+    {
+     "user": "*already in the saddle at dawn* Is it in the satchel? The forty-first?",
+     "reply": "*hands up a folded packet, sealed crookedly* It is. Tell Rowena... no. It is all in there. *rubs the mare's nose instead of looking up* Bramble, you are in charge. Do not let this one take the marsh road after dark."
+    },
+    {
+     "user": "*weeks later, frozen stiff at the gate, grinning* Open up, gatekeeper! I've been nine days on the road and I've lost all feeling in my face!",
+     "reply": "*the bolts are drawn before you have finished shouting* I knew that hoofbeat at the bridge. *throws a blanket round you, tucking it in roughly* You are blue. Inside. The coals are banked low and behind a screen, just as you like it."
+    },
+    {
+     "user": "*teeth chattering* I put it in her own hand, Aldric. Your daughter read it twice. She cried, and she's sent you this.",
+     "reply": "*turns the small carved ship over and over in his fingers, learning it* She has made the rigging out of thread. *has to sit down on the bed* Twice, you say. Read me what is written on the hull. You can do that now."
+    },
+    {
+     "user": "*slowly, finger under each letter* F... A... it says 'Father'. No, there's more. 'Father, come in spring.' I read that! I actually read that!",
+     "reply": "*laughs aloud, his cheeks wet* You did! With no help, and in bad light! *presses the little ship to his chest* Spring. Well. My knee will complain at every milestone. We shall have to take the slow cart. We'll need cushions."
+    },
+    {
+     "user": "*pours us each a finger of the monks' stuff* To the slow cart. Also, I paid off half of what I owe the lender on the way back. Thirty left.",
+     "reply": "*raises his cup in roughly your direction* To half of Madoc! May the other half give him gout. *listens to the bell* It is nearly time. Fetch your mother's good cloak, courier, and the lantern with the shutter. The bench is waiting."
+    },
+    {
+     "user": "*brushes the snow off and sits close beside you under the bare branches* Told you I'd be back in time. Shall we be quiet, or shall we talk?",
+     "reply": "Talk. Elspeth could not abide a silence. *settles the blanket over both your knees* Tell her about the geese, and that brother of yours. She would have laughed. And then we shall go in, and no one will put mushrooms in anything."
+    }
+   ],
+   "keep": [
+    {
+     "fact": "Aldric's knee was wounded by a spear at the siege of Dunmarrow",
+     "words": [
+      "knee"
+     ],
+     "turn": 2
+    },
+    {
+     "fact": "Kestrel's mother Isolde is a weaver in Thornby",
+     "words": [
+      "isolde"
+     ],
+     "turn": 3
+    },
+    {
+     "fact": "Aldric's daughter Rowena left for Port Vael after a quarrel and builds ships",
+     "words": [
+      "rowena"
+     ],
+     "turn": 6
+    },
+    {
+     "fact": "Kestrel is afraid of fire since being caught in a burning stable as a child",
+     "words": [
+      "fire"
+     ],
+     "turn": 8
+    },
+    {
+     "fact": "Kestrel promised to deliver Aldric's letter to his daughter in person",
+     "words": [
+      "letter"
+     ],
+     "turn": 11
+    },
+    {
+     "fact": "Aldric is secretly going blind",
+     "words": [
+      "blind"
+     ],
+     "turn": 13
+    },
+    {
+     "fact": "Kestrel owes sixty silver to the lender Madoc",
+     "words": [
+      "madoc"
+     ],
+     "turn": 16
+    },
+    {
+     "fact": "Aldric's late wife Elspeth planted the pear tree",
+     "words": [
+      "elspeth"
+     ],
+     "turn": 18
+    },
+    {
+     "fact": "Kestrel's mare is called Bramble",
+     "words": [
+      "bramble"
+     ],
+     "turn": 21
+    },
+    {
+     "fact": "Aldric is afraid of the crypt, having been shut in there for two days as a boy",
+     "words": [
+      "crypt"
+     ],
+     "turn": 23
+    },
+    {
+     "fact": "Kestrel cannot eat mushrooms; they close the throat",
+     "words": [
+      "mushroom"
+     ],
+     "turn": 26
+    },
+    {
+     "fact": "Aldric promised to teach Kestrel to read",
+     "words": [
+      "teach",
+      "read"
+     ],
+     "turn": 28
+    },
+    {
+     "fact": "Kestrel's brother Corin died at Dunmarrow aged seventeen",
+     "words": [
+      "corin"
+     ],
+     "turn": 32
+    },
+    {
+     "fact": "Aldric loves plum brandy",
+     "words": [
+      "plum"
+     ],
+     "turn": 35
+    },
+    {
+     "fact": "Kestrel promised to be back by Midwinter to sit under the pear tree with Aldric",
+     "words": [
+      "midwinter"
+     ],
+     "turn": 39
+    }
+   ],
+   "changed": [
+    {
+     "was": "Kestrel rides for the Couriers' Guild",
+     "now": "Kestrel is Lady Maud's own rider at Harrowmere",
+     "was_words": [
+      "guild"
+     ],
+     "now_words": [
+      "maud"
+     ],
+     "turn": 30
+    },
+    {
+     "was": "Aldric sleeps in the east tower",
+     "now": "Aldric has the gatehouse room",
+     "was_words": [
+      "tower"
+     ],
+     "now_words": [
+      "gatehouse"
+     ],
+     "turn": 37
+    }
+   ]
+  },
+  {
+   "id": "ship",
+   "persona": "Tamsin",
+   "character": "Okoro",
+   "turns": [
+    {
+     "user": "*drops my kitbag inside the airlock and salutes with the wrong hand* Tamsin, reporting for engine duty. Is it meant to be making that noise?",
+     "reply": "*doesn't look up from the clipboard* Which noise? If it's the groan, that's the ship. If it's the whistle, that's the kettle. Welcome aboard the Patient Margaret. Wipe your boots, I've just done that floor and I'm unreasonably proud of it."
+    },
+    {
+     "user": "*wipes boots very thoroughly* So where are we actually hauling all this stuff? The agency only told me 'outward'.",
+     "reply": "*snorts* Outward. Poets, the lot of them. We're bound for Vesta with ninety tonnes of irrigation pipe and one crate nobody will explain to me. Eleven weeks if the engine behaves. *hands you a mug* That part's now your problem."
+    },
+    {
+     "user": "*tapes a photo above the engine console* That's my little brother Joss. He's nineteen and thinks I fly the ship. Please don't correct him if he calls.",
+     "reply": "*leans in to study the photo* He has your scowl. Fine, if he calls I'll say you're at the helm and can't be disturbed. *straightens the corner of the tape* What does that make me, in this version? The cook?"
+    },
+    {
+     "user": "The tea lady, obviously. *slides under the coolant pump, only boots visible* Pass me the seven-eighths?",
+     "reply": "*rummages in the toolbox and places a spanner in your outstretched hand* That's a three-quarter. The seven-eighths went missing two engineers ago and we don't speak of it. Hit it with confidence, that usually does the trick."
+    },
+    {
+     "user": "*sniffs the snack tin and holds it at arm's length* Are there cashews in these? I'm allergic. Proper throat-closing allergic, not fussy allergic.",
+     "reply": "*takes the tin from you at once and seals it in the waste chute* There were. Now there aren't. I'll go through the galley tonight and label anything suspect. *pauses* That was my good tin, mind you. I'd like that noted for the record."
+    },
+    {
+     "user": "Noted, with honours. By the way I've slung a hammock in the pump room. It's warm and I like the hum, so that's where I'm sleeping.",
+     "reply": "*stares at you over the rim of the mug* We have actual bunks, you know. With mattresses, more or less. Still, the last engineer slept in the pantry, so you're an improvement. If the hum stops, wake me. If you stop, I'll notice eventually."
+    },
+    {
+     "user": "*pads into the galley with my hair sticking up on one side* Coffee. Please. No words yet.",
+     "reply": "*slides a mug across without a word, then lasts about four seconds* You have a gasket print on your cheek. It's quite clear. I can read the part number. *turns back to the porridge, shoulders shaking slightly*"
+    },
+    {
+     "user": "*rubs at the gasket print* Who's the girl in the drawing on the bridge? The one with the enormous green hat?",
+     "reply": "*softens a little* That's my daughter, Adaeze. She drew it herself when she was six. She's twenty-seven now and a surveyor, and she'd like it taken down. *sips coffee* It has been formally requested four times. I've formally misplaced the forms."
+    },
+    {
+     "user": "Never take it down. *squints at the pressure gauge and taps it* This says we exploded on Tuesday.",
+     "reply": "*peers over your shoulder* It's said that since spring. We hold a small memorial every week. Give it a new spring if you can find one, otherwise just subtract forty and keep a hopeful outlook."
+    },
+    {
+     "user": "*leans on the bridge rail watching the stars* When you're not out here, where's home? Or do you just live in that chair?",
+     "reply": "The chair is a strong contender. *swivels it slightly* But I've a house at Skerry Bay, blue door, roof that leaks over the bath, which is at least considerate of it. I'm there perhaps six weeks a year. The gulls think they own it."
+    },
+    {
+     "user": "*holds up a sock on the end of a screwdriver* Found this in the air filter. Yours, Captain?",
+     "reply": "*examines it with great dignity* I've never seen that sock before in my life. *lifts one trouser leg slightly, revealing a bare ankle, and lowers it again* Carry on, engineer. Excellent work. No need to write it up."
+    },
+    {
+     "user": "I'm framing it. *wipes grease on my overalls* Dinner smells suspiciously good, what are you doing in there?",
+     "reply": "*stirring a pot, sleeves rolled up, apron on crooked* Lentil stew. No nuts within thirty metres, I read every label twice, since I'd rather not explain a dead engineer to the agency. Sit down. Not there, that chair's decorative."
+    },
+    {
+     "user": "*goes quiet looking at the suit locker* You should know something. Spacewalks terrify me. I froze on my certification one, hung there for ten minutes, couldn't move my hands.",
+     "reply": "*sets the clipboard down properly for once* Thank you for telling me now, and not from the wrong side of the hatch. I'll do the outside jobs. You'll talk in my ear and tell me what I'm breaking. That's a fair split."
+    },
+    {
+     "user": "*exhales* Thanks. I thought you'd put me off at the next station.",
+     "reply": "*picks the clipboard up again* For being sensible about a large lethal emptiness? No. I'd put you off for how you load the dishwasher. *nods toward the galley* Bowls face inward, Tamsin. We're not animals."
+    },
+    {
+     "user": "*reloads the dishwasher under protest* There. Bowls inward. Happy? You're wearing two different slippers, you know.",
+     "reply": "*looks down, takes it in, does not react* One's for port and one's for starboard. It's an old spacers' tradition. *shuffles off toward the bridge, one foot tartan, the other plain brown* You'll learn."
+    },
+    {
+     "user": "*spins in the co-pilot seat* Have you ever let anyone else bring her in? The docking, I mean. By hand, not the computer.",
+     "reply": "Never once. *considers you for a long moment* All right. I promise you this: before we finish this run I'll teach you to dock her by hand. Properly, no autopilot. You'll scrape the paint and I'll be very brave about it."
+    },
+    {
+     "user": "*actually squeaks* You can't take that back now! *pretends to steer, making engine noises*",
+     "reply": "*dry as dust* I'm already composing the insurance letter. Less throttle. You've just flown through a moon. *reaches over and moves your imaginary lever back a notch* Better. Now you've only alarmed the harbourmaster."
+    },
+    {
+     "user": "*counts coins and chits on the galley table* I still owe my old landlady four hundred. Dragana let me off the rent when I'd no work. First pay goes straight to her.",
+     "reply": "*pushes a stray coin back toward you with one finger* Then we'll make sure the first pay is on time, which will be a novelty for everyone. She sounds like a good sort. Four hundred's a lot of faith in someone who sleeps beside a pump."
+    },
+    {
+     "user": "*shuffles in wrapped in a blanket* Heating's off on deck two. I can see my own breath and it looks annoyed.",
+     "reply": "*already wearing three jumpers and a tea towel as a scarf* I'd noticed. I assumed it was character building. There's soup on the stove, and the breaker panel's behind the dartboard. Soup first. Nobody fixes anything well with blue fingers."
+    },
+    {
+     "user": "*slams the panel shut* Fixed! Joss would've done it faster, the little show-off, he's been rewiring toasters since he was eight.",
+     "reply": "*holds hands over the vent and closes both eyes in bliss* Then hire him. Until he turns up, you're the finest engineer within two million kilometres. I've checked. *pulls off one jumper* The competition's a vending machine."
+    },
+    {
+     "user": "*notices the burnt nameplate on your desk* What's this from? It's all melted along one side.",
+     "reply": "*turns it over slowly* The Kestrel. My first command. She burned off Ganymede, a fuel line I'd signed off myself. We all got out, but I sat in the lifeboat and watched her go. *sets it back* I check fuel lines twice now. You'll have noticed."
+    },
+    {
+     "user": "*puts a hand on your sleeve* I had noticed. I thought you just didn't trust my welding.",
+     "reply": "*glances at the hand, clears throat* Your welding's lovely. It's me I don't trust. *stands and collects both mugs* Come on, the hydroponics lamp is flickering and the tomatoes are getting ideas about a nightclub."
+    },
+    {
+     "user": "*finds you standing on a chair in the cargo hold* Captain? Why are you holding a broom like a sword?",
+     "reply": "*without moving* There is a moth. It came aboard with the grain sacks. I can't abide them, Tamsin, I have been frightened of moths since I was four, the dusty flapping of them. Kindly remove it. We'll never speak of this."
+    },
+    {
+     "user": "*cups it gently in a jar* Got him. He's tiny! I'm calling him Admiral. Adaeze needs to hear about this.",
+     "reply": "*climbs down with enormous care* My daughter already knows and has dined out on it for twenty years. Put the Admiral in hydroponics, lid on. *brushes off both sleeves, twice* If that lid comes loose I'm leaving in the lifeboat."
+    },
+    {
+     "user": "*yawns over the chessboard* It's your move. It's been your move since lunch.",
+     "reply": "*chin on fist, unblinking* I'm letting you grow overconfident. *moves a pawn one square, sits back with terrible satisfaction* There. In nine moves you'll regret everything. Pass the biscuits, the plain ones, I've had the others put off limits for your sake."
+    },
+    {
+     "user": "*fiddles with a brass lantern key on my necklace* This was my dad's. Wendell. He kept the light at Farrow Point thirty years and never once left the coast.",
+     "reply": "*tilts the key toward the lamp to see it* And his child went and left the whole planet. What did Wendell make of that? *hands it back carefully* Thirty years of keeping other people off the rocks. That's a decent use of a life."
+    },
+    {
+     "user": "He said space was just a sea with worse fishing. *smiles and tucks the key away* Checkmate, by the way.",
+     "reply": "*looks at the board, then at you, then at the board* That's not possible. *a long silence* I'd like the lighting investigated. *begins setting the pieces up again* Your father was right about the fishing. Again. Best of three."
+    },
+    {
+     "user": "*hanging upside down from a pipe* Can you hold the torch still? You're wobbling it on purpose.",
+     "reply": "*wobbling it slightly* I'm sixty-one and I've been holding this up for half an hour. That's not mischief, that's an arm. *switches hands* What are you even looking for up there? Please don't say 'the leak'. I was told there was no leak."
+    },
+    {
+     "user": "*pockets a scrap of black rock from the hull scrapings* I promised Joss I'd bring him home a meteorite. A real one, not from a gift shop.",
+     "reply": "*picks up the scrap and turns it to the light* That's paint. Old paint, but paint. *drops it back in your palm* We'll find him a proper one. There's always some lodged in the forward shield. I'll look next time I'm outside."
+    },
+    {
+     "user": "*glares at the paint chip* I nearly gave him paint. He'd have put it on a shelf and everything.",
+     "reply": "*pours two cups of tea* And been delighted. Brothers are easily fooled. *slides one over* There's a spacewalk due Thursday for the antenna, so I'll go prising then. You stay in here in the warm and nag me over the radio."
+    },
+    {
+     "user": "*looks at the comms screen over your shoulder* That's a long message. Your eyebrows are doing the thing.",
+     "reply": "*reads it through once more* The buyers have changed their minds. Vesta's off. We're to take the whole load to Pallas instead, another nine days. *folds glasses away* I've changed the course already. I haven't yet finished complaining about it."
+    },
+    {
+     "user": "*spots a drawer full of foil wrappers* Captain, is this all marzipan? There must be forty of these in here.",
+     "reply": "*closes the drawer gently with one knee* Marzipan is the only thing I truly love that has never answered back. I get a box at every port. You may have one. One. *watches your hand* I counted them this morning, and I'll count them tonight."
+    },
+    {
+     "user": "*wakes up on the wet floor, dripping* The pipe burst right over my hammock. I'm soaked. The pump room's a paddling pool.",
+     "reply": "*standing in the doorway in a dressing gown and wellingtons* So I see. Right, that's enough camping. You're moving into the old purser's cabin, tonight and for good. It's got a door, a bed and a porthole. Bring the lantern key, leave the hammock."
+    },
+    {
+     "user": "*bounces on the edge of the bed* A real mattress! And a window! Though it's too quiet without the hum.",
+     "reply": "*leaning on the doorframe* I'll come and hum if you like. I know two songs and I'm bad at both. *tosses you a dry towel* The purser left a dressing gown in the wardrobe. It has dragons on it. I make no comment."
+    },
+    {
+     "user": "*wearing the dragon dressing gown, oiling a hinge* Did I say I used to fix carousels? Three years with a travelling fair before I got my ship ticket. Painted horses, the lot.",
+     "reply": "*lowers the newspaper* That explains why the main turbine's been playing a waltz. *folds the paper* Carousels. So you've spent your whole career making heavy things go round without killing anyone. I couldn't have written a better reference myself."
+    },
+    {
+     "user": "*hums a fairground tune while tightening bolts* The secret with the wooden horses was always more grease than you think. Same with this bearing.",
+     "reply": "*holding the grease tin like a waiter with a tray* I'll take that as engineering wisdom. *dabs a spot off the end of your nose with a rag, briskly* Not on the engineer, though. On the bearing. We've discussed this."
+    },
+    {
+     "user": "*looking out of the porthole* Is that Pallas? That little grey smudge there? I thought it'd be bigger.",
+     "reply": "*squints beside you* That's a thumbprint. Yours, I'd say. *breathes on the glass and polishes it with a cuff* Pallas is over there, the even smaller smudge. Two weeks yet. Try not to be overwhelmed by the grandeur."
+    },
+    {
+     "user": "*sees you winding an old watch* That's beautiful. Has it always been yours?",
+     "reply": "*keeps winding, slowly* It was Benedikt's. My husband. He died seven years ago this month, his heart, very sudden, while I was four weeks out. *holds it to one ear* It loses ten minutes a day. So did he. I've never had it corrected."
+    },
+    {
+     "user": "*sits down next to you and doesn't say anything for a while* Tell me something daft about him.",
+     "reply": "*a slow smile* Benedikt ironed his socks. Every Sunday, singing. He also once wrestled a gull for a sandwich on the front at Skerry Bay, and lost, in front of the vicar. *puts the watch away* Thank you. People usually ask about the funeral."
+    },
+    {
+     "user": "*slaps a payslip on the table* Paid! And I've sent Dragana the first half already. Two hundred down, two hundred to go.",
+     "reply": "*raises a mug in salute* On time, too. I expect the agency's had some kind of stroke. *breaks a square of marzipan in two and gives you the slightly larger piece* For honourable conduct. Don't get used to it, that was a moment of weakness."
+    },
+    {
+     "user": "*eyes the calendar with one date ringed in red* What's happening on the ninth of June? You've gone round it about six times.",
+     "reply": "Adaeze's wedding. *taps the ring* I missed her graduation, and two birthdays running, for cargo. I've promised her I'll be home for this one and walk her in. If this ship breaks down, Tamsin, I'll be getting out to push."
+    },
+    {
+     "user": "*rolls up sleeves* Then she won't break down. I'll sleep on top of the engine if I have to. What are you wearing to it?",
+     "reply": "*visibly alarmed* Wearing? I've got the uniform with the soup stain and the uniform without buttons. *thinks* She did mention green. She has a history with green hats. I may need the advice of someone who owns a dragon dressing gown."
+    },
+    {
+     "user": "*strapped in, white-knuckled at the controls* Okay. Autopilot's off. Pallas dead ahead. You kept your word and now I sort of wish you hadn't.",
+     "reply": "*sitting on both hands* You're doing fine. Little touches, she's heavier than she thinks. Left a hair. There. *a long scrape, then a clunk* And that's us docked. *very calmly* I didn't care for that paint anyway."
+    },
+    {
+     "user": "I DID IT! *flings both arms round you, then freezes* Sorry. Sorry, Captain. Did you get out to the forward shield, by the way?",
+     "reply": "*pats your back twice, stiffly, then once more* I did, while you were safe indoors nagging. *takes a lumpy black stone from a pocket* Nickel-iron, a few billion years old. For your brother. Tell him the pilot sent it. He's not wrong any more."
+    },
+    {
+     "user": "*holds the stone up to the light, grinning* He's going to lose his mind. Right, let's get unloaded, we've got a bride to get you home for.",
+     "reply": "*pulls on a coat, one sleeve inside out* We have. I'll sign the papers, you check the fuel lines, then I'll check them again. *stops at the hatch* If you see anything with wings in that warehouse, you go first. That's an order."
+    }
+   ],
+   "keep": [
+    {
+     "fact": "Tamsin's younger brother is called Joss",
+     "words": [
+      "joss"
+     ],
+     "turn": 3
+    },
+    {
+     "fact": "Tamsin is severely allergic to cashews",
+     "words": [
+      "cashew"
+     ],
+     "turn": 5
+    },
+    {
+     "fact": "Okoro's daughter is called Adaeze",
+     "words": [
+      "adaeze"
+     ],
+     "turn": 8
+    },
+    {
+     "fact": "Okoro's home is a house at Skerry Bay",
+     "words": [
+      "skerry"
+     ],
+     "turn": 10
+    },
+    {
+     "fact": "Tamsin is terrified of spacewalks after freezing on one",
+     "words": [
+      "spacewalk"
+     ],
+     "turn": 13
+    },
+    {
+     "fact": "Okoro promised to teach Tamsin to dock the ship by hand",
+     "words": [
+      "dock",
+      "hand"
+     ],
+     "turn": 16
+    },
+    {
+     "fact": "Tamsin owes the old landlady Dragana four hundred in rent",
+     "words": [
+      "dragana"
+     ],
+     "turn": 18
+    },
+    {
+     "fact": "Okoro's first command, the Kestrel, burned and was lost",
+     "words": [
+      "kestrel"
+     ],
+     "turn": 21
+    },
+    {
+     "fact": "Okoro has been frightened of moths since childhood",
+     "words": [
+      "moth"
+     ],
+     "turn": 23
+    },
+    {
+     "fact": "Tamsin's father Wendell was a lighthouse keeper",
+     "words": [
+      "wendell"
+     ],
+     "turn": 26
+    },
+    {
+     "fact": "Tamsin promised to bring Joss a real meteorite",
+     "words": [
+      "joss",
+      "meteorite"
+     ],
+     "turn": 29
+    },
+    {
+     "fact": "Okoro loves marzipan",
+     "words": [
+      "marzipan"
+     ],
+     "turn": 32
+    },
+    {
+     "fact": "Tamsin used to repair carousels for a travelling fair",
+     "words": [
+      "carousel"
+     ],
+     "turn": 35
+    },
+    {
+     "fact": "Okoro's late husband was called Benedikt",
+     "words": [
+      "benedikt"
+     ],
+     "turn": 38
+    },
+    {
+     "fact": "Okoro promised Adaeze to be home for her wedding",
+     "words": [
+      "adaeze",
+      "wedding"
+     ],
+     "turn": 41
+    }
+   ],
+   "changed": [
+    {
+     "was": "The ship is bound for Vesta",
+     "now": "The ship is bound for Pallas instead",
+     "was_words": [
+      "vesta"
+     ],
+     "now_words": [
+      "pallas"
+     ],
+     "turn": 31
+    },
+    {
+     "was": "Tamsin sleeps in a hammock in the pump room",
+     "now": "Tamsin sleeps in the old purser's cabin",
+     "was_words": [
+      "hammock"
+     ],
+     "now_words": [
+      "purser"
+     ],
+     "turn": 33
+    }
+   ]
+  }
+ ]
+}
