@@ -77,4 +77,7 @@ moment*. Branches from recent messages are exact; very old ones are marked appro
 - Memory is written after each reply, by the memory model above. On a computer without a graphics card it is slower,
   so the inspector catches up a little later.
 - Correct a wrong fact rather than arguing with the character: edit or lock it in **Memory**.
-- Local Ollama with the `nomic-embed-text` model makes fact retrieval smarter. Without it, FableChat matches words.
+- The small `nomic-embed-text` model lets characters recall things you say in other words. Without it, FableChat matches
+  words. Either run `ollama pull nomic-embed-text`, or load it yourself in LM Studio (the **Developer** page, or
+  `lms load text-embedding-nomic-embed-text-v1.5`). FableChat never loads it there for you, because LM Studio would then
+  put your chat model away.

@@ -84,7 +84,7 @@ export function retrieveFactsForPrompt(
   const vectorFor = (id: number) => vectors?.get(id);
   const relevance = new Map<number, number>(all.map((f) => [
     f.id,
-    queryEmbedding
+    queryEmbedding && vectorFor(f.id) // a fact without a vector yet is matched by words
       ? embeddingRelevance(queryEmbedding, vectorFor(f.id))
       : contextWords.size === 0
         ? 0
@@ -212,7 +212,7 @@ export function retrieveEpisodesForPrompt(
   const scored = cards.map((card) => ({
     card,
     score: card.importance + (
-      queryEmbedding
+      queryEmbedding && vectorFor(card.id)
         ? embeddingRelevance(queryEmbedding, vectorFor(card.id))
         : contextWords.size === 0
           ? 0

@@ -1,4 +1,4 @@
-NEXT: Steps 1 to 4 done, and the recall half of step 5. Stop for review. Open: recall by meaning without the extra Ollama model (LM Studio could serve it), and tidying, not measured yet.
+NEXT: Steps 1 to 4 done, and the recall half of step 5, with matching by meaning through LM Studio. Stop for review; Ronan is holding pushes (nothing pushed since b3afbba). Open: tidying, not measured yet.
 
 # Group minds: the plan after Phase 2
 
@@ -187,6 +187,14 @@ In the built app with Qwen3 4B and 200 facts, "Do you ever wonder what it said, 
 Limits:
 
 - By words, nearly all of the gain is lines sharing a word with the fact (6 to 18 of 20). Lines that say it in other words did not improve (3 to 2), and the kept places can push such a fact out: June's being left at the altar was lost for one line that hinted at it.
-- By meaning needs `nomic-embed-text` in Ollama. The figures here used the same model served by LM Studio, which the app cannot use for this yet.
+- By meaning needs `nomic-embed-text`, in Ollama or loaded in LM Studio; see below.
 - One story, written by a model, with importance handed out by a fixed pattern.
 - Tidying (duplicates, small talk stored as facts) is not measured.
+
+### By meaning, through LM Studio
+
+- When Ollama has no `nomic-embed-text`, the app uses the same model in LM Studio, **only while it is already loaded there**. Measured: asking for it when it is not loaded makes LM Studio load it and unload the chat model it had loaded on demand, so every reply would wait for a reload. Loaded by hand it stays beside the chat model.
+- Memories written before the model was there get their vectors in the background after a reply. Until then they are matched by words. Before, they scored nothing as soon as the line itself had a vector.
+- In the built app with 200 facts and none embedded at first: 34 of 60 needed facts with the model loaded, 26 without.
+- Having vectors also turns on folding of repeated facts, which was already there for Ollama. None of the story's 200 different facts would be folded. Near-twins that differ only in a number or a date are ("owes Marcus 20 pounds", then "200 pounds"), and the newer one wins.
+- Still missed: "two-for-one on crab rolls, my treat?" did not bring back June's shellfish allergy.

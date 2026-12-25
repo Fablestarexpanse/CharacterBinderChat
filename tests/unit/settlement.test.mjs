@@ -26,7 +26,7 @@ function fixture(t, id, count = 1) {
   });
   const stub = { calls: 0, summary: "first", fail: false };
   t.mock.method(globalThis, "fetch", async (url) => {
-    if (url.includes("embed")) return new Response(null, { status: 503 });
+    if (/embed|api\/v0\/models/.test(url)) return new Response(null, { status: 503 });
     const { summary, fail } = stub;
     const index = stub.calls++;
     await stub.wait;

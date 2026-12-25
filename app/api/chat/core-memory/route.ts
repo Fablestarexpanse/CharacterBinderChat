@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { getStore } from "@/lib/db";
 import { embedText } from "@/lib/llm/embeddings";
+import { embedMissing } from "@/lib/server/embedMissing";
 import type { CoreMemory } from "@/lib/db/models";
 import { routeError, badRequest } from "@/lib/api/server";
 import type { CoreMemoryGetResponse } from "@/lib/api/dto";
@@ -28,9 +29,11 @@ export async function GET(req: NextRequest) {
   try {
     const store = getStore();
     const cm    = store.ensureCoreMemory(chatId, characterId, characterName);
-    // Semantic query vector for retrieval — null when Ollama embeddings are
+    // Semantic query vector for retrieval — null when embeddings are
     // unavailable, in which case ranking falls back to keyword overlap
     const queryVec   = context ? await embedText(context) : null;
+    // Memories from before the model was there get their vectors behind this reply
+    if (queryVec) void embedMissing(store, chatId);
     const knownFacts = retrieveFactsForPrompt(store, chatId, characterId, { limit: 20, context, queryEmbedding: queryVec });
     // Episodic layer: scenes remembered as events, and reflective insights.
     // Kept separate from facts because they read differently in the prompt.

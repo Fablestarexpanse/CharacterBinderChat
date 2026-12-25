@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { getStore } from "@/lib/db";
 import { routeError, badRequest } from "@/lib/api/server";
 import type { DrawerFact } from "@/lib/api/dto";
+import { factText } from "@/lib/server/embedMissing";
 import { embedText, vecToBuffer } from "@/lib/llm/embeddings";
 
 export const dynamic = "force-dynamic";
@@ -178,10 +179,10 @@ export async function PATCH(req: NextRequest) {
     }
 
     // The wording changed, so its vector is stale. Re-embed best-effort: with
-    // Ollama down the fact simply ranks lexically until it next comes back.
+    // no model there the fact simply ranks lexically until it next comes back.
     if (objectLiteral !== undefined || predicate !== undefined) {
       try {
-        const vec = await embedText(`${result.fact.predicate} ${result.fact.objectLiteral ?? ""}`);
+        const vec = await embedText(factText(result.fact));
         if (vec) store.setFactEmbedding(chatId, result.fact.id, vecToBuffer(vec));
       } catch { /* embeddings are optional infrastructure */ }
     }

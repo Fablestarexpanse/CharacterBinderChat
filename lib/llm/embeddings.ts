@@ -1,16 +1,16 @@
 // ─── Local embeddings ─────────────────────────────────────────────────────────
 // Semantic vectors for memory retrieval, from a local Ollama instance
-// (nomic-embed-text by default). Local-first: no cloud calls, no key.
+// (nomic-embed-text by default), or the same model loaded in LM Studio.
+// Local-first: no cloud calls, no key.
 //
-// Everything degrades gracefully: if Ollama is missing or the model isn't
-// pulled, callers get null and retrieval falls back to lexical overlap.
+// Everything degrades gracefully: if neither has the model, callers get null and retrieval falls back to lexical overlap.
 // Availability is cached briefly so a downed Ollama doesn't add latency to
 // every exchange.
 //
 // Vectors are L2-normalized at creation, so cosine similarity is a dot product.
 
 
-let unavailableUntil = 0;
+const unavailableUntil = new Map<unknown, number>();
 const RETRY_AFTER_MS = 60_000;
 
 function normalize(v: number[]): Float32Array {
@@ -22,38 +22,61 @@ function normalize(v: number[]): Float32Array {
   return out;
 }
 
+async function post(url: string, body: unknown): Promise<unknown> {
+  const res = await fetch(url, {
+    method:  "POST",
+    headers: { "Content-Type": "application/json" },
+    body:    JSON.stringify(body),
+    signal:  AbortSignal.timeout(4000),
+  });
+  if (!res.ok) throw new Error(`embed HTTP ${res.status}`);
+  return res.json();
+}
+
+const DEFAULT_MODEL = "nomic-embed-text";
+
+// Settings are read per call, not at import: a module constant snapshots whatever
+// the environment was when the module first loaded, which in dev is whenever a
+// hot reload happened to pull it in. getStore() reads FABLE_DB_PATH the same way.
+const ollamaModel = () => process.env.OLLAMA_EMBED_MODEL ?? DEFAULT_MODEL;
+
+async function fromOllama(texts: string[]): Promise<number[][] | undefined> {
+  const url = process.env.OLLAMA_EMBED_URL ?? "http://127.0.0.1:11434";
+  return ((await post(`${url}/api/embed`, { model: ollamaModel(), input: texts })) as { embeddings?: number[][] }).embeddings;
+}
+
+/**
+ * The same model in LM Studio, only while it is already loaded there. Asking for a
+ * model that is not loaded makes LM Studio load it and drop the one it loaded last,
+ * which is the chat model: every reply would wait for that to come back.
+ */
+async function fromLmStudio(texts: string[]): Promise<number[][] | undefined> {
+  // Vectors of different models cannot be compared, so not beside another Ollama model
+  if (!ollamaModel().startsWith(DEFAULT_MODEL)) return undefined;
+  const url = process.env.LMSTUDIO_EMBED_URL ?? "http://127.0.0.1:1234";
+  const res = await fetch(`${url}/api/v0/models`, { signal: AbortSignal.timeout(1000) });
+  if (!res.ok) return undefined;
+  const { data } = (await res.json()) as { data?: Array<{ id: string; state?: string }> };
+  const model = data?.find((m) => m.state === "loaded" && m.id.includes(DEFAULT_MODEL))?.id;
+  if (!model) return undefined;
+  return ((await post(`${url}/v1/embeddings`, { model, input: texts })) as { data?: Array<{ embedding: number[] }> }).data?.map((d) => d.embedding);
+}
+
 /**
  * Embed a batch of texts. Returns null (never throws) when embeddings are
  * unavailable — callers must treat null as "use the lexical fallback".
  */
 export async function embedTexts(texts: string[]): Promise<Float32Array[] | null> {
   if (texts.length === 0) return [];
-  if (Date.now() < unavailableUntil) return null;
-
-  // Read per call, not at import: a module constant snapshots whatever the
-  // environment was when the module first loaded, which in dev is whenever a
-  // hot reload happened to pull it in. getStore() reads FABLE_DB_PATH the same
-  // way.
-  const embedUrl   = process.env.OLLAMA_EMBED_URL ?? "http://127.0.0.1:11434";
-  const embedModel = process.env.OLLAMA_EMBED_MODEL ?? "nomic-embed-text";
-
-  try {
-    const res = await fetch(`${embedUrl}/api/embed`, {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({ model: embedModel, input: texts }),
-      signal:  AbortSignal.timeout(4000),
-    });
-    if (!res.ok) throw new Error(`embed HTTP ${res.status}`);
-    const data = (await res.json()) as { embeddings?: number[][] };
-    if (!Array.isArray(data.embeddings) || data.embeddings.length !== texts.length) {
-      throw new Error("embed response shape mismatch");
-    }
-    return data.embeddings.map(normalize);
-  } catch {
-    unavailableUntil = Date.now() + RETRY_AFTER_MS;
-    return null;
+  for (const source of [fromOllama, fromLmStudio]) {
+    if (Date.now() < (unavailableUntil.get(source) ?? 0)) continue;
+    try {
+      const vecs = await source(texts);
+      if (vecs?.length === texts.length) return vecs.map(normalize);
+    } catch { /* not there: the next one */ }
+    unavailableUntil.set(source, Date.now() + RETRY_AFTER_MS);
   }
+  return null;
 }
 
 export async function embedText(text: string): Promise<Float32Array | null> {

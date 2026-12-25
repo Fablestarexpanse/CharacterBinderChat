@@ -14,6 +14,7 @@ import { getStore } from "@/lib/db";
 import type { FableStore } from "@/lib/db/store";
 import { callLLM, parseLLMJson } from "@/lib/llm/callers";
 import { embedTexts, vecToBuffer } from "@/lib/llm/embeddings";
+import { factText } from "@/lib/server/embedMissing";
 import { syncStatsToCore, syncCommitmentsToCore } from "@/lib/server/coreMemory";
 import { isEntityType, isWritableStatName } from "@/lib/db/models";
 import type { StatName } from "@/lib/db/models";
@@ -249,7 +250,7 @@ function applyEmbeddings(
     const byId = new Map(store.queryAllLiveFacts(chatId).map((f) => [f.id, f]));
     const factTexts = writtenFacts.map((id) => {
       const f = byId.get(id);
-      return f ? `${f.subjectId} ${f.predicate} ${f.objectId ?? f.objectLiteral ?? ""}` : "";
+      return f ? factText(f) : "";
     });
     if (vectors.size) {
       const newIds = new Set(writtenFacts);
