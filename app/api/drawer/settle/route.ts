@@ -1,5 +1,5 @@
 import { parseMemoryTaskRequest, routeError, badRequest } from "@/lib/api/server";
-import { settleTurn, StaleTurn, MemoryModelError } from "@/lib/server/settlement";
+import { discardTurn, settleTurn, StaleTurn, MemoryModelError } from "@/lib/server/settlement";
 import type { MemorySource } from "@/lib/types";
 
 export async function POST(req: Request) {
@@ -25,5 +25,18 @@ export async function POST(req: Request) {
     if (err instanceof MemoryModelError) return Response.json({ ok: false, error: err.message }, { status: 502 });
     if (err instanceof StaleTurn) return Response.json({ ok: false, error: err.message }, { status: 409 });
     return routeError("[drawer/settle]", err);
+  }
+}
+
+/** Body: { chatId, messageId }. A thrown-away reply: forget what was read from it. */
+export async function DELETE(req: Request) {
+  try {
+    const body = await req.json();
+    if (typeof body?.chatId !== "string" || !body.chatId || typeof body.messageId !== "string" || !body.messageId) {
+      return badRequest("chatId and messageId are required");
+    }
+    return Response.json({ ok: true, undone: discardTurn(body.chatId, body.messageId) });
+  } catch (err) {
+    return routeError("[drawer/settle DELETE]", err);
   }
 }

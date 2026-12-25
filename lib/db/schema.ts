@@ -103,12 +103,16 @@ CREATE TABLE IF NOT EXISTS core_memory (
   PRIMARY KEY (chat_id, character_id)
 );
 
--- Completed memory turns store a revision digest, never a second transcript.
+-- Completed memory turns store a digest of the lines they read, never a second
+-- transcript. lines: JSON ids of those lines. undo: the rows the turn changed (see
+-- lib/db/turnUndo.ts), kept for the newest turns only.
 CREATE TABLE IF NOT EXISTS memory_receipts (
   chat_id TEXT NOT NULL,
   message_id TEXT NOT NULL,
   revision TEXT NOT NULL,
   predecessor TEXT NOT NULL,
+  lines TEXT,
+  undo TEXT,
   UNIQUE (chat_id, predecessor),
   PRIMARY KEY (chat_id, message_id)
 );

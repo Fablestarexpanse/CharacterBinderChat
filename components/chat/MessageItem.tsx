@@ -8,7 +8,7 @@ import { useFableStore } from "@/lib/store";
 import { callLength } from "@/lib/chat/channel";
 import { useUiStore } from "@/lib/store/ui";
 import { branchChat } from "@/lib/chat/branch";
-import { regenerateLastReply } from "@/lib/chat/generation";
+import { regenerateLastReply, rereadAfterEdit } from "@/lib/chat/generation";
 import { generateSceneImage } from "@/lib/chat/imageGen";
 import { ImageCard } from "@/components/chat/ImageCard";
 import { ComicPageCard } from "@/components/chat/ComicPageCard";
@@ -78,6 +78,7 @@ export function MessageItem({ message }: MessageItemProps) {
     const next = draft.trim();
     if (next && next !== message.content) {
       updateMessageContent(message.chatId, message.id, next);
+      rereadAfterEdit(message.chatId, message.id);
     }
     setEditing(false);
   };

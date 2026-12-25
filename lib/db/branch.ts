@@ -4,19 +4,26 @@
 // ten exchanges back would remember things that have not happened in its story.
 //
 // What is point-in-time and how:
-//   • facts, entities, cards, commitments carry timestamps, so they are filtered
-//     by a cutoff. A fact superseded only AFTER the cutoff is restored to
+//   • facts, entities, cards and commitments are filtered by the snapshot's
+//     marks: the highest row ids that existed then, which stay exact when two
+//     turns land in one second. Older snapshots have no marks, so their
+//     timestamps are used as the cutoff instead. A fact superseded only AFTER the cutoff is restored to
 //     current, because in the branch the thing that replaced it never occurred.
 //   • relationship stats and core memory are current-state only, so they come
 //     from the memory_snapshots row saved when that message's extraction
-//     finished. Branches from before snapshots existed (or from a message whose
+//     finished. Branching from the latest message copies the live values, so
+//     changes made by hand since are kept. Branches from before snapshots existed (or from a message whose
 //     extraction never finished) fall back to the live values and are reported
 //     as `approximate` so the UI can say so instead of implying exactness.
+//     A branch from before anything was remembered starts fresh.
+//   • receipts of the kept turns come along with their undo journal, so the
+//     branch neither reads those lines again nor is stuck with the last of them.
 //
 // Memory is otherwise chat-scoped and never carries over implicitly — this, like
 // transferMemory, is an explicit user action.
 
 import type { Database as DB } from "better-sqlite3";
+import { remapChanges, type TurnChange } from "./turnUndo";
 
 const now = () => Math.floor(Date.now() / 1000);
 
@@ -26,9 +33,12 @@ interface SnapshotData {
     observer_id: string; target_id: string; stat_name: string; value: number;
     decay_rate: number; rupture_recovery: number; last_updated: number;
   }>;
+  /** What existed at that moment. Absent on snapshots saved before marks were. */
+  marks?: { fact: number; card: number; commitment: number; open: number[]; entities: string[] };
 }
 
 export function saveMemorySnapshot(db: DB, chatId: string, messageId: string): void {
+  const top = (table: string) => db.prepare(`SELECT COALESCE(MAX(id), 0) FROM ${table} WHERE chat_id = ?`).pluck().get(chatId) as number;
   const data: SnapshotData = {
     core: db.prepare("SELECT character_id, data, version, updated_at FROM core_memory WHERE chat_id = ?")
       .all(chatId) as SnapshotData["core"],
@@ -36,6 +46,11 @@ export function saveMemorySnapshot(db: DB, chatId: string, messageId: string): v
       `SELECT observer_id, target_id, stat_name, value, decay_rate, rupture_recovery, last_updated
          FROM relationship_stats WHERE chat_id = ?`
     ).all(chatId) as SnapshotData["stats"],
+    marks: {
+      fact: top("facts"), card: top("memory_cards"), commitment: top("commitments"),
+      open: db.prepare("SELECT id FROM commitments WHERE chat_id = ? AND status = 'active'").pluck().all(chatId) as number[],
+      entities: db.prepare("SELECT id FROM entities WHERE chat_id = ?").pluck().all(chatId) as string[],
+    },
   };
   db.prepare(
     "INSERT OR REPLACE INTO memory_snapshots (chat_id, message_id, created_at, data) VALUES (?, ?, ?, ?)"
@@ -67,10 +82,10 @@ export function branchMemory(db: DB, input: BranchMemoryInput): BranchMemoryResu
   const { fromChatId, toChatId, keptMessageIds, fallbackCutoff, messageIdMap } = input;
   const result: BranchMemoryResult = { entities: 0, facts: 0, stats: 0, cards: 0, commitments: 0, approximate: false };
 
-  // Latest snapshot among the kept messages
+  // Latest snapshot among the kept messages. Not for the latest message: that is now
   const findSnap = db.prepare("SELECT created_at, data FROM memory_snapshots WHERE chat_id = ? AND message_id = ?");
   let snap: { created_at: number; data: SnapshotData } | null = null;
-  for (let i = keptMessageIds.length - 1; i >= 0 && !snap; i--) {
+  for (let i = keptMessageIds.length - 1; fallbackCutoff !== null && i >= 0 && !snap; i--) {
     const row = findSnap.get(fromChatId, keptMessageIds[i]) as { created_at: number; data: string } | undefined;
     if (row) {
       try { snap = { created_at: row.created_at, data: JSON.parse(row.data) as SnapshotData }; }
@@ -79,14 +94,16 @@ export function branchMemory(db: DB, input: BranchMemoryInput): BranchMemoryResu
   }
 
   const cutoff = snap ? snap.created_at : fallbackCutoff;
-  result.approximate = !snap && fallbackCutoff !== null;
   const limit = cutoff ?? Number.MAX_SAFE_INTEGER;
+  const marks = snap?.data.marks;
+  /** Rows of a table that existed at the branch point. */
+  const existing = (table: string, dated: string, mark?: number) => db
+    .prepare(`SELECT * FROM ${table} WHERE chat_id = ? AND ${mark === undefined ? dated : "id"} <= ? ORDER BY id`)
+    .all(fromChatId, mark ?? limit) as Array<Record<string, unknown> & { id: number }>;
 
   const tx = db.transaction(() => {
     // ── Facts: ingested by the cutoff, supersession restored when the superseder is dropped
-    const facts = db
-      .prepare("SELECT * FROM facts WHERE chat_id = ? AND t_ingested <= ? ORDER BY id")
-      .all(fromChatId, limit) as Array<Record<string, unknown> & { id: number; superseded_by: number | null; t_valid_end: number | null }>;
+    const facts = existing("facts", "t_ingested", marks?.fact) as Array<Record<string, unknown> & { id: number; superseded_by: number | null; t_valid_end: number | null }>;
     const kept = new Set(facts.map((f) => f.id));
 
     // ── Entities: those by the cutoff, plus any a copied fact points at (FK)
@@ -95,9 +112,8 @@ export function branchMemory(db: DB, input: BranchMemoryInput): BranchMemoryResu
       needed.add(f.subject_id as string);
       if (f.object_id) needed.add(f.object_id as string);
     }
-    const commitments = (db
-      .prepare("SELECT * FROM commitments WHERE chat_id = ? AND created_at <= ? ORDER BY id")
-      .all(fromChatId, limit)) as Array<Record<string, unknown>>;
+    const commitments = existing("commitments", "created_at", marks?.commitment);
+    const cards = existing("memory_cards", "created_at", marks?.card);
     for (const c of commitments) {
       needed.add(c.promisor_id as string);
       if (c.promisee_id) needed.add(c.promisee_id as string);
@@ -109,7 +125,7 @@ export function branchMemory(db: DB, input: BranchMemoryInput): BranchMemoryResu
       "INSERT INTO entities (chat_id, id, type, name, description, created_at) VALUES (?, ?, ?, ?, ?, ?)"
     );
     for (const e of entities) {
-      if (e.created_at <= limit || needed.has(e.id)) {
+      if ((marks ? marks.entities.includes(e.id) : e.created_at <= limit) || needed.has(e.id)) {
         insEntity.run(toChatId, e.id, e.type, e.name, e.description, e.created_at);
         result.entities++;
       }
@@ -146,12 +162,15 @@ export function branchMemory(db: DB, input: BranchMemoryInput): BranchMemoryResu
       `INSERT INTO commitments (chat_id, promisor_id, promisee_id, description, status, created_at, resolved_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`
     );
+    const commitmentIds = new Map<number, number>();
     for (const c of commitments) {
-      const lateResolved = c.resolved_at !== null && (c.resolved_at as number) > limit;
-      insCommit.run(
+      const lateResolved = c.resolved_at !== null &&
+        (marks ? marks.open.includes(c.id) : (c.resolved_at as number) > limit);
+      const info = insCommit.run(
         toChatId, c.promisor_id, c.promisee_id, c.description,
         lateResolved ? "active" : c.status, c.created_at, lateResolved ? null : c.resolved_at,
       );
+      commitmentIds.set(c.id, info.lastInsertRowid as number);
       result.commitments++;
     }
 
@@ -160,24 +179,28 @@ export function branchMemory(db: DB, input: BranchMemoryInput): BranchMemoryResu
       `INSERT INTO memory_cards (chat_id, title, content, tags, entity_ids, importance, embedding, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
-    for (const c of db
-      .prepare("SELECT * FROM memory_cards WHERE chat_id = ? AND created_at <= ? ORDER BY id")
-      .all(fromChatId, limit) as Array<Record<string, unknown>>) {
-      insCard.run(toChatId, c.title, c.content, c.tags, c.entity_ids, c.importance, c.embedding, c.created_at, c.updated_at);
+    const cardIds = new Map<number, number>();
+    for (const c of cards) {
+      const info = insCard.run(toChatId, c.title, c.content, c.tags, c.entity_ids, c.importance, c.embedding, c.created_at, c.updated_at);
+      cardIds.set(c.id, info.lastInsertRowid as number);
       result.cards++;
     }
 
-    // ── Stats and core memory: snapshot if there is one, else live
+    // ── Stats and core memory: snapshot if there is one, else live. When nothing
+    // was remembered yet, only what already stood then: live values are the future
+    const fresh = !snap && fallbackCutoff !== null && !facts.length && !commitments.length && !cards.length;
+    const asOf = fresh ? limit : Number.MAX_SAFE_INTEGER;
+    result.approximate = !snap && !fresh && fallbackCutoff !== null;
     const core = snap
       ? snap.data.core
-      : db.prepare("SELECT character_id, data, version, updated_at FROM core_memory WHERE chat_id = ?")
-          .all(fromChatId) as SnapshotData["core"];
+      : db.prepare("SELECT character_id, data, version, updated_at FROM core_memory WHERE chat_id = ? AND updated_at <= ?")
+          .all(fromChatId, asOf) as SnapshotData["core"];
     const stats = snap
       ? snap.data.stats
       : db.prepare(
           `SELECT observer_id, target_id, stat_name, value, decay_rate, rupture_recovery, last_updated
-             FROM relationship_stats WHERE chat_id = ?`
-        ).all(fromChatId) as SnapshotData["stats"];
+             FROM relationship_stats WHERE chat_id = ? AND last_updated <= ?`
+        ).all(fromChatId, asOf) as SnapshotData["stats"];
 
     const insCore = db.prepare(
       "INSERT INTO core_memory (chat_id, character_id, data, version, updated_at) VALUES (?, ?, ?, ?, ?)"
@@ -196,13 +219,39 @@ export function branchMemory(db: DB, input: BranchMemoryInput): BranchMemoryResu
 
     // The branch inherits the snapshots of the messages it kept, re-keyed to
     // their new ids, so branching the branch from an earlier point stays exact.
-    const copySnap = db.prepare(
-      `INSERT OR REPLACE INTO memory_snapshots (chat_id, message_id, created_at, data)
-       SELECT ?, ?, created_at, data FROM memory_snapshots WHERE chat_id = ? AND message_id = ?`
-    );
+    // Marks are row ids, so they become the copies' ids.
+    const mapped = (ids: Map<number, number>, top: number) =>
+      [...ids].reduce((max, [from, to]) => (from <= top ? Math.max(max, to) : max), 0);
+    const putSnap = db.prepare("INSERT OR REPLACE INTO memory_snapshots (chat_id, message_id, created_at, data) VALUES (?, ?, ?, ?)");
     for (const oldId of keptMessageIds) {
       const newId = messageIdMap[oldId];
-      if (newId) copySnap.run(toChatId, newId, fromChatId, oldId);
+      const row = newId && findSnap.get(fromChatId, oldId) as { created_at: number; data: string } | undefined;
+      if (!row) continue;
+      let text = row.data;
+      try {
+        const data = JSON.parse(text) as SnapshotData;
+        const m = data.marks;
+        if (m) {
+          data.marks = { ...m, fact: mapped(idMap, m.fact), card: mapped(cardIds, m.card), commitment: mapped(commitmentIds, m.commitment),
+            open: m.open.flatMap((id) => commitmentIds.get(id) ?? []) };
+          text = JSON.stringify(data);
+        }
+      } catch { /* unreadable snapshot: copied as it is, and treated as absent */ }
+      putSnap.run(toChatId, newId, row.created_at, text);
+    }
+
+    const putReceipt = db.prepare(
+      "INSERT INTO memory_receipts (chat_id, message_id, revision, predecessor, lines, undo) VALUES (?, ?, ?, ?, ?, ?)"
+    );
+    for (const r of db.prepare("SELECT * FROM memory_receipts WHERE chat_id = ? ORDER BY rowid").all(fromChatId) as Array<
+      { message_id: string; revision: string; predecessor: string; lines: string | null; undo: string | null }>) {
+      const newId = messageIdMap[r.message_id];
+      if (!newId) continue;
+      const lines = r.lines && (JSON.parse(r.lines) as string[]).map((id) => messageIdMap[id] ?? id);
+      const undo = r.undo && remapChanges(JSON.parse(r.undo) as TurnChange[],
+        { facts: idMap, commitments: commitmentIds, memory_cards: cardIds });
+      putReceipt.run(toChatId, newId, r.revision, messageIdMap[r.predecessor] ?? r.predecessor,
+        lines && JSON.stringify(lines), undo && JSON.stringify(undo));
     }
   });
   tx();

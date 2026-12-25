@@ -454,13 +454,49 @@ export async function regenerateLastReply(chatId: string): Promise<void> {
   let speaker: string | undefined;
   if (last.role === "assistant" && !last.imageJobId) {
     speaker = last.characterId; // groups: regenerate as the same speaker
-    // A discarded take must leave no trace in memory — drop its pending
-    // extraction rather than letting the re-rolled version stack a second
-    // round of facts and stat deltas on top of it.
-    cancelPendingExtraction(last.id);
+    // A discarded take must leave no trace in memory. Usually it is still
+    // pending and simply dropped. If it already settled, take that back before
+    // the new reply is written, or the new reply would remember the old one.
+    const unread = cancelPendingExtraction(last.id);
     store.removeMessage(chatId, last.id);
+    if (!unread && !last.error) {
+      store.setIsGenerating(true); // no second press while this is awaited
+      await forgetReply(chatId, last.id);
+      store.setIsGenerating(false);
+    }
   }
   await generateAssistantReply(chatId, speaker);
+}
+
+async function forgetReply(chatId: string, messageId: string): Promise<void> {
+  const { setLastExtractionError, bumpExtraction } = useFableStore.getState();
+  try {
+    await getJson("/api/drawer/settle", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chatId, messageId }),
+      signal: AbortSignal.timeout(5000),
+    });
+    bumpExtraction();
+  } catch (err) {
+    // Not fatal: the next reply to settle notices the missing line and takes it back then
+    setLastExtractionError(`memory of the discarded reply: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+/**
+ * Read the newest exchange again after one of its lines was edited. The server
+ * takes back what the old wording left. Nothing to do while that reply is still
+ * pending (it is read as it stands when it settles), and an edit further back
+ * leaves memory alone, since later turns were built on it.
+ */
+export function rereadAfterEdit(chatId: string, messageId: string): void {
+  if (pending?.chatId === chatId) return;
+  const lines = useFableStore.getState().chats.find((c) => c.id === chatId)?.messages ?? [];
+  const at = lines.findIndex((m) => m.id === messageId);
+  if (at === -1 || lines[at].error || lines[at].imageJobId) return;
+  const replies = lines.slice(at).filter((m) => m.role === "assistant" && !m.error && !m.imageJobId);
+  if (replies.length === 1) runExtraction(chatId, replies[0].characterId, replies[0].id, true);
 }
 
 // ─── Deferred extraction ──────────────────────────────────────────────────────
@@ -522,7 +558,7 @@ function cancelPendingExtraction(messageId?: string): boolean {
 /** Per-chat skip bookkeeping for the extraction gate. */
 const gates = new Map<string, ReturnType<typeof createGate>>();
 
-function runExtraction(chatId: string, speakerId: string | undefined, messageId: string): void {
+function runExtraction(chatId: string, speakerId: string | undefined, messageId: string, edited = false): void {
   // Read current store state directly rather than a stale snapshot — the
   // assistant's completed reply is only present in the live store state.
   const {
@@ -539,8 +575,9 @@ function runExtraction(chatId: string, speakerId: string | undefined, messageId:
   const personaId = roster ? roster.personaId : activePersonaId;
   const persona = personas.find(p => p.id === personaId);
 
-  // Apply the optional gate only to the exchange being settled.
-  {
+  // Apply the optional gate only to the exchange being settled. Never to an edit:
+  // skipping it would leave the old wording remembered.
+  if (!edited) {
     const lastAssistant = [...real].reverse().find((m) => m.role === "assistant");
     const lastUser = [...real].reverse().find((m) => m.role === "user");
     let gate = gates.get(chatId);

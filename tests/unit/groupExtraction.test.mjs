@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 process.env.FABLE_DB_PATH = ":memory:";
 globalThis.window = { localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
 const { useFableStore: store } = await import("../../lib/store/index.ts");
-const { generateAssistantReply, flushPendingExtraction, regenerateLastReply, nextSpeakerId } =
+const { generateAssistantReply, flushPendingExtraction, regenerateLastReply, rereadAfterEdit, nextSpeakerId } =
   await import("../../lib/chat/generation.ts");
 const { extractMemory } = await import("../../lib/server/memoryExtractor.ts");
 const { getStore } = await import("../../lib/db/index.ts");
@@ -125,4 +125,40 @@ test("an unsynced edit aborts the ongoing request while unrelated appends do not
   assert.equal(signal.aborted, false);
   state().updateMessageContent("edit", chat().messages[0].id, "Changed.");
   assert.equal(signal.aborted, true);
+});
+
+test("regenerating a settled reply forgets it before the new one is written; a pending one needs no request", async t => {
+  scene(t, "reroll", null);
+  const sent = () => globalThis.fetch.mock.calls.map(c => `${c.arguments[1]?.method ?? "GET"} ${c.arguments[0].replace(/^http.*\/\/[^/]+/, "")}`);
+  await generateAssistantReply("reroll");
+  await regenerateLastReply("reroll");
+  assert.ok(!sent().includes("DELETE /api/drawer/settle"));
+  flushPendingExtraction();
+  const old = chat().messages.at(-1).id;
+  const from = sent().length;
+  const job = regenerateLastReply("reroll");
+  assert.equal(state().isGenerating, true, "a second press is refused while memory is taken back");
+  await job;
+  const after = sent().slice(from);
+  assert.ok(after.indexOf("DELETE /api/drawer/settle") >= 0);
+  assert.ok(after.indexOf("DELETE /api/drawer/settle") < after.indexOf("POST /api/chat"));
+  const del = globalThis.fetch.mock.calls.find(c => c.arguments[1]?.method === "DELETE");
+  assert.deepEqual(JSON.parse(del.arguments[1].body), { chatId: "reroll", messageId: old });
+});
+
+test("editing the newest settled exchange reads it again; pending and older lines do not", async t => {
+  const tasks = scene(t, "reread", null);
+  await generateAssistantReply("reread");
+  const [user, reply] = chat().messages;
+  rereadAfterEdit("reread", user.id);
+  assert.equal(tasks.length, 0, "still pending: read when it settles");
+  flushPendingExtraction();
+  state().updateMessageContent("reread", user.id, "Changed.");
+  rereadAfterEdit("reread", user.id);
+  assert.deepEqual(tasks.map(x => [x.source.messageId, x.messages[0].content]), [[reply.id, secret], [reply.id, "Changed."]]);
+  state().addMessage("reread", { chatId: "reread", role: "user", content: "Next" });
+  await generateAssistantReply("reread");
+  flushPendingExtraction();
+  rereadAfterEdit("reread", user.id);
+  assert.equal(tasks.length, 3, "an older edit leaves memory alone");
 });

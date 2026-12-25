@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { settledWindow } from "@/lib/chat/attendance";
 import { getStore } from "@/lib/db";
-import type { FableStore } from "@/lib/db/store";
-import type { MemoryTaskRequest, MemorySource } from "@/lib/types";
+import type { FableStore, MemoryTurn } from "@/lib/db/store";
+import type { MemoryTaskRequest, MemorySource, Message } from "@/lib/types";
 import { withBackground } from "./backgroundModel";
 import { prepareExtraction } from "./memoryExtractor";
 import { prepareRewrite } from "./memoryRewriter";
@@ -11,6 +11,9 @@ import { prepareEpisode } from "./episodeWriter";
 
 type Turn = MemoryTaskRequest & { source: MemorySource };
 const queues = new Map<string, Promise<void>>();
+// Replies thrown away while they may still be being read. Message ids are never
+// reused. Keyed by store because a restored backup may bring one back.
+const discarded = new WeakMap<FableStore, Set<string>>();
 
 export class MemoryModelError extends Error {}
 
@@ -41,41 +44,68 @@ function matches(store: FableStore, task: Turn) {
   });
 }
 
+/** What a turn was read from. Ids are left out so a branch's copy keeps its digest. */
+function digest(lines: Message[]): string {
+  return createHash("sha256").update(JSON.stringify(
+    lines.map(m => [m.role, m.characterId ?? null, m.channel ?? "scene", m.content])
+  )).digest("hex");
+}
+
+/** Does the saved chat still say what this turn was read from? Receipts older than the journal cannot tell. */
+function intact(store: FableStore, chatId: string, turn: MemoryTurn): boolean {
+  const byId = new Map(store.memoryChat(chatId)?.messages.map(m => [m.id, m]));
+  const lines = turn.lines?.flatMap(id => byId.get(id) ?? []);
+  return !!lines && lines.length === turn.lines!.length && digest(lines) === turn.revision;
+}
+
+/** Forget a reply that was thrown away. False when it left nothing that can be undone. */
+export function discardTurn(chatId: string, messageId: string): boolean {
+  const store = getStore();
+  if (!discarded.has(store)) discarded.set(store, new Set());
+  discarded.get(store)!.add(messageId);
+  return store.undoLastTurn(chatId, messageId);
+}
+
 async function run(task: Turn, signal?: AbortSignal) {
   const store = getStore();
   const { chatId, characterId, source } = task;
   const { messageId, exchanges } = source;
-  const revision = createHash("sha256").update(JSON.stringify([
-    source.lines, source.personaId, exchanges, characterId, task.participants?.map(p => p.id),
-    task.messages.map(m => [m.role, m.content]),
-  ])).digest("hex");
+  const current = () => !signal?.aborted && store === getStore() &&
+    !discarded.get(store)?.has(messageId) && matches(store, task);
 
   // Give the existing browser-wins sync a bounded chance to save a just-finished reply.
   for (let i = 0; signal && i < 25 && !matches(store, task); i++) {
     await sleep(250, undefined, { signal });
   }
-  const check = () => {
-    if (signal?.aborted || store !== getStore() || !matches(store, task)) throw new StaleTurn();
-    const receipt = store.memoryReceipt(chatId, messageId);
-    if (receipt && receipt !== revision) throw new StaleTurn();
-    if (receipt) return false;
-    if (store.hasSettledPosition(chatId, messageId)) {
-      throw new StaleTurn("This turn already settled. Memory from the previous reply remains. No second update was applied.");
-    }
-    if (store.hasLaterMemory(chatId, messageId)) throw new StaleTurn();
-    return true;
-  };
-  if (!check()) return;
+  if (!current()) throw new StaleTurn();
+  // Already read, and what it read has not changed: a retry has nothing to do.
+  const receipt = store.memoryReceipt(chatId, messageId);
+  if (receipt && intact(store, chatId, receipt)) return;
   // Resolve the local backend inside the queue. Model startup must never
   // let a later turn overtake an earlier one or run on an already accepted retry.
   const backend = await withBackground(task);
   if (backend instanceof Response) throw new MemoryModelError((await backend.json()).error);
-  if (signal?.aborted || store !== getStore() || !matches(store, task)) throw new StaleTurn();
+  if (!current()) throw new StaleTurn();
+
+  // Take back the newest turns whose lines were since edited or removed. Those
+  // lines then have no receipt, so this turn reads them afresh. An older edit is
+  // left alone: undoing it would mean replaying everything that followed.
+  for (let last = store.lastTurn(chatId); last && !intact(store, chatId, last); last = store.lastTurn(chatId)) {
+    if (!store.undoLastTurn(chatId, last.messageId)) break;
+  }
+  const check = () => {
+    if (!current() || store.memoryReceipt(chatId, messageId) || store.hasLaterMemory(chatId, messageId)) throw new StaleTurn();
+    if (store.hasSettledPosition(chatId, messageId)) {
+      throw new StaleTurn("This turn already settled. Memory from the previous reply remains. No second update was applied.");
+    }
+  };
+  check();
   const characterName = task.characterName ?? characterId;
   const core = store.ensureCoreMemory(chatId, characterId, characterName);
   // A skipped exchange is still evidence. Only mark lines through the
   // last receipt as context, leaving the episode and core windows intact.
   const contextCount = source.lines.findLastIndex(([id]) => store.memoryReceipt(chatId, id)) + 1;
+  const evidence = settledWindow(store.memoryChat(chatId)!, messageId)!.messages.slice(contextCount);
   const plans = await Promise.all([
     prepareExtraction(backend, contextCount),
     prepareRewrite({ ...backend, characterName, recentMessages: task.messages }),
@@ -86,8 +116,9 @@ async function run(task: Turn, signal?: AbortSignal) {
     if (!plan.ok) throw new MemoryModelError(plan.error);
     return plan.apply;
   });
-  store.commitMemoryTurn(chatId, messageId, revision, () => {
-    if (!check() || store.getCoreMemory(chatId, characterId)?.version !== core.version) throw new StaleTurn();
+  store.commitMemoryTurn(chatId, messageId, digest(evidence), evidence.map(m => m.id), () => {
+    check();
+    if (store.getCoreMemory(chatId, characterId)?.version !== core.version) throw new StaleTurn();
     for (const write of writes) write();
   });
 }

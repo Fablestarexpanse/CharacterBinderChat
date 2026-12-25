@@ -19,6 +19,7 @@ import {
   type AppStatePatchInput,
 } from "./appState";
 import { listMemorySources, transferMemory } from "./transfer";
+import { memoryImage, turnChanges, undoChanges, type TurnChange } from "./turnUndo";
 import { saveMemorySnapshot, branchMemory, type BranchMemoryInput } from "./branch";
 import type {
   DbEntity,
@@ -48,6 +49,12 @@ function now(): number {
 }
 
 // ─── FableStore ───────────────────────────────────────────────────────────────
+
+/** What one settled turn read: `revision` is a digest of `lines`. Null lines: settled before these were kept. */
+export interface MemoryTurn { messageId: string; revision: string; lines: string[] | null }
+
+/** How many of a chat's newest memory turns can still be taken back. */
+const UNDO_TURNS = 20;
 
 export class FableStore {
   private db: DB;
@@ -105,6 +112,9 @@ export class FableStore {
     // extraction cannot supersede it
     addCol("facts", "pinned", "pinned INTEGER NOT NULL DEFAULT 0");
     addCol("facts", "locked", "locked INTEGER NOT NULL DEFAULT 0");
+    // What a settled turn read and changed, so it can be taken back
+    addCol("memory_receipts", "lines", "lines TEXT");
+    addCol("memory_receipts", "undo",  "undo TEXT");
     // Revision that last wrote each app row (see app_tombstones in the schema)
     for (const t of ["app_characters", "app_chats", "app_personas", "app_lorebooks", "app_scenarios", "app_openers", "app_presets"]) {
       addCol(t, "rev", "rev INTEGER NOT NULL DEFAULT 0");
@@ -1084,18 +1094,50 @@ export class FableStore {
       .get(chatId, this.memoryPredecessor(chatId, messageId));
   }
 
-  memoryReceipt(chatId: string, messageId: string): string | undefined {
-    return this.db.prepare("SELECT revision FROM memory_receipts WHERE chat_id = ? AND message_id = ?")
-      .pluck().get(chatId, messageId) as string | undefined;
+  memoryReceipt(chatId: string, messageId: string): MemoryTurn | undefined {
+    return this._turn("AND message_id = ?", chatId, messageId);
+  }
+
+  /** The newest settled turn. */
+  lastTurn(chatId: string): MemoryTurn | undefined {
+    return this._turn("ORDER BY rowid DESC LIMIT 1", chatId);
+  }
+
+  private _turn(which: string, ...args: string[]): MemoryTurn | undefined {
+    const row = this.db.prepare(`SELECT message_id, revision, lines FROM memory_receipts WHERE chat_id = ? ${which}`)
+      .get(...args) as { message_id: string; revision: string; lines: string | null } | undefined;
+    return row && { messageId: row.message_id, revision: row.revision, lines: row.lines ? JSON.parse(row.lines) as string[] : null };
+  }
+
+  /** Take back the newest settled turn, if it is this one. See lib/db/turnUndo.ts. */
+  undoLastTurn(chatId: string, messageId: string): boolean {
+    return this.db.transaction(() => {
+      if (this.lastTurn(chatId)?.messageId !== messageId) return false;
+      const undo = this.db.prepare("SELECT undo FROM memory_receipts WHERE chat_id = ? AND message_id = ?")
+        .pluck().get(chatId, messageId) as string | null;
+      if (!undo) return false; // settled before turns kept a journal, or too long ago
+      undoChanges(this.db, chatId, JSON.parse(undo) as TurnChange[]);
+      for (const t of ["memory_receipts", "memory_snapshots"]) {
+        this.db.prepare(`DELETE FROM ${t} WHERE chat_id = ? AND message_id = ?`).run(chatId, messageId);
+      }
+      return true;
+    }).immediate();
   }
 
   /** Only synchronous work belongs here. The receipt and snapshot must outlive exactly the same writes. */
-  commitMemoryTurn(chatId: string, messageId: string, revision: string, apply: () => void) {
+  commitMemoryTurn(chatId: string, messageId: string, revision: string, lines: string[], apply: () => void) {
     this.db.transaction(() => {
+      const before = memoryImage(this.db, chatId);
       apply();
+      const undo = turnChanges(before, memoryImage(this.db, chatId));
       this.saveMemorySnapshot(chatId, messageId);
-      this.db.prepare("INSERT INTO memory_receipts (chat_id, message_id, revision, predecessor) VALUES (?, ?, ?, ?)")
-        .run(chatId, messageId, revision, this.memoryPredecessor(chatId, messageId));
+      this.db.prepare("INSERT INTO memory_receipts (chat_id, message_id, revision, predecessor, lines, undo) VALUES (?, ?, ?, ?, ?, ?)")
+        .run(chatId, messageId, revision, this.memoryPredecessor(chatId, messageId), JSON.stringify(lines), JSON.stringify(undo));
+      // Only the newest turns can be taken back, so older journals are dead weight
+      this.db.prepare(
+        `UPDATE memory_receipts SET undo = NULL WHERE chat_id = ? AND undo IS NOT NULL AND rowid NOT IN
+           (SELECT rowid FROM memory_receipts WHERE chat_id = ? ORDER BY rowid DESC LIMIT ?)`
+      ).run(chatId, chatId, UNDO_TURNS);
     }).immediate();
   }
 

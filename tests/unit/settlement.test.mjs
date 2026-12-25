@@ -160,15 +160,16 @@ test("manual core edits during the model call win and block all generated change
   assert.equal(getStore().getCoreMemory("manual", "june").data.narrative_summary, "Edited by player");
 });
 
-test("a new take in an already settled position cannot stack a second delta", async t => {
+test("a new take replaces the memory of the take before it instead of stacking on it", async t => {
   const { task, messages, save, trust, stub } = fixture(t, "reroll", 2);
   await settleTurn(task());
   messages[1].id = "replacement";
   messages[1].content = "A different take";
   save();
-  await assert.rejects(settleTurn(task()), /already settled/i);
+  await settleTurn(task());
   assert.equal(trust(), 4);
-  assert.equal(stub.calls, 2);
+  assert.equal(stub.calls, 4);
+  assert.equal(getStore().listAllCommitments("reroll", "active").length, 1);
 });
 
 test("the actual group settlement checks speaker attribution before calling either model", async t => {

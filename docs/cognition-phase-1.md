@@ -1,4 +1,4 @@
-NEXT: Run node --import ./tests/unit/loader.mjs --test tests/unit/settlement.test.mjs tests/unit/groupExtraction.test.mjs. Stop for review. Next proposed checkpoint covers invalidation after commit and exact branch cutoffs.
+NEXT: Phase 1 is complete (A, B, C). Stop for review. Then Phase 2, visibility before release (docs/cognition-gate-a.md, checkpoint 2). Before real chats: try 1C once with a real memory model, since every run so far used stand-in replies.
 
 # Phase 1 · group attendance at settlement
 
@@ -50,3 +50,37 @@ Only the new automatic settlement path provides these guarantees. Standalone wri
 
 Before release, test explicit invalidation of committed effects, branch and transfer handling of receipts, same-second branch cutoffs, restore and rollback. Old readers ignore the additive table and can double-apply effects. Rehearse on a verified copy before using real data. Existing group prompt leaks remain a Phase 2 issue. The Gate A local probe assumes separate HTTP tasks and is historical. Use the tracked tests above for the new client.
 Final npm.cmd test result 628 passed, 0 failures, 2 unchanged skips (python3 and sibling fable_drawer2 absent). npm.cmd run eval:gate replayed 499 exchanges, 312 productive, zero skipped. npm.cmd run typecheck and npm.cmd run lint exited 0.
+
+## Phase 1C · taking memory back, exact branches
+
+Picked up by Claude from 12e0d26 on 24 December 2026. Where this section differs from "Limits and rollback" above, this one is current.
+
+### What changed
+
+- Each settled turn keeps, on its receipt, the ids and a digest of the lines it read (`lines`, `revision`) and a journal of the rows it changed (`undo`, `lib/db/turnUndo.ts`). The newest 20 turns of a chat keep a journal.
+- Regenerating a reply that already settled takes its memory back BEFORE the new reply is written (`DELETE /api/drawer/settle`), so the new take cannot remember the old one. A reply still being read when it is discarded is refused at commit.
+- Before a turn settles, the server takes back the newest turns whose lines were since edited or removed. Those lines then have no receipt, so they are read again as new evidence. Editing the newest exchange triggers this at once (`rereadAfterEdit`), and skips the extraction gate.
+- Anything changed by hand after a turn survives taking it back: facts, cards and promises whose meaning changed, core memory field by field. A stat that has moved since loses only that turn's share.
+- Snapshots carry marks (highest row ids, open promises, entities), so a branch is exact even when two turns settle in one second. Snapshots without marks still use seconds.
+- Branching from the latest message copies live values, so hand edits since the last snapshot are kept. A branch from before anything was remembered starts fresh. It used to copy the live relationship and summary, which was the future. A branch inherits receipts and journals, remapped to its own ids.
+
+### Decisions
+
+- Only the newest turns can be taken back. An edit further back leaves memory as it is: undoing it would mean replaying every later turn through the model, and most old edits are typos. In a group, your line is read with the first reply after it, so editing it once a second reply has settled counts as further back.
+- If the model is unreachable after an edit, the old reading stays gone rather than being kept as true. The lines are read with the next turn.
+- 1B refused a new take at a settled position. That refusal now applies only to receipts without a journal (written by 1B, or older than 20 turns).
+
+### Evidence
+
+- tests/unit/invalidation.test.mjs: 14 of 15 failed before the change; the one that passed guards against undoing too much. All pass now, with 2 more in groupExtraction.test.mjs. Full run 645 passed, 0 failed, 2 unchanged skips. API 28/28. Build, lint, typecheck clean. Gate replay unchanged (499 exchanges, 312 productive, 0 skipped).
+- Real app on a throwaway database with a stand-in model: two settled replies trust 7.84, Regenerate gave trust 4 with only the first reply remembered, an edit after settling kept trust at 11.526 and replaced the fact and summary, a branch from the first reply had trust 4 and nothing later.
+- Backup taken, turn undone, backup restored: the turn is back, is not read twice, and can still be undone.
+- Rollback: the code at 7d5fd31 opened, wrote to and branched a 1C database. 1C reopened it and took back only its own turn. A turn settled by old code has no receipt, so only 1C's own turns can be undone.
+- Commit on a chat with 5,000 facts took 50.6 ms including the journal.
+
+### Still open
+
+- No real memory model has been used in any of Phase 1.
+- A branch made from a chat older than snapshots still copies live stats and summary, and is flagged approximate.
+- Reinforced importance of an older card or fact is not rewound in a branch.
+- Group characters can still see private information. That is Phase 2.
