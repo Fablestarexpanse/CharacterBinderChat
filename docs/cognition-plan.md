@@ -1,4 +1,4 @@
-NEXT: Steps 1 to 5 done, and promises after them (owner, copies among the facts, closing: the last three sections). Stop for review; Ronan is holding pushes (nothing pushed since b3afbba). Leads: about 10 of 16 plainly kept promises are not noticed; one promise is often listed two or three times in other words; about half of what the small model stores is still clutter.
+NEXT: Steps 1 to 5 done, and promises after them (owner, copies among the facts, closing: the last three sections). Stop for review; pushed 2026-12-26 (a165e6f). Leads: about 10 of 16 plainly kept promises are not noticed; one promise is often listed two or three times in other words; about half of what the small model stores is still clutter.
 
 # Group minds: the plan after Phase 2
 
