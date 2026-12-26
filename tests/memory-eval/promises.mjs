@@ -1,8 +1,8 @@
 // Which open promises reach the prompt, on chats written by everyday.mjs:
-//   node --import ./tests/unit/loader.mjs tests/memory-eval/everyday.mjs <folder> <model> [ferry|keep|ship]
+//   node --import ./tests/unit/loader.mjs tests/memory-eval/everyday.mjs <folder> <model> [story id]
 //   node --import ./tests/unit/loader.mjs tests/memory-eval/promises.mjs <folder>
 // Counts the exchanges that are about a lasting promise or debt, and how often it is among
-// the five shown: as listed, and with the conversation deciding. Reads a copy, offline.
+// the seven shown: as listed, and with the conversation deciding. Reads a copy, offline.
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,7 +12,7 @@ const { getStore, closeStore } = await import("../../lib/db/index.ts");
 const { syncCommitmentsToCore } = await import("../../lib/server/coreMemory.ts");
 const { formatCoreMemoryBlock } = await import("../../lib/chat/promptBuilder.ts");
 
-for (const { id, turns, keep } of JSON.parse(readFileSync("tests/memory-eval/everyday.json", "utf8")).stories) {
+for (const { id, turns, keep } of ["everyday", "everyday-2"].flatMap((f) => JSON.parse(readFileSync(`tests/memory-eval/${f}.json`, "utf8")).stories)) {
   const from = join(process.argv[2], `everyday-${id}-45.db`);
   if (!existsSync(from)) continue;
   copyFileSync(from, join(tmp, `${id}.db`));

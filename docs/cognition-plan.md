@@ -252,3 +252,11 @@ The memory model filed Nora's promise under June too, so June claimed it. `promi
 - Two blind sets of 24 short scenes (`who-promised.json`, `who-promised-2.json`; 26 and 35 promises): **almost no change**, one wrong owner fixed over five runs. On scenes of 2 to 5 turns the model rarely picks the wrong person (2 to 4 a run), and most of those promises are worded without "I'll", which this does not read. The gain is in long chats, where lines are read again and again.
 - Tried and dropped: for a promise under two people, giving it to the only one who "gave their word" near it. It fixed nothing on the second set and once gave the character's promise to the player.
 - Promises already stored are not touched. One model measured (4B).
+
+## Promises written twice, as promises and as facts
+
+Part of the clutter is one thing stored in two tables: "has_promise teach_player_to_dock" beside the open promise. The copies held 1 to 5 of the 20 fact places, some said only "has_promise Joss", and some had the wrong owner, undoing the section above. Recall now leaves out a promise fact that restates an open promise or names only a person, and the prompt shows seven open promises instead of five. Nothing is deleted, so it works on existing chats.
+
+- Lasting facts in the prompt, every turn from 8 to 45 against the memories after 15, 30 and 45: eleven stored chats 73.9% to 75.5% (one down two points, ten level or up). Two new stories written blind (`everyday-2.json`: night-bakery, winter-hut), two runs each: 74.9% to 76.0%, none down.
+- A copy of a promise marked kept or broken stays in: models close promises too easily, and then the fact is all that is left.
+- `everyday-2.json` has now been seen.

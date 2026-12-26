@@ -1,13 +1,13 @@
 // What is left of an ordinary chat after 45 turns, most of them tea and weather? The real
-// extractor and recall code, three stories written blind (everyday.json), a database per story.
-//   write:  node --import ./tests/unit/loader.mjs tests/memory-eval/everyday.mjs <folder> <model> [ferry|keep|ship]
+// extractor and recall code, five stories written blind (everyday.json, everyday-2.json), a database per story.
+//   write:  node --import ./tests/unit/loader.mjs tests/memory-eval/everyday.mjs <folder> <model> [ferry|keep|ship|night-bakery|winter-hut]
 //   read:   node --import ./tests/unit/loader.mjs tests/memory-eval/everyday.mjs <folder> [show]
 // Writing runs the memory model once per turn and keeps a copy of the database after turns
 // 15, 30 and 45 (Ollama at 127.0.0.1:11434; about 2 minutes a story). Reading takes no model,
 // so a change to recall can be compared on the same memories.
 import { existsSync, readFileSync } from "node:fs";
 const [folder, arg, only] = process.argv.slice(2);
-const { stories } = JSON.parse(readFileSync(new URL("./everyday.json", import.meta.url)));
+const stories = ["everyday", "everyday-2"].flatMap((f) => JSON.parse(readFileSync(new URL(`./${f}.json`, import.meta.url))).stories);
 const at = [15, 30, 45], file = (id, n) => `${folder}/everyday-${id}-${n}.db`;
 const says = (line, words) => words.every((w) => line.toLowerCase().replace(/_/g, " ").includes(w.toLowerCase()));
 

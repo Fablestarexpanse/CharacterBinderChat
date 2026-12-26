@@ -37,6 +37,19 @@ function saysTheSame(a: DbFact, b: DbFact): boolean {
 }
 
 /**
+ * Models write a promise twice, on the promise list and as a fact. The list has its own
+ * place in the prompt and knows who promised and whether it is done; the copy does not.
+ * "has_promise Joss" says nothing at all.
+ */
+function isPromiseCopy(store: FableStore, chatId: string, f: DbFact, promises: Set<string>[]): boolean {
+  if (!/(?:^|_)(?:promis|commit|vow|swore|sworn|oath)/.test(f.predicate)) return false;
+  if (f.objectId && store.getEntity(chatId, f.objectId)?.type === "character") return true;
+  const said = topicWords(`${f.predicate.replace(/_/g, " ")} ${(f.objectId ?? f.objectLiteral ?? "").replace(/_/g, " ")}`
+    .replace(/\b(?:has|promis\w*|commit\w*|vow\w*|swore|sworn|oath)\b/gi, " "));
+  return promises.some((p) => coverage(said, p) >= 0.6);
+}
+
+/**
  * Retrieve the currently-valid facts to inject into the system prompt.
  *
  * Two failure modes shaped this, both caught by tests/memory-eval:
@@ -76,8 +89,9 @@ export function retrieveFactsForPrompt(
   // non-empty list restricts the fact to characters who were present when
   // it was established. A group member who was out of the scene must not
   // "remember" what happened without them.
+  const promises = store.listAllCommitments(chatId, "active").filter((c) => knows(c.knownTo, characterId)).map((c) => topicWords(c.description));
   const all = store.queryAllLiveFacts(chatId).filter(
-    (f) => knows(f.knownTo, characterId)
+    (f) => knows(f.knownTo, characterId) && (f.pinned || !isPromiseCopy(store, chatId, f, promises))
   );
 
   // Relevance: cosine similarity against the current exchange when both

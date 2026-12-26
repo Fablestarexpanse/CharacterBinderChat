@@ -20,14 +20,14 @@ export function estimateTokens(text: string): number {
 
 // ─── Core Memory formatter ────────────────────────────────────────────────────
 
-/** The five promises to show: any the conversation is about (two words in common), then as listed. */
+/** The seven promises to show: any the conversation is about (two words in common), then as listed. */
 function promisesToShow(promises: string[], recent: string): string[] {
   const said = topicWords(recent);
   const shared = (p: string) => {
     const n = [...topicWords(p)].filter((w) => said.has(w)).length;
     return n >= 2 ? n : 0;
   };
-  return promises.map((p) => ({ p, n: shared(p) })).sort((a, b) => b.n - a.n).slice(0, 5).map(({ p }) => p);
+  return promises.map((p) => ({ p, n: shared(p) })).sort((a, b) => b.n - a.n).slice(0, 7).map(({ p }) => p);
 }
 
 /**

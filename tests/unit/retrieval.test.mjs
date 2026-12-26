@@ -106,3 +106,20 @@ test("a thing somebody has is not as important as the model says", () => {
   store.assertFact(CHAT, { subjectId: "player", predicate: "is_allergic_to", objectLiteral: "walnuts", importance: 0.6 });
   assert.ok(retrieveFactsForPrompt(store, CHAT, CHAR, { limit: 10 }).some((l) => l.includes("walnuts")));
 });
+
+test("a promise on the open list is not repeated as a fact", () => {
+  const store = seed();
+  const add = (predicate, extra) => store.assertFact(CHAT, { subjectId: CHAR, predicate, importance: 0.9, ...extra });
+  add("has_promise", { objectLiteral: "bring_real_meteorite_to_joss" });
+  add("has_promise", { objectId: "kael" });
+  add("promised", { objectLiteral: "to mend the gate" });
+  add("owes", { objectLiteral: "sixty silver" });
+  store.insertCommitment(CHAT, "player", "Bring Joss a real meteorite", CHAR);
+  const facts = () => retrieveFactsForPrompt(store, CHAT, CHAR, { limit: 20 }).join("\n");
+  assert.doesNotMatch(facts(), /meteorite|has_promise kael/);
+  assert.match(facts(), /mend the gate/, "not on the list: the fact is all there is");
+  assert.match(facts(), /sixty silver/);
+  // Models call promises kept too easily, so once it is off the list the fact speaks again
+  store.resolveCommitmentFor(CHAT, store.listAllCommitments(CHAT)[0], "fulfilled", []);
+  assert.match(facts(), /meteorite/);
+});

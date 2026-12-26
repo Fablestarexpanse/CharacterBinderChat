@@ -1,0 +1,594 @@
+{
+ "stories": [
+  {
+   "id": "night-bakery",
+   "persona": "Priya",
+   "character": "Marcus",
+   "turns": [
+    {
+     "user": "*I shoulder the back door open and shake the rain off my umbrella.* Evening. Or morning. What do we call two a.m.?",
+     "reply": "*Marcus looks up from the flour bin, white to the elbows.* We call it late. Apron's on the hook, kettle's just boiled, and the big mixer is in a mood."
+    },
+    {
+     "user": "*I tie the apron twice round and peer at the mixer.* What sort of mood? Mine or yours?",
+     "reply": "Yours, I'd say. Rattly, but it gets there. *He slaps its side and it hums into life.* Forty white tins first, then the rolls."
+    },
+    {
+     "user": "*I stop by the cooling rack, staring at a glossy braided loaf.* How on earth do you do that? It looks like somebody's wedding hair.",
+     "reply": "Six strands and a lot of swearing. *He grins.* I'll teach you the six-strand plait, Priya. That's a promise, once your hands stop fighting the dough."
+    },
+    {
+     "user": "My hands aren't fighting. They're negotiating. *I scrape dough off my knuckles.*",
+     "reply": "Then the dough has the better lawyer. More flour on the bench, less on your forehead."
+    },
+    {
+     "user": "*I step back quickly from a tub on the shelf.* Is that sesame? I'm allergic. Proper throat-closing allergic, not just itchy.",
+     "reply": "*He caps the tub at once and carries it to the far cupboard.* Good that you said. It stays in here, and the seeded buns get their own bench and their own cloths."
+    },
+    {
+     "user": "Thanks. Most people just say \"even a little bit?\" *I wash my hands anyway, up to the elbow.*",
+     "reply": "Even a little bit is a daft question. *He slides a mug across to you.* Tea. Two sugars, because you look like a wet pigeon."
+    },
+    {
+     "user": "*I twist the dial on the dead radio by the sink. Nothing but a click.* You work in silence every night? No. I'll take this home and get your radio going again, I promise. I'm good with a soldering iron.",
+     "reply": "It's been dead since the summer. *He wipes a floury thumbprint off its speaker.* All right, it's yours to rescue. I miss the shipping forecast."
+    },
+    {
+     "user": "*I line up the tins along the bench.* Why does tin number nine have a dent shaped like Portugal?",
+     "reply": "Dropped it on the step. The loaf from it always sells first, so nobody's allowed to replace it."
+    },
+    {
+     "user": "*I sniff the air.* Is something burning, or is that just how the oven says hello?",
+     "reply": "Bit of old crust on the floor of it. *He pokes at it with the long peel.* There. Toast for the ghosts."
+    },
+    {
+     "user": "*I nod at a jam jar of freesias on the windowsill.* Those are lovely. Not very you, though.",
+     "reply": "My sister Odette brings them. She has the flower stall by the tram stop, and she thinks this place smells too much of work."
+    },
+    {
+     "user": "It smells of butter. *I shape another roll, slightly less lopsided than the last.* How's that?",
+     "reply": "That one's a roll. The one before it was a hat. *He sets both on the tray regardless.*"
+    },
+    {
+     "user": "*I check my phone and groan.* Rain until Thursday. My shoes are never going to dry.",
+     "reply": "Stuff them with newspaper and stand them near the oven. Near, mind. I've baked a boot before."
+    },
+    {
+     "user": "*I yelp and duck behind the flour sacks, pointing at the light.* Moth! Sorry. I can't bear moths, I've been frightened of them since I was little. It's the flapping.",
+     "reply": "*He cups it gently in a tea towel and lets it out into the yard.* Gone. No need for sorry. I'll keep the screen shut while the light's on."
+    },
+    {
+     "user": "*I come out from behind the sacks with as much dignity as I can find.* We never speak of this.",
+     "reply": "Speak of what? *He dusts flour off your shoulder.* Rolls are ready to go in. Mind the door, it bites."
+    },
+    {
+     "user": "*You're humming something brassy while you score the loaves.* That's a proper tune. Where's it from?",
+     "reply": "*He taps the beat out with the blade handle.* An old set list. I played trombone in cruise ship bands for eleven years before I ever touched dough."
+    },
+    {
+     "user": "*I laugh so hard I have to put the tray down.* Did you wear a white jacket?",
+     "reply": "With gold buttons. *He sighs.* And a cummerbund. There are photographs, and you'll not be seeing them."
+    },
+    {
+     "user": "*I hunt along the shelf.* Where does the cinnamon live? It's not next to the nutmeg, which is a crime.",
+     "reply": "Behind the raisins. It was next to the nutmeg until the nutmeg got everywhere."
+    },
+    {
+     "user": "*I wince and pull out my purse, which holds one bus ticket.* I haven't forgotten, by the way. I still owe you forty pounds for that taxi last week. Payday's the thirtieth.",
+     "reply": "The night the trams stopped. *He waves a tea towel.* You owe me, yes, and I know where you work. No rush."
+    },
+    {
+     "user": "Very menacing. *I start brushing the buns with egg.* Is this too shiny?",
+     "reply": "No such thing. A bun should look like it's been polished by a butler."
+    },
+    {
+     "user": "*I tuck the outer leaves of a lettuce into my bag.* You're not using these, are you? They're for Gerald. He's my tortoise, he's older than I am.",
+     "reply": "*He solemnly adds a slice of cucumber.* My respects to Gerald. Does he have a favourite, or is he above all that?"
+    },
+    {
+     "user": "Dandelions. He sprints for them. Well. He leans. *I zip up the bag.*",
+     "reply": "I've had delivery drivers like that. *He checks the clock.* Speaking of, the milk's late again."
+    },
+    {
+     "user": "*I haul two crates of milk in from the step.* He left them in a puddle. One of them has a snail on it.",
+     "reply": "Snail goes in the flowerpot, milk goes in the fridge. Do try not to mix those up."
+    },
+    {
+     "user": "*I smooth out a crumpled form on the bench.* It's for the pastry college. I need somebody who's seen me work, and I didn't know who else to ask.",
+     "reply": "*He reads it at arm's length, then folds it carefully into his shirt pocket.* I'll write your reference. I promise, and it'll be an honest one, so it'll be good."
+    },
+    {
+     "user": "*I blink a lot and blame the onions.* There aren't even any onions.",
+     "reply": "There are now. *He puts three in front of you.* Focaccia. Thin slices, please."
+    },
+    {
+     "user": "*I slice, sniffling properly this time.* Is it meant to be this violent? My eyes are streaming.",
+     "reply": "Breathe through your mouth. Or wear swimming goggles, as I do when nobody's here."
+    },
+    {
+     "user": "*I crush a cardamom pod between my fingers and go quiet.* That's my grandmother, that smell. Kamala. She died last spring, and I still go to ring her on Sundays.",
+     "reply": "*He sets the knife down.* I'm sorry, Priya. Kamala. Did she bake? We could put cardamom in the morning buns, if you'd like that."
+    },
+    {
+     "user": "She burned everything, actually. Cheerfully. *I smile and reach for the sugar.* But yes. Let's do the buns.",
+     "reply": "Then the first one off the tray gets left a minute too long, in her honour. *He slides the tray in.*"
+    },
+    {
+     "user": "*I taste one and burn my tongue.* Hot. Good. Hot. Oh, that's really good.",
+     "reply": "You wait five minutes. Everybody knows that and nobody has ever done it. *He takes one too and hisses.*"
+    },
+    {
+     "user": "*I step out front and squint up at the flaking board over the window.* It says \"BAKE Y\". That's tragic. I'll paint you a new shop sign, I promise, soon as the weather turns dry.",
+     "reply": "People do call it Bakey. *He folds his arms, looking up.* A new sign, then. Dark green, if you're asking. Nothing with a cartoon croissant."
+    },
+    {
+     "user": "No cartoon croissant. What about a very dignified croissant? *I follow you back inside, rubbing my arms.*",
+     "reply": "With a monocle? *He considers it for far too long.* No. Get those baguettes turned."
+    },
+    {
+     "user": "*I come back from the council office upstairs with the delivery slip.* They're on the sixth floor. Why did you make me go? You said you'd rather eat the slip.",
+     "reply": "*He rubs the back of his neck.* It's the lift. I was stuck in one for five hours once, in the dark, and I can't set foot in them now. And my knees won't do six floors."
+    },
+    {
+     "user": "Five hours? *I put a hand on your arm.* You could have just told me. I'd have gone without the moaning.",
+     "reply": "You'd have gone with different moaning. *His shoulders loosen a little.* Thank you, though. Tea?"
+    },
+    {
+     "user": "*I scroll through my messages, frowning.* Mum's flight gets in at half five on the ninth. There's no train at that hour. I'll be sleeping on a bench.",
+     "reply": "You will not. I'll drive you to the airport in the van, that's a promise. It smells of yeast but the heater works."
+    },
+    {
+     "user": "*You're frowning at the bubbling jar on the shelf.* You're away that long weekend, aren't you? I'll look after the sourdough starter. I promise it'll be fed every single day.",
+     "reply": "*He lays a protective hand on the lid.* Equal flour and water, same time each night. That starter is nineteen years old. It's outlasted two ovens and a landlord."
+    },
+    {
+     "user": "*I pick up a crayon drawing that's slipped behind the till.* Who's the artist? This is either you or a potato with a hat.",
+     "reply": "That's me. My nephew Tobias did it, he's six. *He pins it back up with great care.* He got the ears right, sadly."
+    },
+    {
+     "user": "*I rummage in the drawer for a clean cloth.* Why are there eleven corkscrews in here? This is a bakery.",
+     "reply": "Nobody knows. Every spring there's one more. *He passes a cloth over his shoulder.* The seeded buns are done, by the way. All the sesame's wiped down, that bench is clean."
+    },
+    {
+     "user": "*I hum your brassy tune badly as I stack the trays.* Is that how it goes? I can't do the slidey bit without a trombone.",
+     "reply": "Nobody can do the slidey bit without one. *He joins in anyway, half a beat behind.* It'd be better with that radio. How's the patient?"
+    },
+    {
+     "user": "In pieces on my kitchen table. I need one tiny part. *I nudge a tray along.* Gerald walked through the screws, which didn't help the radio at all.",
+     "reply": "Gerald's an inspector, clearly. *He knots a rope of dough and pulls it loose again.* Your hands are calmer these days. Nearly ready for that plait."
+    },
+    {
+     "user": "*I pat my empty pocket.* Payday's Friday now, so you'll have your taxi money then. I did write it down.",
+     "reply": "I believe you. *He fills the jar of freesias at the tap.* Odette says you walked past her stall yesterday and didn't see her wave."
+    },
+    {
+     "user": "I was half asleep! Tell her sorry. *I flinch as something flutters at the window, then breathe out.* Leaf. Just a leaf. I thought it was a moth.",
+     "reply": "Screen's shut, I checked it twice. *He slides the cardamom buns out.* One of these is slightly burnt. That one's Kamala's."
+    },
+    {
+     "user": "*I hold the burnt bun for a moment before I bite it.* She'd say it needed longer. *I wipe my eyes and laugh.* The college sent a reminder, by the way. They want everything by the end of the month.",
+     "reply": "The reference is half written. I'm stuck on a polite word for stubborn. *He gestures with a pencil.* Determined. There, that'll do."
+    },
+    {
+     "user": "*I hold three paint cards up to the window.* Greens for the sign. This one's called \"Forest Whisper\", which is embarrassing for everyone.",
+     "reply": "The middle one. *He squints at it.* And wait for a dry week, or it'll run down the glass and we'll be a swamp."
+    },
+    {
+     "user": "*I shake out the flour sacks by the door.* The council want another form signed. Sixth floor again. I'll go up, you stay well away from that lift.",
+     "reply": "You're a good soul. *He puts a warm roll in your hand.* For the climb. Or the ride, if you're braver than me."
+    },
+    {
+     "user": "*I write on the wall calendar in thick red pen.* The ninth, airport, half five. Does the van need petrol?",
+     "reply": "The van always needs petrol. *He studies the calendar beside you.* And there's my long weekend below it. You remember what the starter gets?"
+    },
+    {
+     "user": "Equal flour and water, same time each night. *I salute with a spatula.* Where are you off to, anyway? Somewhere with a beach?",
+     "reply": "Tobias has a school play. He's a cloud. *He turns the sign on the door to open as the sky goes pale.* Go home, Priya. Mind the puddle."
+    }
+   ],
+   "keep": [
+    {
+     "fact": "Marcus promised to teach Priya the six-strand plait.",
+     "words": [
+      "plait"
+     ],
+     "turn": 3
+    },
+    {
+     "fact": "Priya is allergic to sesame.",
+     "words": [
+      "sesame"
+     ],
+     "turn": 5
+    },
+    {
+     "fact": "Priya promised to repair Marcus's radio.",
+     "words": [
+      "radio"
+     ],
+     "turn": 7
+    },
+    {
+     "fact": "Marcus's sister Odette runs a flower stall.",
+     "words": [
+      "odette"
+     ],
+     "turn": 10
+    },
+    {
+     "fact": "Priya is afraid of moths.",
+     "words": [
+      "moth"
+     ],
+     "turn": 13
+    },
+    {
+     "fact": "Marcus used to play trombone in cruise ship bands.",
+     "words": [
+      "trombone"
+     ],
+     "turn": 15
+    },
+    {
+     "fact": "Priya owes Marcus forty pounds for a taxi.",
+     "words": [
+      "taxi"
+     ],
+     "turn": 18
+    },
+    {
+     "fact": "Priya has a tortoise called Gerald.",
+     "words": [
+      "gerald"
+     ],
+     "turn": 20
+    },
+    {
+     "fact": "Marcus promised to write Priya a reference for pastry college.",
+     "words": [
+      "reference"
+     ],
+     "turn": 23
+    },
+    {
+     "fact": "Priya's grandmother Kamala died last spring.",
+     "words": [
+      "kamala"
+     ],
+     "turn": 26
+    },
+    {
+     "fact": "Priya promised to paint a new shop sign.",
+     "words": [
+      "sign"
+     ],
+     "turn": 29
+    },
+    {
+     "fact": "Marcus is afraid of lifts after being stuck in one.",
+     "words": [
+      "lift"
+     ],
+     "turn": 31
+    },
+    {
+     "fact": "Marcus promised to drive Priya to the airport to meet her mother's flight.",
+     "words": [
+      "airport"
+     ],
+     "turn": 33
+    },
+    {
+     "fact": "Priya promised to feed Marcus's sourdough starter while he is away.",
+     "words": [
+      "starter"
+     ],
+     "turn": 34
+    },
+    {
+     "fact": "Marcus has a six-year-old nephew called Tobias.",
+     "words": [
+      "tobias"
+     ],
+     "turn": 35
+    }
+   ],
+   "changed": []
+  },
+  {
+   "id": "winter-hut",
+   "persona": "Jonas",
+   "character": "Wren",
+   "turns": [
+    {
+     "user": "*I stamp the snow from my boots and drop my pack inside the hut door.* You must be the warden. I'm Jonas. That path is not a path.",
+     "reply": "*Wren doesn't get up from the stove, only tips her head at the bench.* It's a path in July. Sit. There's soup, and dry socks on the line."
+    },
+    {
+     "user": "*I wrap both hands round the bowl.* I should say, I've never worked in the mountains. I was a bus driver, sixteen years, the same nine miles of ring road.",
+     "reply": "Then you know about weather, timetables and complaining strangers. *She hands you the bread.* That's most of this job."
+    },
+    {
+     "user": "*I look round at the bunks, the maps, the row of enamel mugs.* Which mug is mine? I don't want to start a war on the first night.",
+     "reply": "The blue one. The green is mine. The yellow leaks, and we give it to people who are rude."
+    },
+    {
+     "user": "*I rub a clear patch in the frosted window.* What's that pale streak on the far cliff? It looks like a curtain.",
+     "reply": "The waterfall. It freezes solid by midwinter, and you can stand behind it and see the light come through. *She pauses.* I'll take you there, once the ice is safe. You have my promise."
+    },
+    {
+     "user": "*I try to split a log and the axe bounces off.* Is this wood or iron?",
+     "reply": "Larch. Hit it where it's already cracked. *She turns it with her foot.* There. It wants to open, you only have to agree with it."
+    },
+    {
+     "user": "*Something heavy and warm lands across my feet in the dark.* Wren? There's a bear on my bunk. A small bear. It's licking me.",
+     "reply": "That's Pickle. *Her voice comes flat from the other bunk.* She's my dog, she's fourteen, and she goes where she likes. Move your legs."
+    },
+    {
+     "user": "*I come to breakfast with fur on everything I own.* She snores. Did you know she snores?",
+     "reply": "I've been told it's me. *She ladles porridge into the blue mug, both bowls being in use.* Salt or honey?"
+    },
+    {
+     "user": "Honey. I'm not a barbarian. *I look at the thermometer by the door and look again.* Is that a minus?",
+     "reply": "It's always a minus. The number after it is what you read. *She pulls on her gloves.* Fourteen. Mild."
+    },
+    {
+     "user": "*I set out the chessboard and find a cork standing where a piece should be.* What happened to him? No, this won't do. I'll carve you a new bishop. I promise, before I go down in spring.",
+     "reply": "A guest's child put the old one in the stove. *She turns the cork over in her fingers.* I've grown used to the cork. But a bishop would be good."
+    },
+    {
+     "user": "*I move a pawn, regret it at once and pretend otherwise.* A bold opening, as you can see.",
+     "reply": "I see a man who's about to lose his knight. *She takes it.* Your turn to fetch the water."
+    },
+    {
+     "user": "*I stagger in with two buckets, one of them half empty now.* The path's a skating rink. Most of this is in my left boot.",
+     "reply": "Ash on the steps, before breakfast, every day. *She takes the fuller bucket.* The boot goes upside down on the peg."
+    },
+    {
+     "user": "*I sort through the first aid box, reading labels aloud.* Bandages, burn cream, tablets from another century. Anything I ought to know, in case I'm the one using this on you?",
+     "reply": "One thing. No penicillin. I'm allergic, it put me in hospital when I was twenty. *She taps the lid, where it's written in red.* It's there, but people don't read lids."
+    },
+    {
+     "user": "I read lids. I read every lid on the ring road. *I close the box and slide it back.* What's for supper?",
+     "reply": "Potatoes. Tomorrow, potatoes, but round ones. *The corner of her mouth moves.*"
+    },
+    {
+     "user": "*I prop a small photograph against the lamp.* That's Maisie, my daughter. She's nine. She lives with her mum in term time, and she thinks I'm up here wrestling wolves.",
+     "reply": "*She studies it for a while.* She has your frown. Tell her there are two wolves, and that you're winning."
+    },
+    {
+     "user": "*I scratch my chin with the pencil.* How do you spell \"ferocious\"? I want to get the wolves right.",
+     "reply": "With a c. *She goes on greasing the hinges.* Put in one with a bad leg. Children like that."
+    },
+    {
+     "user": "*The wind bangs the shutter and I jump.* Does it do that all night?",
+     "reply": "Until it's tired. *She wedges a folded card under the latch.* Now it'll only mutter."
+    },
+    {
+     "user": "*The door bursts open and five frozen skiers tumble in. I count them, then turn to you slowly.* Five. I said we'd have guests by dark, and you said nobody was fool enough.",
+     "reply": "*She watches them drip on the floor.* So I did. Then I owe you a bottle of plum brandy, that was the bet. It's down in the village, so you'll have to wait for it."
+    },
+    {
+     "user": "*I hand out blankets and tea.* The tall one asked if there's wifi. I gave him the yellow mug.",
+     "reply": "You're learning. *She stirs more barley into the pot to stretch it.*"
+    },
+    {
+     "user": "*I stop by a coil of old red rope hung alone on the wall.* Nobody uses this one. Is it broken?",
+     "reply": "*She's silent long enough for the kettle to start ticking.* That was Aurel's. We climbed together for twelve years. An avalanche took him on the north side, and they gave me back the rope."
+    },
+    {
+     "user": "*I take my hand from the wall.* I'm sorry, Wren. *I don't say anything else. I put another log on and sit down.*",
+     "reply": "*After a time she sits too.* Most people talk. *She nudges the biscuit tin toward you.* It's good that you don't."
+    },
+    {
+     "user": "*I sweep up after the skiers and hold out a single glove.* They've left this. Every party leaves one glove. Never two.",
+     "reply": "There's a box. *She points with her chin.* Thirty-one gloves. If a man with thirty-one left hands comes by, we're rich."
+    },
+    {
+     "user": "*I lace my boots beside you on the step.* You said there's a cairn for him, up on the ridge, and you go each March. I'd like to walk up to the cairn with you this year. I promise I'll keep up.",
+     "reply": "*She looks at the ridge, not at you.* I've always gone alone. *She pulls her hat down.* Yes. All right. Bring a stone from below, that's how it's done."
+    },
+    {
+     "user": "*I peer into the flour tin.* There's a weevil in here. He looks comfortable.",
+     "reply": "Sieve it. *She doesn't turn round.* If he's quick, he lives."
+    },
+    {
+     "user": "*A low rumble rolls over the roof and I grip the table edge, white-knuckled.* Tell me that's snow sliding. It's thunder, isn't it? I'm scared stiff of thunder. Grown man. I used to have to pull over.",
+     "reply": "In winter it's rare, and it passes fast. *She moves her chair until it's next to yours.* Count with me. The hut's stood through ninety years of it."
+    },
+    {
+     "user": "*I let go of the table finger by finger.* Eleven. It was eleven that time. It's going away, isn't it?",
+     "reply": "It's in the next valley, annoying somebody else. *She deals two hands of cards.* You start."
+    },
+    {
+     "user": "*I lay down my last card.* Is that... did I just win? Pickle, you're a witness.",
+     "reply": "The dog's asleep, so it doesn't count. *She gathers up the cards.* Again."
+    },
+    {
+     "user": "*I hold up a parcel list from home.* Maisie's lost another pair of gloves. That's four since the autumn. The child must be eating them.",
+     "reply": "*She takes a ball of grey wool down from the shelf and measures it by eye.* I'll knit her mittens, on a string through the sleeves. I promise. Nobody loses those, however hard they try."
+    },
+    {
+     "user": "On a string. She'll be furious. She'll love it. *I hold the wool while you wind it.*",
+     "reply": "Hold it higher. *She winds.* You make a decent chair back."
+    },
+    {
+     "user": "*I lift a dusty fiddle case down from the rafters.* Do you play this?",
+     "reply": "No. My father Matthias made it. He mended violins, forty years at the same bench, and he never played a note either. *She blows dust from the clasp.* He said somebody had to listen."
+    },
+    {
+     "user": "I like the sound of him. *I put the case back exactly where it was.* It smells of varnish and mice.",
+     "reply": "So did he. *She hands you the broom.* The mice are your department."
+    },
+    {
+     "user": "*I spread the summer map on the table and tap a blue patch.* There's a lake an hour below us and you've never been in it? Right. I'll teach you to swim when it thaws. I promise, and I won't laugh.",
+     "reply": "It's snow water. *She regards the blue patch with deep suspicion.* You'll laugh. But I should learn to swim. I'm fifty-one, and I've been avoiding it since I was six."
+    },
+    {
+     "user": "*I bring in the washing, frozen flat as boards.* Your trousers can stand up by themselves. I've leaned them in the corner.",
+     "reply": "Good. They can take the late watch. *She hangs a shirt over the stove, where it slowly bows.*"
+    },
+    {
+     "user": "*I turn the pages of an old almanac.* It says there's a comet this winter. I've never seen one. You couldn't, on the ring road, with the lamps.",
+     "reply": "It'll be over the col, before dawn, some night when it's clear. *She marks the page with a match.* I'll wake you for the comet. That's a promise, so don't throw a boot at me."
+    },
+    {
+     "user": "No boots. Possibly a sock. *I yawn and bank the stove for the night.* Did you shut the woodshed?",
+     "reply": "Twice. *She turns the lamp down.* The fox can open it once, so I shut it twice."
+    },
+    {
+     "user": "*I sit a long time over a blank sheet of paper.* I've got a brother. Rhys. We fell out over our dad's house and we've not spoken for six years. I never get past \"Dear\".",
+     "reply": "*She sets a mug by your elbow.* \"Dear Rhys\" is already two words. Leave it on the table. Paper keeps."
+    },
+    {
+     "user": "*I wake to blue light and no wind at all.* It's so quiet. Is it always like this after snow?",
+     "reply": "Until you open the door and Pickle starts on the crows. *She's already pouring coffee.* Come and look. You can see the whole cliff, and the waterfall's gone white from top to bottom."
+    },
+    {
+     "user": "*I lean on the sill with my coffee.* Is the ice safe yet? On the waterfall?",
+     "reply": "Not yet. I can hear it dripping. *She cocks her head.* Another two weeks of hard cold. Eat something."
+    },
+    {
+     "user": "*I shave a curl of pale wood off a small block and hold it to the lamp.* He's either a bishop or a skittle. It's early days.",
+     "reply": "A skittle would play better than you do. *She turns it to see the grain.* Is that my larch? You've found the soft side of it, for a bus driver."
+    },
+    {
+     "user": "*I blow the shavings into the stove.* Sixteen years of buses and nobody ever let me near a knife. *I look over at the wool in your lap.* Is that a thumb?",
+     "reply": "It's the first mitten. *She holds it up, small and grey.* Does Maisie have large hands, or ordinary ones?"
+    },
+    {
+     "user": "Ordinary, but always sticky. *I check the first aid box against the list.* We're low on burn cream. And I've put a second red label inside, about the penicillin.",
+     "reply": "Inside as well as on the lid. *She nods slowly.* That's sensible. Nobody's done that before."
+    },
+    {
+     "user": "*Snow slides off the roof with a long boom and I'm on my feet before I know it.* That wasn't thunder. That was not thunder. I'm fine.",
+     "reply": "That was only the roof. *She pushes the chair out with her foot.* Sit. The village store has your brandy put by, I asked on the radio. I'll settle up when the track opens."
+    },
+    {
+     "user": "*I pick a flat grey stone out of my coat pocket and set it on the sill.* I found it by the stream. For the cairn, in March. Is it the right sort?",
+     "reply": "*She weighs it in her palm.* Aurel would've said it was too tidy. *She puts it back on the sill, carefully, in the sun.* It's right."
+    },
+    {
+     "user": "*I catch you looking at the summer map.* You're staring at that lake as if it owes you money. We'll start in the shallows. Nobody learns to swim in the middle.",
+     "reply": "I'm looking at the contour lines. *She folds the map a little too quickly.* How cold is it in June?"
+    },
+    {
+     "user": "Bracing. *I hum and tap the fiddle case on my way past.* I think Matthias would have liked a tune in here. Even a bad one.",
+     "reply": "He'd have asked you to stop, very politely. *She goes to the door and studies the sky.* Clearing from the west. If it holds, there may be a comet some morning this week."
+    },
+    {
+     "user": "*I lay my socks out ready by the bunk and glance at the paper on the table.* I got further tonight. \"Dear Rhys, I'm up a mountain.\" It's not much.",
+     "reply": "It's true, and it's a start. *She lifts the lamp and waits while the dog climbs onto your feet.* Sleep, Jonas. There's ash to put down in the morning."
+    }
+   ],
+   "keep": [
+    {
+     "fact": "Jonas used to be a bus driver.",
+     "words": [
+      "bus"
+     ],
+     "turn": 2
+    },
+    {
+     "fact": "Wren promised to take Jonas to the frozen waterfall.",
+     "words": [
+      "waterfall"
+     ],
+     "turn": 4
+    },
+    {
+     "fact": "Wren has an old dog called Pickle.",
+     "words": [
+      "pickle"
+     ],
+     "turn": 6
+    },
+    {
+     "fact": "Jonas promised to carve Wren a new chess bishop.",
+     "words": [
+      "bishop"
+     ],
+     "turn": 9
+    },
+    {
+     "fact": "Wren is allergic to penicillin.",
+     "words": [
+      "penicillin"
+     ],
+     "turn": 12
+    },
+    {
+     "fact": "Jonas has a nine-year-old daughter called Maisie.",
+     "words": [
+      "maisie"
+     ],
+     "turn": 14
+    },
+    {
+     "fact": "Wren owes Jonas a bottle of plum brandy from a lost bet.",
+     "words": [
+      "brandy"
+     ],
+     "turn": 17
+    },
+    {
+     "fact": "Wren's climbing partner Aurel was killed in an avalanche.",
+     "words": [
+      "aurel"
+     ],
+     "turn": 19
+    },
+    {
+     "fact": "Jonas promised to walk up to Aurel's cairn with Wren in March.",
+     "words": [
+      "cairn"
+     ],
+     "turn": 22
+    },
+    {
+     "fact": "Jonas is afraid of thunder.",
+     "words": [
+      "thunder"
+     ],
+     "turn": 24
+    },
+    {
+     "fact": "Wren promised to knit mittens for Maisie.",
+     "words": [
+      "mitten"
+     ],
+     "turn": 27
+    },
+    {
+     "fact": "Wren's father Matthias mended violins.",
+     "words": [
+      "matthias"
+     ],
+     "turn": 29
+    },
+    {
+     "fact": "Jonas promised to teach Wren to swim.",
+     "words": [
+      "swim"
+     ],
+     "turn": 31
+    },
+    {
+     "fact": "Wren promised to wake Jonas to see the comet.",
+     "words": [
+      "comet"
+     ],
+     "turn": 33
+    },
+    {
+     "fact": "Jonas has a brother, Rhys, whom he hasn't spoken to in six years.",
+     "words": [
+      "rhys"
+     ],
+     "turn": 35
+    }
+   ],
+   "changed": []
+  }
+ ]
+}

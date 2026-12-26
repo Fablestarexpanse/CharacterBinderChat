@@ -86,11 +86,11 @@ test("the promise being talked about is shown, however many are newer", () => {
     relationship_with_user: { affection: 50, trust: 50, desire: 50, connection: 50 },
     recent_emotional_events: [], internal_thoughts: [], narrative_summary: "",
     active_commitments: ["You promised: buy bread", "Nora promised: feed the cat", "You promised: wash up", "You promised: fix the gate",
-      "You promised: post a card", "Nora promised: photograph the wedding for free"],
+      "You promised: post a card", "You promised: sweep up", "Nora promised: call home", "Nora promised: photograph the wedding for free"],
   };
-  assert.doesNotMatch(formatCoreMemoryBlock(cm), /photograph/, "five at most, as listed");
+  assert.doesNotMatch(formatCoreMemoryBlock(cm), /photograph/, "seven at most, as listed");
   const block = formatCoreMemoryBlock(cm, "So who is photographing the wedding?");
   assert.match(block, /photograph the wedding/);
-  assert.equal(block.match(/promised:/g).length, 5);
+  assert.equal(block.match(/promised:/g).length, 7);
   assert.doesNotMatch(formatCoreMemoryBlock(cm, "What a wedding that was."), /photograph/, "one word in common is not enough");
 });
