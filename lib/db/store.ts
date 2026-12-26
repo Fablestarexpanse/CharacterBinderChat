@@ -9,7 +9,7 @@ import { CREATE_TABLES_SQL } from "./schema";
 import {
   rowToEntity, rowToFact, rowToStat, rowToMemoryCard, rowToCommitment,
 } from "./rows";
-import { isSingleValued, normPredicate, predicateFamily } from "./predicates";
+import { isSingleValued, normPredicate, objectKey, predicateFamily } from "./predicates";
 import { covers, knows, overlaps, union, without, notThere } from "./audience";
 import { bufferToVec, cosine } from "@/lib/llm/embeddings";
 import { contentWords, jaccard, normalizeText } from "@/lib/text/overlap";
@@ -428,21 +428,21 @@ export class FableStore {
     respectLocks?: boolean;
   }): { factId: number; duplicate: boolean; superseded: number[]; blockedByLock?: boolean } {
     const family      = predicateFamily(fact.predicate);
-    const objectKey   = fact.objectId ?? (fact.objectLiteral ?? "").toLowerCase().trim();
+    const key         = objectKey(fact.objectId ?? fact.objectLiteral ?? "");
     const sameFamily  = (p: string) => predicateFamily(p) === family;
-    const keyOf       = (f: DbFact) => f.objectId ?? (f.objectLiteral ?? "").toLowerCase().trim();
+    const keyOf       = (f: DbFact) => objectKey(f.objectId ?? f.objectLiteral ?? "");
 
     // One query serves both the duplicate check and the supersession scan
     const existing = this.queryFacts(chatId, fact.subjectId);
 
     const audience  = fact.knownTo ?? [];
-    const said      = existing.filter((ex) => sameFamily(ex.predicate) && keyOf(ex) === objectKey);
+    const said      = existing.filter((ex) => sameFamily(ex.predicate) && keyOf(ex) === key);
     const duplicate = said.find((ex) => covers(ex.knownTo, audience));
     if (duplicate) return { factId: duplicate.id, duplicate: true, superseded: [] };
 
     const respectLocks = fact.respectLocks ?? true;
     const conflicting = isSingleValued(fact.predicate)
-      ? existing.filter((ex) => sameFamily(ex.predicate) && keyOf(ex) !== objectKey && overlaps(ex.knownTo, audience))
+      ? existing.filter((ex) => sameFamily(ex.predicate) && keyOf(ex) !== key && overlaps(ex.knownTo, audience))
       : [];
     // A locked value for a single-valued predicate wins outright. Reported as a
     // duplicate so callers (the extractor) skip it exactly as they skip a repeat

@@ -140,3 +140,12 @@ test("pinned and locked survive a branch and a transfer", () => {
     assert.equal(f.locked, true, `${chat} locked`);
   }
 });
+
+test("a fact spelled another way is refused, a second one of its kind is not", () => {
+  const s = store();
+  const add = (predicate, objectLiteral) => s.assertFact(CHAT, { subjectId: "char-ash", predicate, objectLiteral });
+  const first = add("fears", "The crypt").factId;
+  assert.equal(add("has_fear", "the_crypt").factId, first);
+  add("fears", "moths");
+  assert.deepEqual(live(s).map((f) => f.objectLiteral).sort(), ["The crypt", "moths"]);
+});

@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { load } from "./_load.mjs";
 
-const { normPredicate, predicateFamily, isSingleValued, isDurableFact, isIdentityCoreFact } =
+const { normPredicate, objectKey, predicateFamily, isSingleValued, isDurableFact, isIdentityCoreFact } =
   await load("lib/db/predicates.ts");
 
 test("normPredicate canonicalises spelling and aliases", () => {
@@ -50,4 +50,14 @@ test("a word inside another word makes nothing family, a fear or a title", () =>
     assert.equal(isDurableFact(p), true, p);
     assert.equal(isIdentityCoreFact(p), false, p);
   }
+});
+
+test("one thing spelled or worded another way is written once", () => {
+  assert.equal(objectKey("a_velvet_box"), objectKey("Velvet box"));
+  assert.notEqual(objectKey("velvet box"), objectKey("velvet coat"));
+  assert.equal(objectKey("the"), "the");
+  assert.equal(predicateFamily("has_fear"), predicateFamily("fears"));
+  assert.equal(predicateFamily("has_object"), predicateFamily("owns"));
+  assert.notEqual(predicateFamily("has_lost"), predicateFamily("has"));
+  assert.equal(isSingleValued("fears"), false, "a second fear does not replace the first");
 });

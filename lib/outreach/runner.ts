@@ -16,6 +16,9 @@ import type { Character, Chat, Message } from "@/lib/types";
 
 const real = (m: Message) => !m.error && !m.imageJobId;
 
+/** How the memory block marks a promise the character made (syncCommitmentsToCore) */
+const MINE = "You promised: ";
+
 /** Signals from the chat itself (memory signals are filled in separately). */
 export function chatSignals(chat: Pick<Chat, "messages">): Omit<ChatSignals, "openPromise" | "ruptureNote"> {
   const msgs = chat.messages.filter(real);
@@ -99,7 +102,8 @@ export async function outreachTick(now = new Date()): Promise<string> {
       ).catch(() => ({ coreMemory: undefined }));
       const d = decideOutreach(now, settings, character.contact, {
         ...base,
-        openPromise: cm.coreMemory?.active_commitments?.[0] ?? null,
+        // Theirs only: the list has your promises in it too
+        openPromise: cm.coreMemory?.active_commitments?.find((p) => p.startsWith(MINE))?.slice(MINE.length) ?? null,
         ruptureNote: cm.coreMemory?.relationship_note ?? null,
       }, count);
       if (!d.send) { held.push(`${character.name}: ${d.why}`); continue; }

@@ -243,8 +243,9 @@ async function fetchMemory(context = "") {
 // The harness passes no preset, so [Global Instructions], [Preset
 // Instructions] and the forbidden-words line stay absent — a non-empty global
 // prompt puts a run off this measured baseline.
-function systemPrompt(cm, knownFacts, { withMemory = true, episodes = [], insights = [], sharedLanguage = [] } = {}) {
+function systemPrompt(cm, knownFacts, { withMemory = true, episodes = [], insights = [], sharedLanguage = [], recent = "" } = {}) {
   return buildSystemPrompt({
+    recent,
     character:  CHARACTER,
     persona:    PERSONA,
     coreMemory: withMemory ? cm : null,
@@ -371,6 +372,7 @@ async function main() {
       const cm = mem.coreMemory ?? null;
       const knownFacts = mem.knownFacts ?? [];
       const system = systemPrompt(cm, knownFacts, {
+        recent,
         episodes: mem.episodes ?? [], insights: mem.insights ?? [], sharedLanguage: mem.sharedLanguage ?? [],
       });
 
@@ -451,7 +453,7 @@ async function main() {
         // shared language included; facts alone understated it.
         const memOnly = await chat([
           { role: "system", content: systemPrompt(cm, knownFacts, {
-            episodes: mem.episodes ?? [], insights: mem.insights ?? [], sharedLanguage: mem.sharedLanguage ?? [],
+            recent, episodes: mem.episodes ?? [], insights: mem.insights ?? [], sharedLanguage: mem.sharedLanguage ?? [],
           }) },
           { role: "user", content: PROBE_QUESTION },
         ], { temperature: 0.3, maxTokens: 320 });

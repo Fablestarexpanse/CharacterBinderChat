@@ -198,7 +198,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
     : character;
   let systemPrompt = buildSystemPrompt({
     character: promptCharacter,
-    coreMemory, persona,
+    coreMemory, recent: recentText, persona,
     knownFacts, episodes, insights, lore, sharedLanguage,
     globalPrompt:   resolved.globalPrompt,
     customPrompt:   resolved.customPrompt,

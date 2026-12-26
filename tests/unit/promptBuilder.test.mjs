@@ -52,7 +52,7 @@ test("the default core-memory persona is not injected as if it were written", ()
     active_commitments: [], recent_emotional_events: [], internal_thoughts: [],
     narrative_summary: "The story is just beginning.",
   };
-  const block = formatCoreMemoryBlock(cm, "Ash");
+  const block = formatCoreMemoryBlock(cm);
   assert.equal(block.includes("emerge through conversation"), false);
   assert.equal(block.includes("The story is just beginning"), false);
 });
@@ -69,7 +69,7 @@ test("a rewritten persona and a real summary DO reach the prompt", () => {
   // The rewritten persona reaches the prompt through buildSystemPrompt, which
   // is where the default-detection lives; the block carries the rest.
   assert.match(buildSystemPrompt({ character, coreMemory: cm }), /stopped pretending/);
-  const block = formatCoreMemoryBlock(cm, "Ash");
+  const block = formatCoreMemoryBlock(cm);
   assert.match(block, /\[Active Commitments\][\s\S]*breakfast/);
   assert.match(block, /\[Internal Thoughts\][\s\S]*Don't let her see it/);
   assert.match(block, /\[Story So Far\][\s\S]*owes her a meal/);
@@ -78,4 +78,19 @@ test("a rewritten persona and a real summary DO reach the prompt", () => {
 test("estimateTokens grows with length and never returns zero for text", () => {
   assert.ok(estimateTokens("hello world") > 0);
   assert.ok(estimateTokens("a".repeat(400)) > estimateTokens("a".repeat(40)));
+});
+
+test("the promise being talked about is shown, however many are newer", () => {
+  const cm = {
+    persona: "", mood: { valence: 0, arousal: 0.3, dominance: 0.5 },
+    relationship_with_user: { affection: 50, trust: 50, desire: 50, connection: 50 },
+    recent_emotional_events: [], internal_thoughts: [], narrative_summary: "",
+    active_commitments: ["You promised: buy bread", "Nora promised: feed the cat", "You promised: wash up", "You promised: fix the gate",
+      "You promised: post a card", "Nora promised: photograph the wedding for free"],
+  };
+  assert.doesNotMatch(formatCoreMemoryBlock(cm), /photograph/, "five at most, as listed");
+  const block = formatCoreMemoryBlock(cm, "So who is photographing the wedding?");
+  assert.match(block, /photograph the wedding/);
+  assert.equal(block.match(/promised:/g).length, 5);
+  assert.doesNotMatch(formatCoreMemoryBlock(cm, "What a wedding that was."), /photograph/, "one word in common is not enough");
 });

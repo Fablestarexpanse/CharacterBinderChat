@@ -35,6 +35,10 @@ const PREDICATE_FAMILIES: Record<string, string> = {
   works_at:         "workplace",
   status:           "status",
   is:               "identity",
+  // The same thing in other words. Not single-valued: many fears, many belongings
+  ...Object.fromEntries(["fears", "has_fear", "has_fear_of", "is_afraid_of", "afraid_of", "is_scared_of", "is_frightened_of", "is_terrified_of"].map((p) => [p, "fear"])),
+  ...Object.fromEntries(["has", "has_object", "owns", "has_item", "possesses"].map((p) => [p, "belonging"])),
+  ...Object.fromEntries(["promised", "promises", "has_promised"].map((p) => [p, "promise"])),
 };
 
 /** Families where a subject can have only ONE current value. */
@@ -57,6 +61,12 @@ export function normPredicate(p: string): string {
 export function predicateFamily(p: string): string {
   const canonical = normPredicate(p);
   return PREDICATE_FAMILIES[canonical] ?? canonical;
+}
+
+/** An object as compared: "a_velvet_box", "A velvet box" and "velvet box" are one thing. */
+export function objectKey(object: string): string {
+  const flat = object.toLowerCase().replace(/[_\s]+/g, " ").trim();
+  return flat.replace(/^(?:an?|the) (?=.)/, "");
 }
 
 /** Whether a new fact with this predicate should supersede prior live ones. */

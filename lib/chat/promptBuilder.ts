@@ -6,6 +6,7 @@
 import { expandMacros, formatExampleDialogue } from "@/lib/cards/tavern";
 import type { Character, Persona } from "@/lib/types";
 import type { CoreMemory } from "@/lib/db/models";
+import { topicWords } from "@/lib/text/overlap";
 
 // ─── Token estimation ─────────────────────────────────────────────────────────
 
@@ -19,11 +20,21 @@ export function estimateTokens(text: string): number {
 
 // ─── Core Memory formatter ────────────────────────────────────────────────────
 
+/** The five promises to show: any the conversation is about (two words in common), then as listed. */
+function promisesToShow(promises: string[], recent: string): string[] {
+  const said = topicWords(recent);
+  const shared = (p: string) => {
+    const n = [...topicWords(p)].filter((w) => said.has(w)).length;
+    return n >= 2 ? n : 0;
+  };
+  return promises.map((p) => ({ p, n: shared(p) })).sort((a, b) => b.n - a.n).slice(0, 5).map(({ p }) => p);
+}
+
 /**
  * Renders the Core Memory Block as a compact, LLM-readable text section.
  * Target budget: ~400-600 tokens.
  */
-export function formatCoreMemoryBlock(cm: CoreMemory): string {
+export function formatCoreMemoryBlock(cm: CoreMemory, recent = ""): string {
   const lines: string[] = [];
 
   // ── Mood ─────────────────────────────────────────────────────────────────
@@ -52,7 +63,7 @@ export function formatCoreMemoryBlock(cm: CoreMemory): string {
   // ── Active commitments ────────────────────────────────────────────────────
   if (cm.active_commitments.length > 0) {
     lines.push(`[Active Commitments]`);
-    for (const c of cm.active_commitments.slice(0, 5)) {
+    for (const c of promisesToShow(cm.active_commitments, recent)) {
       lines.push(`  - ${c}`);
     }
     // Prospective memory: with a story clock and standing promises, the
@@ -98,6 +109,8 @@ export function formatCoreMemoryBlock(cm: CoreMemory): string {
 export interface SystemPromptInput {
   character?:  Character | null;
   coreMemory?: CoreMemory | null;
+  /** The last lines said: picks which open promises are shown */
+  recent?:     string;
   persona?:    Persona | null;
   /** Drawer 2 retrieval */
   knownFacts?: string[];
@@ -120,7 +133,7 @@ export interface SystemPromptInput {
  * With known facts:    +~100-200 tokens.
  */
 export function buildSystemPrompt({
-  character, coreMemory, persona,
+  character, coreMemory, recent, persona,
   knownFacts, episodes, insights, lore, sharedLanguage,
   globalPrompt, customPrompt, forbiddenWords,
 }: SystemPromptInput): string {
@@ -173,7 +186,7 @@ export function buildSystemPrompt({
       sections.push(`[Core Persona]\n${persona}`);
     }
 
-    const memBlock = formatCoreMemoryBlock(coreMemory);
+    const memBlock = formatCoreMemoryBlock(coreMemory, recent);
     if (memBlock.trim()) {
       sections.push(memBlock);
     }

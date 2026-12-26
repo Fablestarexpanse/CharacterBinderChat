@@ -1,4 +1,4 @@
-NEXT: Steps 1 to 5 done. Stop for review; Ronan is holding pushes (nothing pushed since b3afbba). Leads: things a character has still fill the memory, the same fact is written several times, and the prompt lists your own promises only after five of theirs.
+NEXT: Steps 1 to 5 done, and promises after them. Stop for review; Ronan is holding pushes (nothing pushed since b3afbba). Leads: the small model writes one person's promise under both people, and about half of what it stores is clutter.
 
 # Group minds: the plan after Phase 2
 
@@ -230,3 +230,15 @@ The bar, set beforehand: 2 more of 15 in the prompt per story, wrong family halv
 Tried and dropped: hiding a second relation to the same person when recalling. It changed nothing.
 
 In the built app, asked about family from the ship memories, the captain named the daughter and the late husband, the wedding and the watch. He said he had promised the husband to be home for it. It was the daughter.
+
+### Promises, and facts written twice
+
+The prompt shows five open promises. They were listed newest first, all of the character's and then yours, so a character with five of their own never saw one of yours.
+
+- Both sides take turns now, and a promise the last lines are about (two words in common) comes first. `tests/memory-eval/promises.mjs`, on the eight stored everyday chats: when a lasting promise or debt was being talked about it was among the five 44 of 72 times, now 68. Taking turns alone gave 44. These chats had been seen, and the rule was chosen on them.
+- Leaving out promises that look alike was tried and dropped: no gain, two times worse.
+- Qwen3 4B, asked six times who photographs the wedding and at what price: "no charge" 6 of 6, clearly said 1 of 6 before. Who promised is still muddled, because the promise is stored under both people.
+- A character writing first "because of the promise they made" could name one of yours. Only theirs count now.
+- An existing chat gets the new order the next time its memory is written.
+
+A fact is refused when it only differs in spelling ("cardamom_buns", "a kettle") or in the verb for a fear, a belonging or a promise ("has_fear", "fears"). Writing the 1,019 facts of those chats again refuses 43, all true repeats when read. It tidies the memory list and does not change recall.

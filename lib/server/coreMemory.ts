@@ -56,10 +56,12 @@ export function syncCommitmentsToCore(chatId: string, characterId: string, perso
   // Third-party promisors render by display name, not raw entity id
   const label = (id: string): string =>
     id === "player" ? personaLabel : store.getEntity(chatId, id)?.name ?? id;
-  const lines = [
-    ...mine.map((c) => `You promised: ${c.description}`),
-    ...theirs.map((c) => `${label(c.promisorId)} promised: ${c.description}`),
-  ].slice(0, 8);
+  // Turn about, newest first: listed one side after the other, a character with five
+  // promises of their own never saw one of yours. The prompt picks its five from these.
+  const lines = active.flatMap((_, i) => [
+    ...mine.slice(i, i + 1).map((c) => `You promised: ${c.description}`),
+    ...theirs.slice(i, i + 1).map((c) => `${label(c.promisorId)} promised: ${c.description}`),
+  ]).slice(0, 20);
 
   store.patchCoreMemory(chatId, characterId, { active_commitments: lines });
 }

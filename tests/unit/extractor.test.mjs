@@ -226,3 +226,15 @@ test("the model is shown the open promises, but none that someone present did no
   await ask([people[0], people[2]]);
   assert.match(prompt, /Mend the net/); assert.match(prompt, /ledger/);
 });
+
+test("your promise is listed however many the character has made", async () => {
+  const chatId = freshChat();
+  getStore().ensureCoreMemory(chatId, "ash", "Ash");
+  stubModel({ commitments: [{ promisor: "player", description: "Photograph the wedding" },
+    ...["Mend the gate", "Bake bread", "Feed Static", "Write home", "Wash dishes", "Paint shutters", "Sell apples", "Carry coal", "Light candles"]
+      .map((description) => ({ promisor: "ash", description }))] });
+  await extractMemory(task(chatId));
+  const listed = getStore().getCoreMemory(chatId, "ash").data.active_commitments;
+  assert.equal(listed.length, 10);
+  assert.ok(listed.slice(0, 5).includes("Ronan promised: Photograph the wedding"), listed.join(" | "));
+});
