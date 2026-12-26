@@ -271,3 +271,17 @@ test("a promise the model overlooks is asked about when the new lines share two 
   await extractMemory(task(chatId, { messages: [{ role: "assistant", content: "*wipes the kitchen floor* There. Not a drip from that sink." }] }));
   assert.deepEqual(s.listAllCommitments(chatId, "active").map((c) => c.description), ["Water the kitchen herbs"]);
 });
+
+test("an open promise is not copied onto the other person, unless they said it too", async () => {
+  const chatId = freshChat(), description = "Light no fire near the stable";
+  const say = async (promisor, user, reply) => {
+    stubModel({ commitments: [{ promisor, description }] });
+    await extractMemory(task(chatId, { messages: [{ role: "user", content: user }, { role: "assistant", content: reply }] }));
+  };
+  const holders = () => getStore().listAllCommitments(chatId).map((c) => c.promisorId).sort();
+  await say("ash", "Fire frightens me.", "I will light no fire near the stable.");
+  await say("player", "Thank you.", "Eat your supper.");
+  assert.deepEqual(holders(), ["ash"]);
+  await say("player", "Then I'll light no fire near the stable either.", "Good.");
+  assert.deepEqual(holders(), ["ash", "player"]);
+});

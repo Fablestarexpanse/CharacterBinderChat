@@ -304,16 +304,21 @@ function writeCommitments(
   // deadline was never captured anywhere.
 
   const writtenCommitments: string[] = [];
+  const openBefore = store.listAllCommitments(chatId, "active");
+  const inScene = (id: string) => lines.some((l) => l.by === id);
   for (const rawC of extracted.commitments ?? []) {
     if (!text(rawC?.promisor) || !text(rawC?.description)) continue;
     let promisor = resolver.resolve(text(rawC.promisor));
     let promisee = text(rawC.promisee) ? resolver.resolve(text(rawC.promisee)) : undefined;
     // Between people in the scene, whoever said "I'll" made it
-    const saidBy = lines.some((l) => l.by === promisor) ? promisorOf(lines, rawC.description, names) : null;
+    const saidBy = inScene(promisor) ? promisorOf(lines, rawC.description, names) : null;
     if (saidBy && saidBy !== promisor) {
       if (promisee === saidBy) promisee = promisor;
       promisor = saidBy;
     }
+    // A few turns on, models copy an open promise onto the other person in the scene
+    if (!saidBy && inScene(promisor) && openBefore.some((c) => c.promisorId !== promisor && inScene(c.promisorId)
+      && isRestatement(rawC.description, c.description))) continue;
     store.ensureEntity(chatId, promisor, "character", promisor, "", witnessIds);
     if (promisee) store.ensureEntity(chatId, promisee, "character", promisee, "", witnessIds);
 

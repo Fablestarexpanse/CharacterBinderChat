@@ -1,4 +1,4 @@
-NEXT: Steps 1 to 5 done, and promises after them (owner, copies among the facts, closing: the last three sections). Stop for review; pushed 2026-12-26 (a165e6f). Leads: about 10 of 16 plainly kept promises are not noticed; one promise is often listed two or three times in other words; about half of what the small model stores is still clutter.
+NEXT: Steps 1 to 5 done, and promises after them (owner, copies among the facts, closing: the last three sections). Stop for review; pushed 2026-12-26 (a165e6f). Leads: about 10 of 16 plainly kept promises are not noticed; a promise reworded a lot is still listed twice (no safe rule found, see the last section); about half of what the small model stores is still clutter.
 
 # Group minds: the plan after Phase 2
 
@@ -274,3 +274,8 @@ The same model answers one narrow question well. Each claim that passes the quot
 - Cost: about 0.3 s a question on the memory model, usually none or one a reply, five at most.
 - In the running app, with the 4B model: petrol left the airport promise open, arriving closed it.
 - Promises closed wrongly before this stay closed in existing chats. One model measured (4B).
+
+## One promise listed twice
+
+- **Copied onto the other person.** A few turns on, the model writes an open promise under the other person too ("Will not light a fire near Kestrel" as Kestrel's own). Now refused while the first is open, unless the lines show this person saying it. Replaying the recorded model answers of ten 45-turn runs: 90 promises written before, 85 now. By reading, the refused ones were copies. A second person who only agrees ("me too") in a later turn is not written down.
+- **Reworded by the same person: tried and dropped.** Measured on 80 blind pairs of notes, 40 the same promise and 40 different ones that sound alike. The existing check (half the words shared) catches 0 of the 40 rewordings and refuses 0 of the 40 different ones. Counting a fragment of a longer note as a repeat caught 3 and refused 14 different ones. The 4B model, asked directly, caught all 40 but called 18 different ones the same. Two entries for one promise cost less than losing a real one, so nothing changed.
