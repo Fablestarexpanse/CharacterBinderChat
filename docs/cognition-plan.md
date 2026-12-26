@@ -1,4 +1,4 @@
-NEXT: Steps 1 to 5 done, and promises after them. Stop for review; Ronan is holding pushes (nothing pushed since b3afbba). Leads: the small model writes one person's promise under both people, and about half of what it stores is clutter.
+NEXT: Steps 1 to 5 done, and promises after them. Stop for review; Ronan is holding pushes (nothing pushed since b3afbba). Who made a promise is now read from the lines (last section). Leads: about half of what the small model stores is clutter, and it misses about one promise in ten to one in four in short scenes.
 
 # Group minds: the plan after Phase 2
 
@@ -242,3 +242,13 @@ The prompt shows five open promises. They were listed newest first, all of the c
 - An existing chat gets the new order the next time its memory is written.
 
 A fact is refused when it only differs in spelling ("cardamom_buns", "a kettle") or in the verb for a fear, a belonging or a promise ("has_fear", "fears"). Writing the 1,019 facts of those chats again refuses 43, all true repeats when read. It tidies the memory list and does not change recall.
+
+## Who made the promise
+
+The memory model filed Nora's promise under June too, so June claimed it. `promisorOf` (`lib/server/promisor.ts`) compares the description with the lines: when one person's own "I'll / I promised / I owe" clause says it, and nobody else says it back in the same words, that person made it. Otherwise the model's answer stands. A corrected copy then meets the ordinary repeat check, so a promise written under both is kept once.
+
+- Eight stored 45-turn chats, 100 promises: 9 change hands, all 9 from the character to the player, all right by reading. The rule was written after seeing these rows.
+- Three fresh runs of the same stories: one wrong owner left, a description ending "with a deadline implied by the conversation". Those added words are now ignored.
+- Two blind sets of 24 short scenes (`who-promised.json`, `who-promised-2.json`; 26 and 35 promises): **almost no change**, one wrong owner fixed over five runs. On scenes of 2 to 5 turns the model rarely picks the wrong person (2 to 4 a run), and most of those promises are worded without "I'll", which this does not read. The gain is in long chats, where lines are read again and again.
+- Tried and dropped: for a promise under two people, giving it to the only one who "gave their word" near it. It fixed nothing on the second set and once gave the character's promise to the player.
+- Promises already stored are not touched. One model measured (4B).

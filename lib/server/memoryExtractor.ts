@@ -16,6 +16,7 @@ import { callLLM, parseLLMJson } from "@/lib/llm/callers";
 import { embedTexts, vecToBuffer } from "@/lib/llm/embeddings";
 import { familyWasSaid } from "@/lib/db/kinship";
 import { factText } from "@/lib/server/embedMissing";
+import { promisorOf, type PromiseLine } from "@/lib/server/promisor";
 import { syncStatsToCore, syncCommitmentsToCore } from "@/lib/server/coreMemory";
 import { isEntityType, isWritableStatName } from "@/lib/db/models";
 import type { StatName } from "@/lib/db/models";
@@ -293,7 +294,8 @@ function isRestatement(incoming: string, existing: string): boolean {
 }
 
 function writeCommitments(
-  store: FableStore, chatId: string, extracted: RawExtraction, resolver: EntityResolver, witnessIds: string[]
+  store: FableStore, chatId: string, extracted: RawExtraction, resolver: EntityResolver, witnessIds: string[],
+  lines: PromiseLine[], names: string[]
 ): string[] {
   // ── Write commitments ─────────────────────────────────────────────────
   // Promises are what players most expect a character to hold onto; the
@@ -303,8 +305,14 @@ function writeCommitments(
   const writtenCommitments: string[] = [];
   for (const rawC of extracted.commitments ?? []) {
     if (!text(rawC?.promisor) || !text(rawC?.description)) continue;
-    const promisor = resolver.resolve(text(rawC.promisor));
-    const promisee = text(rawC.promisee) ? resolver.resolve(text(rawC.promisee)) : undefined;
+    let promisor = resolver.resolve(text(rawC.promisor));
+    let promisee = text(rawC.promisee) ? resolver.resolve(text(rawC.promisee)) : undefined;
+    // Between people in the scene, whoever said "I'll" made it
+    const saidBy = lines.some((l) => l.by === promisor) ? promisorOf(lines, rawC.description, names) : null;
+    if (saidBy && saidBy !== promisor) {
+      if (promisee === saidBy) promisee = promisor;
+      promisor = saidBy;
+    }
     store.ensureEntity(chatId, promisor, "character", promisor, "", witnessIds);
     if (promisee) store.ensureEntity(chatId, promisee, "character", promisee, "", witnessIds);
 
@@ -519,7 +527,10 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
     // Small models list a new promise as made and kept in the same answer. Only one
     // that was already open can be closed; wrongly closed, it would be forgotten.
     const openBefore = new Set(store.listAllCommitments(chatId, "active").map((c) => c.id));
-    const writtenCommitments = writeCommitments(store, chatId, extracted, resolver, witnessIds);
+    const writtenCommitments = writeCommitments(store, chatId, extracted, resolver, witnessIds, messages.flatMap((m) => {
+      const by = m.role === "user" ? "player" : !present.length ? characterId : present.find((p) => p.name === m.speaker)?.id;
+      return by ? [{ by, text: m.content }] : [];
+    }), [personaName ?? "", characterName ?? "", ...present.map((p) => p.name)]);
     resolveCommitments(store, chatId, extracted, witnessIds, openBefore,
       normalizeText(messages.slice(contextCount).map((m) => m.content).join(" ")));
     const writtenSharedLanguage        = writeSharedLanguage(store, chatId, extracted, witnessIds);

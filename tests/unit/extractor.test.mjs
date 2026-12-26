@@ -238,3 +238,10 @@ test("your promise is listed however many the character has made", async () => {
   assert.equal(listed.length, 10);
   assert.ok(listed.slice(0, 5).includes("Ronan promised: Photograph the wedding"), listed.join(" | "));
 });
+
+test("your promise written under both people is kept once, as yours", async () => {
+  const chatId = freshChat(), description = "Photograph the wedding, no charge";
+  stubModel({ commitments: [{ promisor: "ash", promisee: "player", description }, { promisor: "player", promisee: "ash", description }] });
+  await extractMemory(task(chatId, { messages: [{ role: "user", content: "I'll photograph the wedding. No charge." }, { role: "assistant", content: "You're serious?" }] }));
+  assert.deepEqual(getStore().listAllCommitments(chatId).map((c) => [c.promisorId, c.promiseeId]), [["player", "ash"]]);
+});

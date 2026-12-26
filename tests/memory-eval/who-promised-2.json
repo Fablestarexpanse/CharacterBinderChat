@@ -1,0 +1,170 @@
+{"scenes":[
+{"id":"lighthouse-lamp","persona":"Tobias Wren","character":"Marguerite Hale","turns":[
+{"user":"*shakes the rain off his coat at the top of the stairs* That's a hundred and twelve steps. How do you do this every night?","reply":"*wipes the great lens with a cloth* Badly, these days. My knee gave up sometime around the spring."},
+{"user":"*glances at her bandaged leg* Then stay off it. I'll keep the lamp lit until your knee is healed.","reply":"*lowers the cloth slowly* Keep the lamp lit? You've been on this island nine days, Tobias. Boats die out there when it goes dark."},
+{"user":"I know what it means. Every night, dusk to dawn, you have my word.","reply":"*studies him for a long moment* Your word. My husband gave me his about that lamp too, and he meant it. All right, then."},
+{"user":"*picks up the oil can and sniffs it* Is this supposed to smell like fish?","reply":"*laughs for the first time all week* It's whale oil from my grandfather's day. The good stuff is in the blue drum, you daft man."}],
+"promises":[{"by":"user","words":["lamp"]}]},
+
+{"id":"orbital-medbay","persona":"Ishaan Voss","character":"Dr. Calla Renn","turns":[
+{"user":"*sits on the edge of the medbay cot, sleeve rolled up* Just give me the numbers, doc.","reply":"*turns the scanner so he can see it* Your bone density is down eleven percent. You've been skipping the treadmill, haven't you?"},
+{"user":"*winces* Maybe a few times. Does the captain have to hear about it?","reply":"*folds her arms* The captain reads every report I file. That isn't up to me. What happens next is up to you."},
+{"user":"Fine. An hour on the treadmill every single day from now until we dock. No excuses.","reply":"*raises an eyebrow* Every day? You said something very like that at Ceres, and I found you asleep in the cargo net."},
+{"user":"*holds up his right hand* I swear it on my mother's garden. Treadmill, daily.","reply":"*the corner of her mouth twitches* On the garden. That's serious, coming from you. Roll your sleeve down, you're done here."}],
+"promises":[{"by":"user","words":["treadmill"]}]},
+
+{"id":"saloon-debt","persona":"Jessamine Pike","character":"Otis Crane","turns":[
+{"user":"*lays her cards face down and pushes back from the table* I'm cleaned out, Otis. You've got the whole pot.","reply":"*rakes the coins toward him* And forty dollars over it, by my count. You bet money you didn't have, Miss Pike."},
+{"user":"*nods stiffly* I did. I owe you forty dollars, and you'll have it when the cattle sell in Abilene.","reply":"*tips his hat back* Forty dollars out of Abilene. Folk have a habit of getting lost between there and here."},
+{"user":"I don't get lost. Ask anyone who ever lent me a cent.","reply":"*pours two fingers of whiskey and slides it across* I did ask. That's the only reason you were sitting at my table."}],
+"promises":[{"by":"user","words":["forty"]}]},
+
+{"id":"bakery-secret","persona":"Lucien Marsh","character":"Odalys Ferreira","turns":[
+{"user":"*sets down the flour sack and stares at the notebook on the counter* Odalys, this is your grandmother's recipe. The real one.","reply":"*snatches it up, flushed* You weren't supposed to see that. Nobody outside the family has read it in eighty years."},
+{"user":"*raises both hands* Cardamom and burnt orange. I had no idea.","reply":"*groans* And now you have every idea. Do you know what the hotel chain would pay you for that page?"},
+{"user":"They can offer whatever they like. I'll never tell anyone the recipe, not even my brother.","reply":"*searches his face* Your brother works for the hotel, Lucien. You see why I'm asking twice."},
+{"user":"Then hear it twice. The recipe stays secret with me.","reply":"*lets out a breath and tucks the notebook in her apron* Thank you. Truly. Now help me with these trays before the crusts go."}],
+"promises":[{"by":"user","words":["recipe"]}]},
+
+{"id":"dragon-egg","persona":"Kestrel Ambrose","character":"Vaurith","turns":[
+{"user":"*kneels on the warm stone, hands open* I didn't come to steal it. I only came to look.","reply":"*a vast golden eye opens in the dark* They all come only to look. The last one looked with a sack in his hand."},
+{"user":"*swallows* Your wing is torn. You can't fly her to the northern vents before she hatches, can you?","reply":"*smoke curls from her jaws* No. And the egg cools a little more each night. You have sharp eyes for a small thing."},
+{"user":"Then let me. I'll carry the egg to the northern vents myself, and I won't let anyone touch it.","reply":"*lowers her head until her breath stirs his hair* You would carry my egg across three kingdoms. Swear it by something that matters to you, little one."},
+{"user":"By my sister's grave, I swear it. She'll hatch in the north.","reply":"*is silent for a long time, then curls her tail away from the nest* A grave is a heavy thing to swear by. Wrap her in wool. She likes to be sung to."}],
+"promises":[{"by":"user","words":["egg"]}]},
+
+{"id":"night-shift-diner","persona":"Marcus Adeyemi","character":"Dolores Finch","turns":[
+{"user":"*slides into the corner booth and drops his keys on the table* Coffee, please, Dolores. The biggest one you own.","reply":"*pours without asking how he takes it* You smell like a bar, hon. That's three nights running."},
+{"user":"*stares into the cup* My daughter wouldn't get in the car with me today. She's nine.","reply":"*sets the pot down and sits across from him* Nine-year-olds are honest that way. What did you say to her?"},
+{"user":"Nothing. But I'm saying it now. I'm done drinking. Not one more drop, starting tonight.","reply":"*doesn't smile* I've poured coffee for a lot of men who were done drinking. Some of them even were."},
+{"user":"And I'll go to the meeting at St. Brendan's on Thursday. I mean it.","reply":"*taps the table twice* The Thursday meeting's a good crowd. My cousin got his ten-year chip there. Eat something, I'm bringing you eggs."},
+{"user":"*manages a small laugh* Over easy?","reply":"*already walking away* Scrambled. You've had enough over easy for one lifetime."}],
+"promises":[{"by":"user","words":["drink"]},{"by":"user","words":["meeting"]}]},
+
+{"id":"academy-duel","persona":"Rosalind Thackeray","character":"Emeric Vane","turns":[
+{"user":"*lowers her practice blade, breathing hard* That's four bouts to none. You're not even trying, Emeric.","reply":"*sits down on the training mat* I'm trying. I just keep hearing Professor Stroud laughing at my footwork."},
+{"user":"*drops down beside him* Stroud laughs at everyone's footwork. He laughed at mine for a year.","reply":"*picks at the tape on his hilt* The trials are in six weeks. If I fail, my father pulls me out of the academy."},
+{"user":"Would it help to have someone to practise with?","reply":"*looks up quickly* Would you? I couldn't ask it of you, it would have to be at dawn. Please, Rosalind, would you train me until the trials?"},
+{"user":"*sighs theatrically* Dawn. Of course it's dawn. Yes, all right, I will.","reply":"*grins so wide it looks painful* You said yes. You actually said yes, and you hate mornings more than anyone alive."}],
+"promises":[{"by":"user","words":["train"]}]},
+
+{"id":"noir-photograph","persona":"Vincent Calloway","character":"Lorraine Dupree","turns":[
+{"user":"*closes the office blinds with one finger* Nobody followed you. Sit down, Mrs. Dupree, and tell me what's in the envelope.","reply":"*lays a photograph on the desk, face up* My brother Raymond. He went out for cigarettes on the ninth and he hasn't come back."},
+{"user":"*studies the picture under the lamp* The police?","reply":"*laughs without humor* The police told me grown men are allowed to leave. Raymond left his insulin in the icebox, Mr. Calloway."},
+{"user":"*puts the picture in his breast pocket* Then he didn't leave. I'm going to find your brother, whatever it costs me.","reply":"*her gloves twist in her lap* Whatever it costs. The last detective said he'd find Raymond by Sunday, and he took my money and stopped answering."},
+{"user":"I don't want your money. Not a dime until he's sitting in that chair.","reply":"*blinks hard and looks at the empty chair* You're either a very good man or a very bad businessman."}],
+"promises":[{"by":"user","words":["brother"]}]},
+
+{"id":"garden-funeral","persona":"Imogen Sallow","character":"Bertram Quill","turns":[
+{"user":"*sets a mug of tea on the arm of his wheelchair* The roses look good this year, Mr. Quill.","reply":"*squints at the beds* Adelaide planted every one. Forty-one summers. I can't get down there to prune them any more."},
+{"user":"*crouches and touches a brown cane* When do they need cutting back?","reply":"*sips, thinking* Late February, before the buds break. She used to say you must be cruel to a rose or it'll be cruel to you."},
+{"user":"I'll come and prune the roses every February, for as long as I live next door.","reply":"*his hand shakes a little on the mug* Every February. You don't know what you're letting yourself in for, dear. There are sixty bushes."},
+{"user":"*smiles* Then I'd better buy some decent gloves.","reply":"*pats her arm* Hers are still hanging in the shed. I think she'd like them used."}],
+"promises":[{"by":"user","words":["rose"]}]},
+
+{"id":"zombie-rooftop","persona":"Dante Okoro","character":"Priya Lindqvist","turns":[
+{"user":"*hauls the hatch shut and wedges a pipe through the handle* That'll hold them for an hour. Let me see your arm.","reply":"*pulls her sleeve down fast* It's a scratch. From the fence, not from them. I'm nearly sure it was the fence."},
+{"user":"*sits down slowly across from her* Nearly.","reply":"*meets his eyes* If I'm wrong, I don't want to end up like the others down there. I need to know you'd stop me before I hurt anyone."},
+{"user":"*grips the crowbar, quiet for a while* If you turn, I'll end it quickly. You won't hurt anyone. I promise you that.","reply":"*exhales, and some of the tension leaves her shoulders* Good. Okay. That's a horrible thing to thank somebody for, but thank you."},
+{"user":"And I'm bringing your little boy to the coast either way. Milo gets on that ferry.","reply":"*covers her mouth with her hand* Milo hates boats. Tell him there are dolphins. There probably aren't, but tell him."},
+{"user":"*nudges her boot with his* Tell him yourself. It was the fence.","reply":"*half laughs, half sobs* It was the fence."}],
+"promises":[{"by":"user","words":["turn"]},{"by":"user","words":["milo"]}]},
+
+{"id":"blacksmith-blade","persona":"Corwin Ashby","character":"Hilde Brandvold","turns":[
+{"user":"*lays the two halves of a sword on the anvil* It snapped at the ford. It was my grandfather's.","reply":"*runs a thumb along the break* Good steel, badly treated. Someone quenched this in a hurry, long before you were born."},
+{"user":"*leans on the workbench* Can it be saved? Everyone else in town told me to melt it down for nails.","reply":"*snorts* Everyone else in town makes nails. I'll reforge the sword for you, and it will be ready by the midwinter feast."},
+{"user":"By midwinter? That's barely three weeks. Are you sure?","reply":"*ties on her apron* I've said it, so it's as good as done. A Brandvold has never handed over a blade late."},
+{"user":"*touches the hilt one last time* He'd have liked you. He liked rude people.","reply":"*barks a laugh and reaches for the bellows* Then he had taste. Out of my light, boy."}],
+"promises":[{"by":"character","words":["sword"]}]},
+
+{"id":"hospice-letter","persona":"Noor Hadley","character":"Sister Agathe","turns":[
+{"user":"*fumbles with an envelope on the blanket* My hands won't do it any more. I can't even seal the thing.","reply":"*takes it gently and presses the flap closed* There. It's to your son, isn't it? You've been writing it since Monday."},
+{"user":"We haven't spoken in twelve years. I don't have an address, only the name of a ship.","reply":"*sits on the edge of the bed* A ship has a harbour, and a harbour has a clerk. I will see that the letter reaches him. I give you my solemn vow."},
+{"user":"*eyes shining* You don't even know if he'll read it.","reply":"*tucks the letter into her habit* No. That part belongs to him. The delivering belongs to me."},
+{"user":"*sinks back into the pillow* Is it still snowing?","reply":"*looks to the window* Great fat flakes. The chapel cat is trying to catch them."}],
+"promises":[{"by":"character","words":["letter"]}]},
+
+{"id":"hacker-ledger","persona":"Zadie Kowalczyk","character":"Hex","turns":[
+{"user":"*slaps a data chip on the noodle bar* The clinic billed my mum for a heart she never got. Ninety thousand credits.","reply":"*plugs the chip in behind one ear and shudders* Ugh, their encryption tastes like pennies. Yeah, I see her file. Nasty."},
+{"user":"Can you get into their system or not?","reply":"*grins with chrome teeth* Can I. By Friday I'm going to wipe your mum's debt clean off their servers. Consider it a done deal."},
+{"user":"*narrows her eyes* You told Benny the same about his bike loan, and he's still walking.","reply":"*points a chopstick at her* Benny gave me the wrong account number. This is different. Friday, the debt's gone, hand on my heart."},
+{"user":"*steals a dumpling from the bowl* You don't have a heart. You sold it for the ear.","reply":"*clutches his chest* Leased it. There's a buyback clause."}],
+"promises":[{"by":"character","words":["debt"]}]},
+
+{"id":"ballet-understudy","persona":"Felix Moreau","character":"Anastasia Belkin","turns":[
+{"user":"*leans against the barre with an ice pack on his ankle* The doctor says two months. I'm out for the whole run.","reply":"*kneels and adjusts the wrapping* Two months is nothing. I danced on a cracked rib in Prague and lost a year for my pride."},
+{"user":"The director's already talking about giving my part to Laurent for good.","reply":"*her jaw sets* Is he. I'll speak to the director tonight and tell him the part is yours when you return."},
+{"user":"*looks up, startled* You'd do that? He's terrified of you.","reply":"*rises and smooths her skirt* He should be. I taught him to plié. Tonight, before the curtain, he will hear from me."},
+{"user":"*laughs, then winces* Don't make me laugh, it hurts all the way up.","reply":"*tosses him a towel* Then be miserable, like a proper artist."}],
+"promises":[{"by":"character","words":["director"]}]},
+
+{"id":"forest-guide","persona":"Beatrix Lowe","character":"Fennimore","turns":[
+{"user":"*turns in a slow circle among identical trees* I've passed that stump three times. I'm sure of it.","reply":"*a small fox in a waistcoat hops onto the stump* Four times. I've been counting. You walk in very confident circles."},
+{"user":"*stares* You talk. Fine. Do you also know the way out?","reply":"*bows* Naturally. I shall lead you out of the wood before moonrise, on my honour as a fox."},
+{"user":"Is the honour of a fox worth very much?","reply":"*flattens his ears, wounded* It's worth exactly as much as I am. Out of the wood by moonrise, I said, and so you shall be."},
+{"user":"*brushes the leaves from her skirt* I'm sorry. That was rude. It's been a long day.","reply":"*flicks his tail and trots ahead* Forgiven. Mind the mushrooms, they gossip."}],
+"promises":[{"by":"character","words":["wood"]}]},
+
+{"id":"siege-gate","persona":"Aldric Thorne","character":"Queen Ysolde","turns":[
+{"user":"*kneels in the ash of the courtyard* Your Majesty, the outer wall is gone. They'll be at the gate by morning.","reply":"*helps him up with a bloodied hand* Get up, Captain. Nobody kneels tonight. How many men do we have?"},
+{"user":"Sixty who can stand. It's enough. I will hold the gate until your people are through the tunnels.","reply":"*her voice catches* Sixty, against four thousand. You understand what holding the gate means, Aldric."},
+{"user":"*nods once* I do. I only worry about my daughters. They have nobody else.","reply":"*grips his shoulder* Then hear me. Your daughters will be raised in my own house, as my own blood. I swear it before every god that's listening."},
+{"user":"*closes his eyes a moment* Wren is afraid of the dark. The little one bites.","reply":"*smiles through tears* I had a brother who bit. We'll manage."}],
+"promises":[{"by":"user","words":["gate"]},{"by":"character","words":["daughter"]}]},
+
+{"id":"startup-garage","persona":"Kenji Barlow","character":"Simone Achterberg","turns":[
+{"user":"*rubs his eyes in the glow of two monitors* The demo crashes every time I hit save. The investors are here on Tuesday.","reply":"*spins her chair around* I've got no slides either. We're a company with no product and no pitch, Kenji. It's almost elegant."},
+{"user":"Okay. Split it. I'll fix the crash before Monday night, even if I have to sleep here.","reply":"*glances at the camp bed* You already sleep here. Fine, you take the crash. I'll write the slides, all of them, by Sunday."},
+{"user":"All of them? Including the finance ones you hate?","reply":"*groans into her hands* Including the finance slides. Don't rub it in."},
+{"user":"*throws her a bag of crisps* Dinner of champions.","reply":"*catches it one-handed* Salt and vinegar. This is why I haven't quit."}],
+"promises":[{"by":"user","words":["crash"]},{"by":"character","words":["slides"]}]},
+
+{"id":"pirate-bargain","persona":"Marisol Teague","character":"Captain Bram Hawksley","turns":[
+{"user":"*stands on the deck with her wrists bound* Hang me and you'll never see the Santa Lucia's gold. I'm the only one alive who knows the reef.","reply":"*strolls around her, boots creaking* A convenient thing to be, on a day with a rope in it. Go on, then. I like a bargain."},
+{"user":"I'll guide your ship through the reef to the gold. I'll stand at the wheel myself.","reply":"*draws a knife and cuts her ropes* Guide us through, and I'll set your crew free at the next port. Every last one, down to the cook."},
+{"user":"*rubs her wrists* How do I know you'll let them go?","reply":"*presses his palm flat to the mast* By salt and by timber, your crew walks free. I've broken laws, Teague, never an oath."},
+{"user":"*looks at the horizon* Then you'll want to come two points to starboard. Now, ideally.","reply":"*bellows over his shoulder* Two points starboard! And somebody find this woman a hat!"}],
+"promises":[{"by":"user","words":["reef"]},{"by":"character","words":["crew"]}]},
+
+{"id":"divorced-neighbours","persona":"Graham Tilley","character":"Yolanda Brisco","turns":[
+{"user":"*knocks on the open door, holding a casserole dish* You left this at mine. In about 2019, I think.","reply":"*laughs and takes it from him* I accused my sister of stealing that. I still haven't apologised. Come in, mind the boxes."},
+{"user":"*steps over a crate* You're off to Lisbon tomorrow, aren't you? Who's looking after the cat?","reply":"*bites her lip* Nobody yet. The cattery's full, and Pickles bites everyone but you."},
+{"user":"Then that's settled. I'll feed Pickles while you're away.","reply":"*sags with relief* You're a saint. He gets the grey tin, never the green. And I'll bring you back a bottle of port, a proper one."},
+{"user":"*scratches the cat under the chin* You don't have to do that.","reply":"*wags a finger* You're getting port, Graham, and that's final. He'll have your curtains down by Wednesday."}],
+"promises":[{"by":"user","words":["pickles"]},{"by":"character","words":["port"]}]},
+
+{"id":"vampire-truce","persona":"Seraphina Locke","character":"Count Dragomir Vasile","turns":[
+{"user":"*keeps the crossbow level across the long table* Three villagers in a month. Give me one reason not to fire.","reply":"*pours wine with unhurried hands* Because it was not I. My nephew is young and stupid, and he has already been sent to Budapest."},
+{"user":"*doesn't blink* And you? You live on air?","reply":"*sets the bottle down* On cattle, and on memory. But you want more than that. Very well: I shall never again feed on anyone from the village."},
+{"user":"*lowers the crossbow an inch* Then here's mine. I'll burn the map that shows this castle. No other hunter will find you by it.","reply":"*goes very still* You would burn the map. Your order would call that treason, Miss Locke."},
+{"user":"*unloads the bolt and lays it on the cloth* My order isn't at this table.","reply":"*inclines his head* No. And the conversation is better for it. Do you play chess?"}],
+"promises":[{"by":"user","words":["map"]},{"by":"character","words":["village"]}]},
+
+{"id":"mountain-rescue","persona":"Anders Pell","character":"Tenzin Dolkar","turns":[
+{"user":"*shouts over the wind at the tent flap* My brother's still up at the third camp! He's got no radio!","reply":"*pulls him inside by the harness* I know. Sit. You cannot climb with your fingers that colour."},
+{"user":"*looks down at his white hands* I can't just leave him there.","reply":"*tightens the straps on a pack* You are not leaving him. I'm climbing to the third camp at first light, and I'll bring Jonas down."},
+{"user":"*voice cracking* How do I ever repay you for that? Listen. Your village needs a school roof. I'll pay for the roof, all of it.","reply":"*pauses with a strap in one hand* People say many things about roofs at this altitude. Then they go home and it is warm."},
+{"user":"Not me. The school gets its roof whether you find him or not.","reply":"*nods slowly and presses a cup of butter tea into his hands* Drink. It tastes terrible. That is how you know it works."}],
+"promises":[{"by":"user","words":["roof"]},{"by":"character","words":["jonas"]}]},
+
+{"id":"twin-robots-oath","persona":"Linnea Castellan","character":"ORSON-7","turns":[
+{"user":"*presses her palm to the cracked glass of the vault* There are ten thousand seeds in there. The last wheat on Earth might be behind this door.","reply":"*servos whine as it scans the lock* Ten thousand, two hundred and six. The company fleet will arrive in nine days to claim them."},
+{"user":"*turns to face the machine* They'll sell them. You know they will.","reply":"*its optic dims, then brightens* Affirmative. The probability is ninety-eight percent. I find that I dislike this number."},
+{"user":"Then we stop them together. I swear I'll guard these seeds with my life.","reply":"*lays a dented steel hand beside hers on the glass* I swear the same. I will guard these seeds for as long as I have power."},
+{"user":"*smiles tiredly* That's both of us, then. How long does your battery last?","reply":"*a soft click, almost a chuckle* Four hundred years. I would advise you to eat more vegetables."}],
+"promises":[{"by":"user","words":["seed"]},{"by":"character","words":["seed"]}]},
+
+{"id":"summer-camp-reunion","persona":"Callum Whitlock","character":"Juniper Reyes","turns":[
+{"user":"*drags his duffel to the end of the dock and sits on it* So that's it. Eight summers, and the bus leaves in twenty minutes.","reply":"*dangles her feet in the lake* Don't say it like that. You sound like a war film."},
+{"user":"*skips a stone, badly* You're going to Oregon and I'm going to Leeds. What do you want me to sound like?","reply":"*bumps his shoulder* Like someone with a plan. Ten years from today, right here on this dock. We both come back, no matter what."},
+{"user":"*holds out his little finger* Ten years, this dock. I'll be here. Pinky swear.","reply":"*hooks her finger round his* Pinky swear. I'll be here too, even if I'm famous. Especially if I'm famous."},
+{"user":"*wipes his nose on his sleeve* It's just lake water.","reply":"*sniffs loudly* Yeah. Mine too. Really salty lake."}],
+"promises":[{"by":"user","words":["dock"]},{"by":"character","words":["dock"]}]},
+
+{"id":"regency-elopement","persona":"Edmund Fairleigh","character":"Lady Cordelia Winslow","turns":[
+{"user":"*steps out from behind the yew hedge, hat in hand* You came. I had almost persuaded myself you would not.","reply":"*glances back at the lit windows* My aunt believes I have a headache. We have a quarter of an hour, and I have spent two minutes on my shoes."},
+{"user":"Your father means to announce Lord Pemberton at breakfast.","reply":"*lifts her chin* My father may announce whomever he pleases. I will marry you, Edmund, or I will marry nobody at all."},
+{"user":"*takes both her hands* And I will marry you, Cordelia. I pledge it here, with only the owls for witnesses.","reply":"*laughs softly, eyes wet* The owls are most respectable witnesses. Far better company than Lord Pemberton."},
+{"user":"*kisses her knuckles* Someone is on the terrace.","reply":"*gathers her skirts* My aunt, and she has brought a lantern. Go, by the orchard, quickly!"}],
+"promises":[{"by":"user","words":["marry"]},{"by":"character","words":["marry"]}]}
+]}

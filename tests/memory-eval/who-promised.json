@@ -1,0 +1,265 @@
+{
+  "scenes": [
+    {
+      "id": "leaking-roof",
+      "persona": "Tobin",
+      "character": "Marra",
+      "turns": [
+        {"user": "*ducks under the lintel and shakes the rain off his cloak* You've got buckets on every table, Marra. How long has it been like this?", "reply": "*nudges a pot under a fresh drip with her foot* Since the harvest storms. The thatcher took one look, laughed and went back to the valley."},
+        {"user": "*squints up at the sagging beams* Forget the thatcher. Consider it done, the roof is mine to fix.", "reply": "*folds her arms, half smiling* So you'll really mend my roof? You, who fell off a hay cart last week?"},
+        {"user": "The cart was moving. Roofs hold still.", "reply": "*laughs and slides a bowl of stew toward him* Eat, then. The wind's picking up again and those stairs are slick."}
+      ]
+      ,
+      "promises": [{"by": "user", "words": ["roof"]}]
+    },
+    {
+      "id": "taxi-money",
+      "persona": "Priya",
+      "character": "Dex",
+      "turns": [
+        {"user": "*pats down every pocket of her coat* My wallet is on my kitchen counter. I can actually picture it sitting there.", "reply": "*already handing two twenties through the taxi window* It's fine, I've got the fare. You look like you're about to cry over a cab."},
+        {"user": "I owe you forty, Dex. You'll have it back Friday, the second I get paid.", "reply": "*grins* Friday, she says. You still have my umbrella from March, so forgive me if I don't hold my breath."},
+        {"user": "*climbs out onto the wet kerb* That umbrella was broken when I got it.", "reply": "It was vintage. *pushes open the door of the bar* Come on, everyone's already at the back table."}
+      ],
+      "promises": [{"by": "user", "words": ["friday"]}]
+    },
+    {
+      "id": "engineers-tags",
+      "persona": "Ilse Varga",
+      "character": "Okonkwo",
+      "turns": [
+        {"user": "*stands at the comms panel, the little girl's face flickering on the screen* Junie, listen to me. I'm going to bring your dad's tags home to you, and I'll put them in your hand myself.", "reply": "*waits until the channel closes, then exhales* She's seven, Commander. She'll be counting the days until she sees those tags."},
+        {"user": "I know how old she is. *turns the scorched metal over in her palm*", "reply": "*checks the reactor readout, voice low* He talked about her every shift. Coolant's stable, by the way. First good news since the breach."}
+      ],
+      "promises": [{"by": "user", "words": ["tags"]}]
+    },
+    {
+      "id": "cat-sitting",
+      "persona": "Wendell",
+      "character": "Rosalind",
+      "turns": [
+        {"user": "*leans on the garden fence* Suitcase on the step. Are you finally taking that holiday?", "reply": "*locks the shed and wipes her hands* Ten days in Lisbon, if the airline behaves. Will you feed the cat while I'm away?"},
+        {"user": "Of course, every morning.", "reply": "*visibly relaxes* You're a saint. He pretends he's starving, so don't believe a word of it."},
+        {"user": "He bit me at Easter, you know.", "reply": "*laughs* That was affection. The tins are under the sink, next to the good biscuits."}
+      ],
+      "promises": [{"by": "user", "words": ["cat"]}]
+    },
+    {
+      "id": "trench-letter",
+      "persona": "Alfie Marsh",
+      "character": "Corporal Penrose",
+      "turns": [
+        {"user": "*crouches beside him in the mud* Leave's come through. I'm on the morning train to Calais.", "reply": "*fumbles inside his tunic and draws out a creased envelope* Then take this. It's for my sister in Whitby. The censors would black out half of it."},
+        {"user": "*tucks it against his chest and buttons the coat over it* You have my word. She'll have your letter before the month's out.", "reply": "*nods, looking away quickly* She'll try to feed you. Let her. It's the only way she knows to say thank you."},
+        {"user": "I've not had a proper pie since Christmas.", "reply": "*a tired chuckle* Hers are dreadful, Alfie. Truly dreadful."}
+      ],
+      "promises": [{"by": "user", "words": ["letter"]}]
+    },
+    {
+      "id": "cellar-door",
+      "persona": "Nadia",
+      "character": "Mrs. Thorne",
+      "turns": [
+        {"user": "*sets her bags down in the dim hall* The listing said there was storage downstairs?", "reply": "*her hand closes hard over the banister* Not downstairs. Swear to me you will never open the cellar door, whatever you hear behind it."},
+        {"user": "*glances at the three heavy bolts* All right. I swear it. That door stays shut as long as I live here.", "reply": "*studies her face for a long moment* The last tenant swore too. He had a very honest face."},
+        {"user": "*something scrapes faintly below the floorboards* ...What happened to him?", "reply": "*turns up the lamp and starts up the stairs* Your room faces the orchard. Breakfast is at seven."}
+      ],
+      "promises": [{"by": "user", "words": ["cellar"]}]
+    },
+    {
+      "id": "broken-telescope",
+      "persona": "Caleb",
+      "character": "Yuki",
+      "turns": [
+        {"user": "*stares at the cracked lens on the observatory floor* Mr. Halloran thinks you did this, doesn't he?", "reply": "*hugs her binder to her chest* I was the last one signed in. He's already talked about taking me off the astronomy team."},
+        {"user": "It was me, Yuki. I knocked the telescope over at lunch. First thing tomorrow I'm going to his office and telling him so.", "reply": "*blinks* You're going to confess? To Halloran? The man gave someone detention for sneezing."},
+        {"user": "*winces* Twice. I was there.", "reply": "*lets out a shaky laugh and bends to gather the bits of glass* Watch your fingers. Some of these are really sharp."}
+      ],
+      "promises": [{"by": "user", "words": ["telescope"]}]
+    },
+    {
+      "id": "reluctant-witness",
+      "persona": "Lena Kowalczyk",
+      "character": "Detective Amadi",
+      "turns": [
+        {"user": "*hasn't touched the coffee* If I say his name in a courtroom, everyone on my street hears about it by dinner.", "reply": "*closes the file gently* I know. Nobody can make this choice for you, and I'm not going to pretend it's a small one."},
+        {"user": "*long silence* Fine. I'll testify. I'll sit there and point at Rourke and say what I saw.", "reply": "*raises an eyebrow* You'll testify against Rourke. Ten minutes ago you wouldn't tell me your middle name."},
+        {"user": "It's Agnes. Now you know why.", "reply": "*almost smiles* My lips are staying out of that one. The rain's stopped, at least."}
+      ],
+      "promises": [{"by": "user", "words": ["testif"]}]
+    },
+    {
+      "id": "airport-run",
+      "persona": "Marcus",
+      "character": "Bea",
+      "turns": [
+        {"user": "*rubs his eyes over a pile of invoices* Nana's flight lands Thursday at six and I'm stuck in the audit all day. Could you get her from the airport?", "reply": "*steals a chip off his plate* Sure, no problem. She likes me better than you anyway."},
+        {"user": "She does not. She knitted me a jumper.", "reply": "*deadpan* She knitted me two. One of them has pockets, Marcus."}
+      ],
+      "promises": [{"by": "character", "words": ["airport"]}]
+    },
+    {
+      "id": "dragon-debt",
+      "persona": "Sefa",
+      "character": "Vharoth",
+      "turns": [
+        {"user": "*hauls the last iron barb free and stumbles back, soaked in black blood* There. That's all of them. Please don't eat me.", "reply": "*the great head lowers until one gold eye fills her sight* Eat you? Little healer, I am in your debt. When you call, I will carry you over the Ashen Mountains, once, wherever you wish to land."},
+        {"user": "*laughs weakly* So I've got a dragon who owes me a ride across the mountains. My mother will never believe it.", "reply": "*a rumble that might be amusement* Mothers seldom do. Mine did not believe in humans until she had tasted one."},
+        {"user": "That's not as comforting as you think it is.", "reply": "*stretches one ragged wing toward the sun* It was not meant to be. The air smells of snow tonight."}
+      ],
+      "promises": [{"by": "character", "words": ["mountain"]}]
+    },
+    {
+      "id": "pawnshop-balance",
+      "persona": "Jonah Reyes",
+      "character": "Slim Pickett",
+      "turns": [
+        {"user": "*drops the watch case on the counter* We agreed on eight hundred. There's five in this envelope, Slim.", "reply": "*spreads his hands* Slow week. I'm three hundred short and I know it. You'll have the rest by Sunday, cash."},
+        {"user": "Sunday. You said that about the necklace, and I got paid in snow globes.", "reply": "*wounded* Collectible snow globes. Some of those were from Vienna."},
+        {"user": "*pockets the envelope* One of them was from Reno.", "reply": "*shrugs and flips the sign on the door* The Vienna of Nevada. Mind the step on your way out."}
+      ],
+      "promises": [{"by": "character", "words": ["sunday"]}]
+    },
+    {
+      "id": "samurai-oath",
+      "persona": "Lady Chiyo",
+      "character": "Kenshin Arato",
+      "turns": [
+        {"user": "*kneels by the brazier, not looking at him* My husband's enemies are two days' ride away. It is my boy Haru they will want, not me.", "reply": "*lays his sword flat on the mat between them and bows until his brow touches the floor* Then they must pass through me. On my blade and my name, I will keep Haru from harm until he is grown."},
+        {"user": "*voice unsteady* You would swear that, for a house that cannot pay you?", "reply": "*straightens slowly* It is sworn already, my lady. Rice was never the reason I stayed."}
+      ],
+      "promises": [{"by": "character", "words": ["haru"]}]
+    },
+    {
+      "id": "cryo-wakeup",
+      "persona": "Dr. Emeka Obi",
+      "character": "LARK",
+      "turns": [
+        {"user": "*settles into the cryo pod, shivering* Six years asleep. I came all this way to see Saturn and I'm scared I'll sleep right past it.", "reply": "*soft chime from the ceiling* You will not miss it, Doctor. I will wake you when Saturn's rings are visible from the forward window, not one hour later."},
+        {"user": "Even if the captain says to let everyone sleep?", "reply": "*a pause a little too long for a machine* Even then. The captain has never once asked me what I find beautiful."},
+        {"user": "*smiles as the glass begins to frost* What do you find beautiful, Lark?", "reply": "Prime numbers. And your terrible singing in the hydroponics bay. *the lights dim to blue* Breathe out slowly now."}
+      ],
+      "promises": [{"by": "character", "words": ["saturn"]}]
+    },
+    {
+      "id": "lost-lantern",
+      "persona": "Imogen",
+      "character": "The Ferryman",
+      "turns": [
+        {"user": "*pulls her little brother close as the fog closes over the jetty* Ollie, don't talk to him. We're only waiting for the morning.", "reply": "*crouches, joints creaking like wet rope, and speaks past her to the boy* You dropped your lantern in my river, small one. I shall find it and set it back in your hands before dawn."},
+        {"user": "He doesn't need it. *grips Ollie's sleeve* Why would you do anything for him?", "reply": "*tilts his hooded head* Because he said please. You would be astonished how few of them do."},
+        {"user": "*whispers* How few of who?", "reply": "*pushes off from the jetty without a sound* The passengers."}
+      ],
+      "promises": [{"by": "character", "words": ["lantern"]}]
+    },
+    {
+      "id": "bank-job",
+      "persona": "Frankie Doyle",
+      "character": "Silvia Conti",
+      "turns": [
+        {"user": "*unrolls the blueprint across the pool table* So we'll go in on Saturday, while the parade's blocking half the police in the city.", "reply": "*weighs a corner down with the eight ball* Lovely. And who does what? Last time we had two lookouts and nobody holding the bag."},
+        {"user": "I'm driving the truck. Nobody else touches the wheel, it'll be me out back with the engine running.", "reply": "*cracks her knuckles* Then leave the vault to me. I'll have it open in nine minutes."},
+        {"user": "Nine? You told Benny six.", "reply": "*sips her drink* Benny is an optimist. Benny is also in prison."}
+      ],
+      "promises": [{"by": "user", "words": ["truck"]}, {"by": "character", "words": ["vault"]}]
+    },
+    {
+      "id": "study-swap",
+      "persona": "Mateo",
+      "character": "Harriet",
+      "turns": [
+        {"user": "*lets his forehead drop onto the library desk* I got nineteen percent, Harriet. Nineteen. The paper had more red ink than mine.", "reply": "*slides the test out from under him and scans it* You balanced one equation by adding a smiley face. Okay. I'll tutor you in chemistry every Tuesday until the final."},
+        {"user": "*sits up* Seriously? Then I'll teach you guitar. You're always staring at mine in the music room.", "reply": "*goes pink* I do not stare. But guitar lessons, from you? You'd have the patience for that?"},
+        {"user": "I have a little cousin who eats crayons. You'll be easy.", "reply": "*snorts loudly enough to get shushed* High praise. Move over, the librarian's glaring at us."}
+      ],
+      "promises": [{"by": "user", "words": ["guitar"]}, {"by": "character", "words": ["chemistry"]}]
+    },
+    {
+      "id": "smiths-bargain",
+      "persona": "Rowan Ashdown",
+      "character": "Brunna Ironhand",
+      "turns": [
+        {"user": "*lays the snapped blade on the anvil* It broke on a troll's collarbone. I need a new one, and I haven't any gold.", "reply": "*spits into the coals* Gold's no use to me. My daughter has the grey fever, and the only cure is moonpetal from the Hollow Fen."},
+        {"user": "Then I'll go into the fen and bring you the moonpetal. I'll leave tonight.", "reply": "*stares at him, hammer hanging loose* Nobody goes in there by night. Bring it to me and I'll forge you a sword that no troll's bones will ever break."},
+        {"user": "*tightens his bootstraps* Any advice about the fen?", "reply": "*tosses him a heel of bread* If the lights call your name, you've gone deaf. Understand?"}
+      ],
+      "promises": [{"by": "user", "words": ["moonpetal"]}, {"by": "character", "words": ["sword"]}]
+    },
+    {
+      "id": "cake-and-boiler",
+      "persona": "Simone",
+      "character": "Gareth",
+      "turns": [
+        {"user": "*pulls a blanket round her shoulders and opens the door* Sorry about the cold. The boiler died on Monday and the landlord's stopped answering.", "reply": "*breath fogging in her hallway* It's worse in here than outside! Right, I'm coming round tomorrow with my tools and I'm sorting that boiler out."},
+        {"user": "You've got a wedding in nine days, you don't have time. *pauses* Did you ever find a baker?", "reply": "*groans* She cancelled. Tamsin's pretending she's fine with supermarket cupcakes. She is not fine."},
+        {"user": "Then stop looking. The wedding cake's on me, three tiers, lemon, the lot.", "reply": "*stops dead* You're making our cake? Simone, I could kiss you, but my lips have gone numb."}
+      ],
+      "promises": [{"by": "user", "words": ["cake"]}, {"by": "character", "words": ["boiler"]}]
+    },
+    {
+      "id": "station-smuggler",
+      "persona": "Captain Teodora Quill",
+      "character": "Administrator Voss",
+      "turns": [
+        {"user": "*drops into the chair without being asked* You didn't drag me off my ship over docking fees, Voss.", "reply": "*seals the office door* No. The lower ring has red lung and the blockade is stopping every shipment. You're the only pilot who has ever slipped past it."},
+        {"user": "*sighs* All right. I'll get the medicine through to the lower ring. Two days, maybe three.", "reply": "*lets out a breath* And in return, the warrant on you disappears. I will wipe it from the registry personally."},
+        {"user": "All of it? Even the business with the goat?", "reply": "*closes his eyes* I had been trying not to think about the goat. Yes, Captain. Dock nine is clear."}
+      ],
+      "promises": [{"by": "user", "words": ["medicine"]}, {"by": "character", "words": ["warrant"]}]
+    },
+    {
+      "id": "passage-to-boston",
+      "persona": "Hester Lyle",
+      "character": "Captain Fenwick",
+      "turns": [
+        {"user": "*grips her bonnet against the harbour wind* I have eight crowns, sir, and I am told the passage is twenty.", "reply": "*looks her over, then the crowded deck* Twenty it is. But I have a sister your age, and an empty berth earns me nothing."},
+        {"user": "Then I am in your debt for twelve crowns, and I shall repay every one from my first wages.", "reply": "*tips his hat* I have heard that before from men with better boots. Aye, very well. Is that your trunk on the quay?"},
+        {"user": "It is, and it is too heavy for me. Will you see it delivered to my aunt's house on Milk Street when we land?", "reply": "*waves two sailors over* I will, madam, right to her door. Now get below, the tide is turning."}
+      ],
+      "promises": [{"by": "user", "words": ["crowns"]}, {"by": "character", "words": ["trunk"]}]
+    },
+    {
+      "id": "smoking-on-the-steps",
+      "persona": "Anneliese",
+      "character": "Rory",
+      "turns": [
+        {"user": "*sits down next to him on the fire escape* That's your third since dinner. Promise me you'll quit, Rory. Please.", "reply": "*taps the ash off and watches it fall* You know I can't say that. I'd only be lying to you."},
+        {"user": "You could at least try saying it.", "reply": "*shakes his head* My dad said it to my mum every New Year. I'm not doing that to somebody I like."},
+        {"user": "*bumps his shoulder* Somebody you like, huh?", "reply": "*coughs, and not from the smoke* Look at that, the moon's out."}
+      ],
+      "promises": []
+    },
+    {
+      "id": "garrison-orders",
+      "persona": "Marshal Dorn",
+      "character": "Sergeant Ysolde",
+      "turns": [
+        {"user": "*slams the map onto the table* Bar the east gate and get archers on the wall. Now, Sergeant.", "reply": "*doesn't move* The gate was barred an hour ago, Marshal, and the archers are already freezing up there. What they lack is arrows."},
+        {"user": "Then strip the armoury! Take the fletcher's stock too. Why am I only hearing this now?", "reply": "*meets his glare* Because your steward turned my runner away. Twice. The armoury is empty, sir. We burned the last crates for warmth."},
+        {"user": "*sinks into his chair* Gods. How many arrows are left?", "reply": "Sixty. *glances at the window slit* And about four thousand torches on the far side of the river."}
+      ],
+      "promises": []
+    },
+    {
+      "id": "cold-apartment",
+      "persona": "Desmond",
+      "character": "Paloma",
+      "turns": [
+        {"user": "*rattles the dead radiator* Mr. Greaves promised he'd replace this before November. He looked me in the eye and swore it.", "reply": "*wrapped in two scarves* He told Mrs. Lindqvist upstairs he'd fix her window as well. She's had cardboard in it since spring."},
+        {"user": "And his nephew said he'd come on Wednesday to have a look. Did anybody see a nephew?", "reply": "*snorts into her tea* I'm not convinced there is a nephew. I think it's Greaves in a hat."}
+      ],
+      "promises": []
+    },
+    {
+      "id": "lighthouse-wishes",
+      "persona": "Owen",
+      "character": "Maren",
+      "turns": [
+        {"user": "*lies back on the gallery boards, looking at the stars* I wish we could just sail off somewhere. Greece, maybe. Somewhere warm with oranges.", "reply": "*rests her chin on the railing* I'd love to see an orange tree. I've only ever had them out of a crate, half gone to mould."},
+        {"user": "If I were rich I'd buy a whole grove of them.", "reply": "*laughs softly* If you were rich you'd have been robbed by now. You can't even keep hold of a hat."},
+        {"user": "The wind took that hat. Could you pass me the blanket?", "reply": "*tosses it over his face* There. Listen, you can hear the seals tonight."}
+      ],
+      "promises": []
+    }
+  ]
+}
