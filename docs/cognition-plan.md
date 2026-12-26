@@ -1,4 +1,4 @@
-NEXT: Steps 1 to 5 done, and promises after them. Stop for review; Ronan is holding pushes (nothing pushed since b3afbba). Who made a promise is now read from the lines (last section). Leads: about half of what the small model stores is clutter, and it misses about one promise in ten to one in four in short scenes.
+NEXT: Steps 1 to 5 done, and promises after them (owner, copies among the facts, closing: the last three sections). Stop for review; Ronan is holding pushes (nothing pushed since b3afbba). Leads: about 10 of 16 plainly kept promises are not noticed; one promise is often listed two or three times in other words; about half of what the small model stores is still clutter.
 
 # Group minds: the plan after Phase 2
 
@@ -260,3 +260,17 @@ Part of the clutter is one thing stored in two tables: "has_promise teach_player
 - Lasting facts in the prompt, every turn from 8 to 45 against the memories after 15, 30 and 45: eleven stored chats 73.9% to 75.5% (one down two points, ten level or up). Two new stories written blind (`everyday-2.json`: night-bakery, winter-hut), two runs each: 74.9% to 76.0%, none down.
 - A copy of a promise marked kept or broken stays in: models close promises too easily, and then the fact is all that is left.
 - `everyday-2.json` has now been seen.
+
+## Promises closed that nobody kept
+
+A closed promise leaves the prompt, so the character forgets it. The quote rule was not enough: over five 45-turn stories the memory model closed 21 promises and, read by hand, about 18 were wrong. "I'll drive you to the airport" was closed by "Does the van need petrol?", the radio by "in pieces on my kitchen table".
+
+The same model answers one narrow question well. Each claim that passes the quote rule is asked again on its own ("has Marcus now actually done it? kept, broken or open"), and so is any open promise the new lines share two topic words with. No clear answer leaves it open.
+
+- Five stories again from scratch: 6 closed, all 6 right by reading.
+- 48 short cases written blind (`promise-kept.json`: 16 kept, 8 broken, 24 open), through the extractor: none of the 24 open ones closed. 5 of 16 kept and 5 to 7 of 8 broken were noticed. The rest stay open, the smaller mistake.
+- Wording picked on half the cases. On the other half, asked directly three times each: open 36 of 36, kept 18 of 24, broken 9 of 12.
+- Asking for a reason before the answer made it worse (wrong closings on the development cases 15 of 62 against 2 of 62). Asking whenever one word is shared, or about every open promise, brought wrong closings back.
+- Cost: about 0.3 s a question on the memory model, usually none or one a reply, five at most.
+- In the running app, with the 4B model: petrol left the airport promise open, arriving closed it.
+- Promises closed wrongly before this stay closed in existing chats. One model measured (4B).

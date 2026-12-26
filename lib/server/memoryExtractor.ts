@@ -23,8 +23,9 @@ import type { StatName } from "@/lib/db/models";
 import type { MemoryTaskRequest } from "@/lib/types";
 import { buildExtractionPrompt } from "@/lib/server/extractionPrompt";
 import { promptTemplate } from "@/lib/server/prompts";
+import { renderTemplate } from "@/lib/prompts/render";
 import type { ProviderType } from "@/lib/llm/callers";
-import { contentWords, coverage, jaccard, normalizeText } from "@/lib/text/overlap";
+import { contentWords, coverage, jaccard, normalizeText, topicWords } from "@/lib/text/overlap";
 
 // ─── Extraction result shape ──────────────────────────────────────────────────
 
@@ -332,38 +333,57 @@ function writeCommitments(
   return writtenCommitments;
 }
 
-/** Close out commitments the scene fulfilled or broke. */
-function resolveCommitments(
-  store: FableStore, chatId: string, extracted: RawExtraction, witnessIds: string[],
-  openBefore: Set<number>, newLines: string
-): void {
+interface OpenPromise { promisorId: string; description: string }
+interface Closing extends OpenPromise { status: "fulfilled" | "broken" }
+/** Promises asked about after one reply: each is a short model call */
+const MAX_PROMISE_CHECKS = 5;
+
+/**
+ * Open promises that may have been kept or broken in the new lines: those the model
+ * claims, with something to show for it, and those the lines share two words with.
+ * Asked which were kept, small models name ones nobody has touched. They must quote
+ * what shows it, from the new lines: the promise being made is not proof, and one
+ * quote closes one promise. Read before anything is written, so a promise made in
+ * these same lines cannot be closed by them.
+ */
+function promisesToCheck(
+  store: FableStore, chatId: string, extracted: RawExtraction, witnessIds: string[], newLines: string, names: string[]
+): OpenPromise[] {
   const used = new Set<string>();
+  const claims: OpenPromise[] = [];
+  const active = store.listAllCommitments(chatId, "active").filter((c) => overlaps(c.knownTo, witnessIds));
   for (const res of extracted.resolved_commitments ?? []) {
     if (!text(res?.match) || !["fulfilled", "broken"].includes(text(res.status))) continue;
     const words = contentWords(res.match);
     if (words.size === 0) continue;
-    // Asked which promises were kept, small models name ones nobody has touched. They
-    // must quote what shows it, from the new lines: the promise being made is not proof,
-    // and one quote closes one promise.
     const quote = normalizeText(text(res.quote));
     if (!quote || used.has(quote) || !newLines.includes(quote) || coverage(contentWords(quote), words) >= 0.6) continue;
     // Coverage, not Jaccard: the model quotes a fragment of a longer promise,
     // so what matters is how much of the fragment the commitment contains —
     // scoring symmetrically would penalise the commitment for being longer.
-    const active = store.listAllCommitments(chatId, "active").filter((c) => openBefore.has(c.id) && overlaps(c.knownTo, witnessIds));
     let best: { c: (typeof active)[number]; score: number } | null = null;
     for (const c of active) {
+      if (claims.some((o) => o.promisorId === c.promisorId && o.description === c.description)) continue;
       const score = coverage(words, contentWords(c.description));
       if (score >= 0.5 && (!best || score > best.score)) best = { c, score };
     }
-    if (best) {
-      used.add(quote);
-      // The same promise may be held separately by people who heard it at different times
-      const { promisorId, description } = best.c;
-      for (const c of active) {
-        if (c.promisorId === promisorId && c.description === description) {
-          store.resolveCommitmentFor(chatId, c, res.status as "fulfilled" | "broken", witnessIds);
-        }
+    if (!best) continue;
+    used.add(quote);
+    claims.push(best.c);
+  }
+  const said = topicWords(newLines), people = topicWords(`${names.join(" ")} promise`);
+  const near = active.filter((c) => !claims.some((o) => o.promisorId === c.promisorId && o.description === c.description)
+    && [...topicWords(c.description)].filter((w) => said.has(w) && !people.has(w)).length >= 2);
+  return [...claims, ...near].slice(0, MAX_PROMISE_CHECKS);
+}
+
+/** Close out commitments the scene fulfilled or broke. */
+function resolveCommitments(store: FableStore, chatId: string, closings: Closing[], witnessIds: string[], openBefore: Set<number>): void {
+  for (const { promisorId, description, status } of closings) {
+    // The same promise may be held separately by people who heard it at different times
+    for (const c of store.listAllCommitments(chatId, "active")) {
+      if (openBefore.has(c.id) && overlaps(c.knownTo, witnessIds) && c.promisorId === promisorId && c.description === description) {
+        store.resolveCommitmentFor(chatId, c, status, witnessIds);
       }
     }
   }
@@ -498,6 +518,21 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
   const vectors = new Map<string, Float32Array>();
   vecs?.forEach((vec, i) => vectors.set(texts[i], vec));
 
+  // A claim is wrong far more often than right, so each is put to the model again on its
+  // own, a question it answers well. No clear yes, or no answer: the promise stays open.
+  const closings: Closing[] = [];
+  const maybe = promisesToCheck(store, chatId, extracted, witnessIds,
+    normalizeText(messages.slice(contextCount).map((m) => m.content).join(" ")), [personaName ?? "", characterName ?? "", ...present.map((p) => p.name)]);
+  const lately = messages.slice(Math.max(0, contextCount - 2))
+    .map((m) => `${m.speaker ?? (m.role === "user" ? personaName ?? "User" : characterName ?? characterId)}: ${m.content}`).join("\n");
+  for (const { promisorId, description } of maybe) {
+    const promisor = promisorId === "player" ? personaName ?? "User" : nameOf.get(promisorId) ?? promisorId;
+    const answer = await callLLM({ providerType, providerBaseUrl, modelId, apiKey },
+      renderTemplate(promptTemplate("memory.promise-check"), { promisor, promise: description, conversation: lately })).catch(() => "");
+    const state = parseLLMJson<{ state?: unknown } | null>(answer, null)?.state;
+    if (state === "kept" || state === "broken") closings.push({ promisorId, description, status: state === "kept" ? "fulfilled" : "broken" });
+  }
+
   return { ok: true as const, apply(): ExtractionResult {
     // Keep the "player" entity named after the active persona so the graph
     // and the conversation labels agree on who the user is.
@@ -531,8 +566,7 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
       const by = m.role === "user" ? "player" : !present.length ? characterId : present.find((p) => p.name === m.speaker)?.id;
       return by ? [{ by, text: m.content }] : [];
     }), [personaName ?? "", characterName ?? "", ...present.map((p) => p.name)]);
-    resolveCommitments(store, chatId, extracted, witnessIds, openBefore,
-      normalizeText(messages.slice(contextCount).map((m) => m.content).join(" ")));
+    resolveCommitments(store, chatId, closings, witnessIds, openBefore);
     const writtenSharedLanguage        = writeSharedLanguage(store, chatId, extracted, witnessIds);
 
     // ── Story clock ───────────────────────────────────────────────────────

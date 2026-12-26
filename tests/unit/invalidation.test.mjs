@@ -65,7 +65,7 @@ function story(t, id, replies = ["Oak", "Elm"]) {
     stub.prompts.push(JSON.parse(init.body).prompt);
     const say = REPLIES[stub.reply];
     return Response.json({ response: JSON.stringify({
-      narrative_summary: say.summary,
+      narrative_summary: say.summary, state: "kept",
       entities: [{ id: stub.reply.toLowerCase() + "-town", name: stub.reply + " Town", type: "place" }],
       facts: say.facts.map(([predicate, object]) => ({ subject: "june", predicate, object })),
       stat_changes: [{ observer: "june", target: "player", stat: "trust", delta: say.delta }],

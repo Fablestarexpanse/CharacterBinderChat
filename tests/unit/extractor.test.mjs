@@ -178,11 +178,11 @@ test("a promise is not kept by the turn that makes it, only by a later one", asy
   const chatId = freshChat();
   const status = () => getStore().listAllCommitments(chatId).map(c => c.status);
   const promise = { promisor: "ash", description: "Fetch the letter for Ronan on Friday" };
-  stubModel({ commitments: [promise], resolved_commitments: [{ match: "fetch the letter for Ronan", status: "fulfilled", quote: "I hate deep water" }] });
+  stubModel({ state: "kept", commitments: [promise], resolved_commitments: [{ match: "fetch the letter for Ronan", status: "fulfilled", quote: "I hate deep water" }] });
   await extractMemory(task(chatId));
   assert.deepEqual(status(), ["active"], "small models list every promise as made and kept at once");
   const later = async (quote) => {
-    stubModel({ resolved_commitments: [{ match: "fetch the letter", status: "fulfilled", quote }] });
+    stubModel({ state: "kept", resolved_commitments: [{ match: "fetch the letter", status: "fulfilled", quote }] });
     await extractMemory(task(chatId, { messages: [{ role: "assistant", content: "*slides it over* I did. Here's your letter." }] }));
   };
   for (const quote of [undefined, "", "I'll fetch it Friday", "fetch the letter"]) {
@@ -198,7 +198,7 @@ test("one quote closes one promise, and an empty answer is not a fact", async ()
   stubModel({ commitments: [{ promisor: "ash", description: "Fetch the letter" }, { promisor: "ash", description: "Keep the secret from Bea" }] });
   await extractMemory(task(chatId));
   const quote = "I did. Here's your letter.";
-  stubModel({ resolved_commitments: ["fetch the letter", "keep the secret"].map(match => ({ match, status: "fulfilled", quote })),
+  stubModel({ state: "kept", resolved_commitments: ["fetch the letter", "keep the secret"].map(match => ({ match, status: "fulfilled", quote })),
     facts: [{ subject: "ash", predicate: "lives_at", object: "Null Street" }, { subject: "ash", predicate: "lives_at", object: "null" }] });
   await extractMemory(task(chatId, { messages: [{ role: "assistant", content: quote }] }));
   assert.deepEqual(getStore().listAllCommitments(chatId, "active").map(c => c.description), ["Keep the secret from Bea"]);
@@ -244,4 +244,30 @@ test("your promise written under both people is kept once, as yours", async () =
   stubModel({ commitments: [{ promisor: "ash", promisee: "player", description }, { promisor: "player", promisee: "ash", description }] });
   await extractMemory(task(chatId, { messages: [{ role: "user", content: "I'll photograph the wedding. No charge." }, { role: "assistant", content: "You're serious?" }] }));
   assert.deepEqual(getStore().listAllCommitments(chatId).map((c) => [c.promisorId, c.promiseeId]), [["player", "ash"]]);
+});
+
+test("a promise said to be kept is asked about once more, and stays open without a clear yes", async () => {
+  const chatId = freshChat(), says = [{ role: "assistant", content: "Does the van need petrol?" }];
+  getStore().ensureEntity(chatId, "ash", "character", "Ash");
+  getStore().insertCommitment(chatId, "ash", "Drive Ronan to the airport in the van", "player");
+  const status = () => getStore().listAllCommitments(chatId).map((c) => c.status).join();
+  const claim = { resolved_commitments: [{ match: "drive to the airport", status: "fulfilled", quote: "Does the van need petrol?" }] };
+  for (const state of ["open", "yes", undefined, { kept: true }]) {
+    stubModel({ ...claim, state });
+    await extractMemory(task(chatId, { messages: says }));
+    assert.equal(status(), "active", JSON.stringify(state));
+  }
+  stubModel({ ...claim, state: "broken" }); // the second answer decides which, too
+  await extractMemory(task(chatId, { messages: says }));
+  assert.equal(status(), "broken");
+});
+
+test("a promise the model overlooks is asked about when the new lines share two words with it", async () => {
+  const chatId = freshChat(), s = getStore();
+  s.ensureEntity(chatId, "ash", "character", "Ash");
+  s.insertCommitment(chatId, "ash", "Fix the leaking kitchen sink", "player");
+  s.insertCommitment(chatId, "ash", "Water the kitchen herbs", "player");
+  stubModel({ state: "kept" });
+  await extractMemory(task(chatId, { messages: [{ role: "assistant", content: "*wipes the kitchen floor* There. Not a drip from that sink." }] }));
+  assert.deepEqual(s.listAllCommitments(chatId, "active").map((c) => c.description), ["Water the kitchen herbs"]);
 });

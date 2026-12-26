@@ -15,7 +15,7 @@
 
 export type PromptId =
   | "memory.extraction"
-  | "memory.core-rewrite"
+  | "memory.core-rewrite" | "memory.promise-check"
   | "memory.episode"
   | "memory.reflection"
   | "image.scene-director"
@@ -411,6 +411,30 @@ Rules:
       { name: "participant_ids", description: "The block listing everyone's fixed ids, so the model reuses them instead of inventing new ones.", sample: "PARTICIPANT IDS — these entities already exist. …\n- char-ronan = Ronan (the character speaking)\n- player = Kira (the person they are talking to)\n\n" },
       { name: "known_entities", description: "The block listing entities already in the memory (up to 40), or empty.", sample: "EXISTING ENTITIES — reuse these exact ids …\n- kaspar (faction) \"Kaspar Division\"\n\n" },
       conversationVar("Ronan: You're late.\n\nKira: The checkpoint was locked down."),
+    ],
+  },
+  {
+    id: "memory.promise-check",
+    title: "Is the promise kept?",
+    group: "Memory",
+    usedFor: "When the memory model says a promise was kept or broken: asks once more about that one promise before it leaves the open list.",
+    warning: MEMORY_WARNING,
+    // The answer comes without a reason on purpose: asked for one, small models argue themselves into "kept"
+    template: `Earlier, {{promisor}} promised: "{{promise}}"
+
+What has just been said and done:
+{{conversation}}
+
+Look only at these lines. Has {{promisor}} now actually done what was promised?
+- "kept": the lines show it finished
+- "broken": the lines show it will never be done, or {{promisor}} did the opposite
+- "open": anything else. Talking about it, planning it, doing part of it, repeating the promise, or lines about something else are all "open".
+
+Most promises are still open. Answer in JSON: {"state": "kept" | "broken" | "open"}`,
+    variables: [
+      { name: "promisor", required: true, description: "Who made the promise.", sample: "Ronan" },
+      { name: "promise", required: true, description: "The promise as it was written down.", sample: "Get Kira onto the shuttle" },
+      conversationVar("Kira: We made it. I can see the shuttle lights.\n\nRonan: Go. I said I'd get you here."),
     ],
   },
   {
