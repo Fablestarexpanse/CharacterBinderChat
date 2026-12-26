@@ -922,7 +922,7 @@ export class FableStore {
   /** Every commitment in the chat, either direction, newest first */
   listAllCommitments(chatId: string, status?: CommitmentStatus): DbCommitment[] {
     const rows = this.db
-      .prepare("SELECT * FROM commitments WHERE chat_id = ? ORDER BY created_at DESC")
+      .prepare("SELECT * FROM commitments WHERE chat_id = ? ORDER BY created_at DESC, id DESC")
       .all(chatId)
       .map(rowToCommitment);
     return status ? rows.filter((c) => c.status === status) : rows;

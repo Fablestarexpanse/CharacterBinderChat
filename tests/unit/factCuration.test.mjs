@@ -149,3 +149,10 @@ test("a fact spelled another way is refused, a second one of its kind is not", (
   add("fears", "moths");
   assert.deepEqual(live(s).map((f) => f.objectLiteral).sort(), ["The crypt", "moths"]);
 });
+
+test("promises made in the same instant are listed newest first", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: 1_000_000 });
+  const s = store();
+  for (const d of ["first", "second", "third"]) s.insertCommitment(CHAT, "char-ash", d);
+  assert.deepEqual(s.listAllCommitments(CHAT).map((c) => c.description), ["third", "second", "first"]);
+});
