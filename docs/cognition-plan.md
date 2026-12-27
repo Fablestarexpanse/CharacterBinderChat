@@ -1,4 +1,4 @@
-NEXT: memory clutter is done (last section), 2026-12-26: health kept first, one topic one place, the prompt's example names refused; ten old lines stay. README screenshots wait until everything planned is in (Ronan). Other leads: about half the prompt places still go to things off the list; a promised future event (a wedding) can be closed early; card export checked against the website. The whole engine is drawn in `engine-map.html`.
+NEXT: memory clutter is done (last section), 2026-12-26: health kept first, one topic one place, the prompt's example names refused; ten old lines stay. README screenshots wait until everything planned is in (Ronan). Other leads: about half the prompt places still go to things off the list; a promised future event (a wedding) can be closed early. Card export and the website's reading of it are done (`website-cards.md`). The whole engine is drawn in `engine-map.html`.
 
 # Group minds: the plan after Phase 2
 
