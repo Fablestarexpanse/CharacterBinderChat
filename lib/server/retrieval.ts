@@ -28,13 +28,19 @@ export interface RetrievalOptions {
   recall?:         number;
 }
 
-/** Two family, fear or promise facts about one person whose objects share most of their words. */
-function saysTheSame(a: DbFact, b: DbFact): boolean {
-  if (a.subjectId !== b.subjectId || identityKind(a.predicate) !== identityKind(b.predicate)) return false;
-  const [x, y] = [a, b].map((f) => topicWords((f.objectId ?? f.objectLiteral ?? "").replace(/_/g, " ")));
+/** Two facts about one person whose objects share most of their words: one thing in other words. */
+function sameTopic(a: DbFact, b: DbFact): boolean {
+  if (a.subjectId !== b.subjectId) return false;
+  const [p, q] = [a, b].map((f) => (f.objectId ?? f.objectLiteral ?? "").replace(/_/g, " "));
+  // "20 pounds" is not "50 pounds"
+  if (String(p.match(/\d+/g)) !== String(q.match(/\d+/g))) return false;
+  const [x, y] = [topicWords(p), topicWords(q)];
   const [small, large] = x.size < y.size ? [x, y] : [y, x];
   return small.size > 0 && coverage(small, large) >= 0.6;
 }
+
+/** The same, and both a fear, or both family, and so on. */
+const saysTheSame = (a: DbFact, b: DbFact) => identityKind(a.predicate) === identityKind(b.predicate) && sameTopic(a, b);
 
 /**
  * Models write a promise twice, on the promise list and as a fact. The list has its own
@@ -69,6 +75,11 @@ function isPromiseCopy(store: FableStore, chatId: string, f: DbFact, promises: S
  * 3. Importance still came strictly before relevance, so with more facts than
  *    places, a small thing you had just brought up lost to any unrelated fact
  *    scored higher. A few places now go to the best matches, whatever their score.
+ *
+ * 4. Nothing kept an allergy: "has_allergy cashews" lost to a cardigan. Health is now
+ *    kept like family and comes first. And one topic could hold several places
+ *    ("offers", "is fond of" and "has owned" cardamom buns); each now gets one, and
+ *    the rest only fill places nobody else wants.
  *
  * Facts about neither participant — world knowledge picked up along the way —
  * compete for the remaining slots on relevance to the current conversation.
@@ -130,7 +141,7 @@ export function retrieveFactsForPrompt(
   const involves = (f: DbFact, id: string) => f.subjectId === id || f.objectId === id;
 
   // ── Pinned identity-core facts ────────────────────────────────────────
-  // Family, fears, obligations, self-definition about either participant
+  // Health, family, fears, obligations, self-definition about either participant
   // bypass relevance ranking entirely. At 120 live facts vs a 20-slot
   // window, "sister Lila" fell out of the ranked pool late in the Tilly
   // soak and the model confabulated the opposite ("you're an only child")
@@ -148,11 +159,11 @@ export function retrieveFactsForPrompt(
   // place each, or three notes about a crypt push out a daughter. Promises come
   // last: up to five open ones are in the prompt by themselves (Core Memory).
   const core: DbFact[] = [], repeats = new Set<number>();
-  const vow = (f: DbFact) => Number(identityKind(f.predicate) === "vow");
+  const order = (f: DbFact) => ({ health: 0, vow: 2 })[identityKind(f.predicate)!] ?? 1;
   for (const f of all
     .filter((f) => !userPinnedIds.has(f.id)
       && (involves(f, characterId) || involves(f, playerId)) && identityKind(f.predicate))
-    .sort((a, b) => (vow(a) - vow(b)) || rank(a, b))) {
+    .sort((a, b) => (order(a) - order(b)) || rank(a, b))) {
     if (core.some((held) => saysTheSame(held, f))) repeats.add(f.id);
     else if (core.length < PIN_CAP) core.push(f);
   }
@@ -190,18 +201,20 @@ export function retrieveFactsForPrompt(
   const room = Math.max(0, limit - pinned.length - recalled.length);
   const quota = Math.max(1, Math.floor(room * 0.4));
   const groups = [aboutCharacter, aboutPlayer, world];
-  const topFacts: DbFact[] = [
-    ...pinned,
-    ...recalled,
-    ...aboutCharacter.slice(0, quota),
-    ...aboutPlayer.slice(0, quota),
-  ];
-  for (const group of groups) {
+  const topFacts: DbFact[] = [...pinned, ...recalled];
+  const again: DbFact[] = [];
+  const take = (group: DbFact[], places: number) => {
     for (const f of group) {
-      if (topFacts.length >= limit) break;
-      if (!topFacts.includes(f)) topFacts.push(f);
+      if (places <= 0) return;
+      if (topFacts.includes(f) || again.includes(f)) continue;
+      if (topFacts.some((held) => sameTopic(held, f))) again.push(f);
+      else { topFacts.push(f); places--; }
     }
-  }
+  };
+  take(aboutCharacter, quota);
+  take(aboutPlayer, quota);
+  for (const group of groups) take(group, limit - topFacts.length);
+  topFacts.push(...again);
   topFacts.length = Math.min(topFacts.length, limit);
 
   // Batch-fetch all referenced entities in one query (avoids N+1 per fact)

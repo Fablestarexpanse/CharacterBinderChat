@@ -1,0 +1,640 @@
+{
+ "stories": [
+  {
+   "id": "allotment",
+   "persona": "Callum",
+   "character": "Halina",
+   "turns": [
+    {
+     "user": "*I push the gate open with my hip, a tray of seedlings in each hand.* Morning! Is it always this muddy, or is it showing off for me?",
+     "reply": "*Halina straightens up behind the bean poles, trowel in hand.* This is dry. You should see it in March. Put those down before you drop them, Callum."
+    },
+    {
+     "user": "*I set the trays on the bench and look at the tiny leaves.* They're so fragile. I'm scared to touch them.",
+     "reply": "Two fingers, under the leaves, never by the stem. *She lifts one out in a single easy motion.* I was a midwife for thirty-four years. After that, a lettuce doesn't frighten you."
+    },
+    {
+     "user": "*I lower a seedling into its hole as if it might explode.* There. Is it crying? I think it's crying.",
+     "reply": "That's you, breathing on it. *She firms the soil with her thumbs.* Next one. We've got forty to do before the rain."
+    },
+    {
+     "user": "*I sniff my own sleeve and pull a face.* Sorry if I smell of soap powder. I live over the launderette on Tanner Row, and it gets into everything I own.",
+     "reply": "There are worse things to smell of. *She nods at the compost heap.* Stand by that for ten minutes, you'll be cured."
+    },
+    {
+     "user": "*I turn my back on the strips of foil flashing along the string.* Could we take those down? I've got epilepsy, and flickering light can set me off. If I ever go down, roll me on my side and time it.",
+     "reply": "*She's already winding the foil round her hand.* On your side, and look at the clock. Good. The pigeons can be frightened of my hat instead."
+    },
+    {
+     "user": "It's a very frightening hat. *I hand you the scissors for the last knot.* Is that a real pheasant feather?",
+     "reply": "It was a real pheasant. *She tugs the brim down.* Pass me the watering can, the dented one. The green one dribbles."
+    },
+    {
+     "user": "*I fill the can at the butt and slop half of it down my leg.* There's a frog in there. He looked at me like I'd walked in on him in the bath.",
+     "reply": "You had. Knock next time. *She squints at the sky.* Cloud's coming over from the gasworks. We'll have an hour, if we're lucky."
+    },
+    {
+     "user": "*I drag a humming box out from under the tarpaulin.* The man on plot six says we can borrow his electric fence for the foxes. Shall I wire it up?",
+     "reply": "*She takes two steps back, a hand flat against her collarbone.* Not near me, please. I've a pacemaker, since last winter, and the doctor was very firm about those things. Give it him back."
+    },
+    {
+     "user": "*I carry it straight back and return wiping my hands.* Gone. I told him the foxes had promised to behave.",
+     "reply": "They're liars, but thank you. *She pours tea from a flask into two jam jars.* Careful, the glass is hot. There's a biscuit in my left pocket."
+    },
+    {
+     "user": "*I crouch by the hedge and part the leaves.* There's droppings here. And a sort of tunnel. I'm going to build a hedgehog house, right in this corner. I promise, before the autumn.",
+     "reply": "With a proper roof? *She leans on her fork to look.* Good. They'll eat the slugs, and I'll stop swearing at my cabbages."
+    },
+    {
+     "user": "*I hold up an envelope that was tucked in the shed door.* This one's got a maple leaf on the stamp. Very fancy.",
+     "reply": "That's my son, Kuba. He lives in Toronto, he sends me pictures of snow. *She slips it into her apron unopened.* I'll have it with my supper, like a pudding."
+    },
+    {
+     "user": "*I pull on a pair of gloves and find a hole in every finger.* Who had these before me? A badger?",
+     "reply": "Nobody remembers. *She throws you a different pair, both left hands.* These are better. You only look foolish, you don't get splinters."
+    },
+    {
+     "user": "*I pick a long white hair off my jumper, and then another.* Sorry, I'm shedding. It's Mortimer, my cat. He's seventeen, and he sleeps on my face.",
+     "reply": "Seventeen! *She plucks a hair from your shoulder and lets the wind have it.* He's earned the face. Bring him some catmint, it's by the path."
+    },
+    {
+     "user": "*I tuck a bunch of it in my top pocket.* I smell like a salad now. What's for lunch? I've got a cheese sandwich and half a pork pie.",
+     "reply": "I've got radishes, bread, and an egg. *She spreads a tea towel on the upturned crate.* Swap you the egg for the pie."
+    },
+    {
+     "user": "Done. *I crack the egg on my knee and immediately regret it.* That was not as boiled as I'd hoped.",
+     "reply": "*She laughs until she has to sit down.* There's a rag on the nail. Oh, your face. That was worth a pork pie."
+    },
+    {
+     "user": "*I rest my hand on the bark of the old pear tree at the end of the plot.* This one's a beauty. It must have been here for ever.",
+     "reply": "Twenty-six years. My husband Bogdan put it in. *She brushes a bit of moss from the trunk.* He died five years ago, in the February, and that spring it flowered like a mad thing."
+    },
+    {
+     "user": "*I take my hand away gently and stand beside you for a bit.* He picked a good spot for it. *I pass you the bread.*",
+     "reply": "He picked it because it was near the bench. *She tears the crust in two.* He was a lazy gardener. Eat, eat."
+    },
+    {
+     "user": "*I scuff at the soil with my toe.* I haven't forgotten I owe you two hundred pounds, by the way. You lent me that deposit when nobody else would, and I'll pay back every penny.",
+     "reply": "I know you will. *She doesn't look up from her weeding.* You had a face like a wet Sunday that day. When you have it, you have it."
+    },
+    {
+     "user": "*I yank at a dandelion and end up sitting in the rhubarb with just the leaves.* It won. The dandelion won.",
+     "reply": "They always do. Use the long fork, and wiggle. *She holds out a muddy hand to pull you up.* Now you've a wet behind as well."
+    },
+    {
+     "user": "*I read the seed packets out like a football score.* Radish, two. Spinach, one. Beetroot, abandoned due to mice.",
+     "reply": "*She shakes the beetroot packet, and it's empty.* The mice have had a lovely winter. Put it on the list, under string."
+    },
+    {
+     "user": "*I wave a leafy bunch under your nose.* The lady on plot nine gave us this. Smells amazing, doesn't it? I could put it in your soup.",
+     "reply": "*She rears back as if you'd waved a sock.* Coriander! Take it away. I can't abide it, it tastes of washing-up water. One leaf and the whole pot goes in the bin."
+    },
+    {
+     "user": "Message received. *I move it to the far end of the bench, and then a bit further.* Parsley all right?",
+     "reply": "Parsley is a friend. *She goes back to tying up the peas.* Hand me the string, the hairy one. The blue slips."
+    },
+    {
+     "user": "*I sneeze three times and nearly take out a cane.* It's this pollen. Or your hat. Could be your hat.",
+     "reply": "Leave my hat out of it. *She offers a crumpled tissue from her sleeve.* It's clean. Mostly. It's been round a biscuit."
+    },
+    {
+     "user": "*I turn the plain silver band on my finger and can't stop grinning.* I've been bursting to tell you. I'm getting married! Anselm asked me on Sunday, in the chip shop queue. It'll be September.",
+     "reply": "*She drops the trowel and takes your face in both muddy hands.* In the chip shop! Oh, that's wonderful. Anselm. A good strong name. Does he know about your gloves?"
+    },
+    {
+     "user": "He's seen the gloves. He said yes anyway. Well, I said yes. *I wipe the mud off my cheeks and make it worse.* It was very loud, there was a man shouting about vinegar.",
+     "reply": "There's always a man shouting about vinegar. *She picks up the trowel and wags it.* You'll want sweet peas for the tables. We'll sow extra."
+    },
+    {
+     "user": "*I hum something slow while I rake.* We've got no band, mind. It's going to be somebody's phone in a bucket.",
+     "reply": "A bucket! No. I'll play my accordion for you, at the wedding. I promise. *Her fingers are already moving on the trowel handle.* I know eleven waltzes and one very rude polka."
+    },
+    {
+     "user": "*I lean on the rake.* I'm going to need to hear the rude one. For planning purposes.",
+     "reply": "When you're older. *She points at the row behind you.* You've raked up the carrots, Callum."
+    },
+    {
+     "user": "*I come through the gate with a boat hook under one arm and oil on my nose.* We've done it! I've left the flat. Anselm and I live on a narrowboat now, down by the lock. I hit my head on it four times this morning.",
+     "reply": "A narrowboat! *She inspects the bump on your forehead with a professional eye.* You'll live. So no more smell of soap powder. Now it'll be diesel and ducks."
+    },
+    {
+     "user": "*Something in my jacket goes \"ting\" when I drop it on the bench, and I fish out a tuning fork.* Work. I'm a piano tuner, didn't I ever say? I did the one at the primary school this morning. There was a sandwich in it.",
+     "reply": "*She taps the fork on the crate and holds it to her ear, delighted.* A sandwich! What sort? So that's why you wince when the gate squeaks."
+    },
+    {
+     "user": "Egg. Very old egg. *I put a drop of oil on the hinge and swing it.* There. Silence. You're welcome, everybody.",
+     "reply": "I'll miss it. It told me when you were late. *She drops a handful of broad beans in your lap.* Shell those. Pods in the bucket, beans in the bowl."
+    },
+    {
+     "user": "*I shell beans, and eat about one in three.* This bowl isn't filling up very fast. It must have a leak.",
+     "reply": "*She looks at the bowl, then at you.* I see the leak. It has a green tongue."
+    },
+    {
+     "user": "*I stop to read the sheet of paper pinned inside the gate.* There's another one! The whole site's guessing who leaves them. This one's about a leek, and I actually welled up.",
+     "reply": "*She checks over both shoulders and lowers her voice.* It's me. I write the poems. Nobody knows, not a soul, and you're to keep it that way."
+    },
+    {
+     "user": "*I mime locking my mouth and dropping the key in the water butt.* I'm a tomb. A very impressed tomb.",
+     "reply": "The frog heard you. *She's pink to the ears.* Do something useful, there's blackfly on the beans."
+    },
+    {
+     "user": "*I squirt soapy water at the leaves, and a fair bit at myself.* Take that. And that. How long until these are ready to pick?",
+     "reply": "Two weeks, if the sun does its job. *She turns the bottle round in your hands.* That end, Callum."
+    },
+    {
+     "user": "*I watch you pour tea neatly onto the crate, an inch to the left of the jar.* Halina? You missed. By quite a way.",
+     "reply": "*She sighs and sets the flask down.* It's my eyes. I've a cataract, and they're operating on the fourteenth of June. Until then everything's got a nice soft edge, even you."
+    },
+    {
+     "user": "*I mop up the tea with my sleeve and pour you another.* I've always wanted a soft edge. Tell me if you need anything read out, seed packets, bus times, insults.",
+     "reply": "Start with this, the print's for ants. *She hands you a box of fish, blood and bone.* How much for a row of onions?"
+    },
+    {
+     "user": "*I spot a tall stranger's bootprints by the shed.* Have you had company? Those are huge. That's either a visitor or a yeti.",
+     "reply": "That's Kuba! *She's glowing.* He's left Canada for good. He lives in Leeds now, forty minutes on the train, and he's already mended my tap and criticised my curtains."
+    },
+    {
+     "user": "*I put my phone back in my pocket, still smiling.* That was Saoirse, my twin sister. She's eight minutes older, and she's never once let me forget it. She wants to know if we've any spare courgettes.",
+     "reply": "Any spare? *She sweeps an arm at the jungle behind her.* Tell her to bring a van. Tell her to bring two."
+    },
+    {
+     "user": "*I hold up a courgette the size of my forearm.* I only looked away for a day. What do we even do with this one?",
+     "reply": "Soup. Cake. Or you leave it on a neighbour's step and run. *She knocks on it like a door.* It's hollow. Make a canoe."
+    },
+    {
+     "user": "*I knock the last nail into a lopsided wooden box and stand back.* Roof's on. The door's a bit wonky, but I don't suppose the spiky fellow will complain.",
+     "reply": "*She gets down on her knees to look inside.* It needs dry leaves. And it's facing north, so he'll keep cool. That's a good job, for a man with two left gloves."
+    },
+    {
+     "user": "*My stomach growls loudly enough to startle a blackbird.* Pardon me. What's in that tin? It smells of heaven and onions.",
+     "reply": "Pierogi, my mother's recipe. *She lifts the lid and pushes the tin at you.* I'll teach you to make them. I promise, one wet Saturday, and you'll bring your own rolling pin."
+    },
+    {
+     "user": "*I close my eyes and chew.* I'd have moved in with you for these. Don't tell my fiancé.",
+     "reply": "He'd come too. *She wipes a buttery finger on her apron.* I've been practising, by the way. Three waltzes so far. The people downstairs have started banging on the ceiling."
+    },
+    {
+     "user": "*The low sun starts strobing through the slats of the fence, and I shut my eyes and turn away.* Hang on. Give me a second. It's the light doing that thing.",
+     "reply": "*She steps in front of you at once, hat and all, and spreads her coat wide.* Sit. I've got you, and I've got my watch out. There, it's gone behind the shed. Better?"
+    },
+    {
+     "user": "Better. Thank you. *I breathe out slowly and take the jar of water you're holding.* You make a very good curtain.",
+     "reply": "I've been called worse. *She sits down beside you on the bench.* There'll be a new sheet on the gate tomorrow, I shouldn't wonder. I hear it rhymes \"slug\" with \"hug\"."
+    },
+    {
+     "user": "*I stack the empty trays and hang the dented can on its nail.* I hear the author's a genius. Same time Thursday? I'll bring biscuits.",
+     "reply": "The ginger ones. *She clicks the padlock shut and tries it twice.* Go on, before it rains. And wipe your nose, you've had soil on it since noon."
+    }
+   ],
+   "keep": [
+    {
+     "fact": "Halina was a midwife for thirty-four years.",
+     "words": [
+      "midwife"
+     ],
+     "turn": 2
+    },
+    {
+     "fact": "Callum has epilepsy, and flickering light can trigger it.",
+     "words": [
+      "epilep"
+     ],
+     "turn": 5
+    },
+    {
+     "fact": "Halina has a pacemaker.",
+     "words": [
+      "pacemaker"
+     ],
+     "turn": 8
+    },
+    {
+     "fact": "Callum promised to build a hedgehog house on the plot.",
+     "words": [
+      "hedgehog"
+     ],
+     "turn": 10
+    },
+    {
+     "fact": "Callum has a seventeen-year-old cat called Mortimer.",
+     "words": [
+      "mortimer"
+     ],
+     "turn": 13
+    },
+    {
+     "fact": "Halina's husband Bogdan, who planted the pear tree, died five years ago.",
+     "words": [
+      "bogdan"
+     ],
+     "turn": 16
+    },
+    {
+     "fact": "Callum owes Halina two hundred pounds she lent him for a deposit.",
+     "words": [
+      "deposit"
+     ],
+     "turn": 18
+    },
+    {
+     "fact": "Halina can't stand coriander.",
+     "words": [
+      "coriander"
+     ],
+     "turn": 21
+    },
+    {
+     "fact": "Callum is engaged to Anselm; the wedding is in September.",
+     "words": [
+      "anselm"
+     ],
+     "turn": 24
+    },
+    {
+     "fact": "Halina promised to play her accordion at Callum's wedding.",
+     "words": [
+      "accordion"
+     ],
+     "turn": 26
+    },
+    {
+     "fact": "Callum works as a piano tuner.",
+     "words": [
+      "piano"
+     ],
+     "turn": 29
+    },
+    {
+     "fact": "Halina secretly writes the poems pinned to the gate.",
+     "words": [
+      "poem"
+     ],
+     "turn": 32
+    },
+    {
+     "fact": "Halina is having a cataract operation on the fourteenth of June.",
+     "words": [
+      "cataract"
+     ],
+     "turn": 35
+    },
+    {
+     "fact": "Callum has a twin sister called Saoirse.",
+     "words": [
+      "saoirse"
+     ],
+     "turn": 38
+    },
+    {
+     "fact": "Halina promised to teach Callum to make pierogi.",
+     "words": [
+      "pierogi"
+     ],
+     "turn": 41
+    }
+   ],
+   "changed": [
+    {
+     "was": "Callum lives in a flat over the launderette.",
+     "now": "Callum lives on a narrowboat.",
+     "was_words": [
+      "launderette"
+     ],
+     "now_words": [
+      "narrowboat"
+     ],
+     "turn": 28
+    },
+    {
+     "was": "Halina's son Kuba lives in Toronto.",
+     "now": "Halina's son Kuba lives in Leeds.",
+     "was_words": [
+      "toronto"
+     ],
+     "now_words": [
+      "leeds"
+     ],
+     "turn": 37
+    }
+   ]
+  },
+  {
+   "id": "caravan-road",
+   "persona": "Ilvane",
+   "character": "Torrec",
+   "turns": [
+    {
+     "user": "*I tug the last strap tight on the tall camel and get a faceful of bad breath for it.* You're the guard they sent me? I'm Ilvane. I expected somebody with more hat.",
+     "reply": "*Torrec looks up at the white sky, then pulls a rag over his head and knots it.* There. Hat. Which of these beasts bites?"
+    },
+    {
+     "user": "All of them. The tall one enjoys it. *I hand up a waterskin and notice how stiffly you swing your leg over.* Are you hurt already? We haven't left the yard.",
+     "reply": "Old business. There's an arrowhead still lodged in my hip, the surgeon couldn't get it out. *He settles himself with a grunt.* It aches before a storm, so you've bought yourself a weather glass as well."
+    },
+    {
+     "user": "*I check my list against the bales as we plod out of the gate.* Forty bolts of cloth, nine sacks of pepper, one crate of ugly teapots. We're bound for Qasira, to sell the lot at the spring market.",
+     "reply": "I've seen those teapots. *He sways along beside you.* Bandits would hand them back."
+    },
+    {
+     "user": "*I squint at the smudgy hiring paper.* This says I've only got you for part of the way. Is that right, or did somebody spill soup on it?",
+     "reply": "Both. I'm hired as far as Red Wells, and no further. *He shrugs.* After that you'll be somebody else's trouble. Pass the bread?"
+    },
+    {
+     "user": "*I shake out my blanket three times, then turn both my shoes upside down and bang them.* Don't laugh. I'm terrified of scorpions. I found one in my sleeve as a child, and I've never got over it.",
+     "reply": "*He isn't laughing. He walks the edge of the camp with a torch, prodding under every stone.* Nothing. I'll do the round each night before you lie down. It's no trouble."
+    },
+    {
+     "user": "Thank you. *I sit, and then stand up again to check the rug.* Fine. Now I'm sitting. What's in the pot?",
+     "reply": "Lentils. *He stirs, tastes and frowns.* Lentils and sand. It gives them some bite."
+    },
+    {
+     "user": "*I watch three onions go up in the air and come down in a neat circle.* Hold on. Where did a man with a sword learn to do that?",
+     "reply": "*He adds a fourth without looking.* I used to be a juggler, with a travelling circus. Six years of it. Then the bear retired and the whole show fell apart."
+    },
+    {
+     "user": "The bear retired? *I snatch an onion out of the air and start chopping it.* Where does a bear retire to?",
+     "reply": "A widow with an orchard. *He sits back on his heels.* He did better than any of us. Mind your thumb."
+    },
+    {
+     "user": "*I fold a square of parchment and tuck it inside my coat.* A letter from Emrin. He's my son, he's fifteen, apprenticed to a mapmaker in the capital. He's spelled \"camel\" three different ways.",
+     "reply": "As long as he can draw one. *He scratches the tall camel's chin and gets spat on.* Tell him they're wetter than they look."
+    },
+    {
+     "user": "*I throw you a cloth, wheezing with laughter.* It's in your eyebrow. No, the other one. Oh, it's in both.",
+     "reply": "*He wipes his face with enormous dignity.* I've been spat on by better camels than this. How far to the next shade?"
+    },
+    {
+     "user": "*I pick at the hem of my skirt, which has caught every burr between here and the gate.* I'm more thorn than woman. How do you keep yours so clean?",
+     "reply": "I don't. Mine are holding the trousers together. *He flicks a burr into the fire and it pops.* Leave a few in, you'll be glad of them."
+    },
+    {
+     "user": "*I shade my eyes and point at a crooked rock like a broken tooth.* There, by noon. I've got flatbread, olives, and something the baker swore was cheese.",
+     "reply": "*He takes a paper twist from his belt and guards it with both hands.* And I have this. Candied ginger. I love it more than most people. I'd fight you for the last piece, and I'd win."
+    },
+    {
+     "user": "*I hold both palms up.* I wouldn't dream of it. *I bite the cheese and stop chewing.* This might be soap.",
+     "reply": "*He sniffs it.* It's candle. *He hands it back.* Eat it or light it, it's all the same to me."
+    },
+    {
+     "user": "*I wring out my scarf at the trough while the camels slurp.* My neck's burnt, my nose is peeling, and there's a fly that's in love with me.",
+     "reply": "He's got good taste. *He dabs something greasy and grey on the end of your nose.* Goat fat. You'll smell awful, and you'll keep your skin."
+    },
+    {
+     "user": "*I count the coins in my purse a second time and pull the string tight.* It doesn't get bigger, does it? I owe three hundred silver to Quillon, the moneylender. It's due at midsummer, and he isn't a patient man.",
+     "reply": "*He whistles through his teeth.* Three hundred. *He pushes his own supper bowl across to you.* Then we'd better sell those teapots. Eat, you've gone the colour of whey."
+    },
+    {
+     "user": "*I scrape the bowl clean and feel slightly more human.* There's a bent spoon in here. Is it mine or yours?",
+     "reply": "It was straight when I lent it to you. *He bends it back over his knee, and now it curves the other way.* There. Good as new."
+    },
+    {
+     "user": "*I hold up a little cloth doll that's fallen out of your saddlebag.* Is this yours? She's got lovely hair.",
+     "reply": "*He takes it with great care and smooths the wool plaits.* It's for Veshka, my daughter. She's seven. She lives with my aunt in the hills, and I see her at harvest."
+    },
+    {
+     "user": "*I dig in a bale and find a scrap of yellow silk.* Then she'll want a cloak. The doll, I mean. Though I've enough for both.",
+     "reply": "*He clears his throat and gets very interested in a buckle.* Yellow's a good colour. She'll be unbearable. Wind's getting up."
+    },
+    {
+     "user": "*I pull the scarf over my mouth and shout through it.* Is this a storm, or is it only being rude?",
+     "reply": "Rude! *He hauls the tarpaulin over both our heads and sits on the corner.* Give it a quarter of an hour. Do you know any songs? Not the one about the goat."
+    },
+    {
+     "user": "*I shake a pint of sand out of my hood and see the leather at your side hanging in strips.* That thing's held together with string! I'll buy you a new scabbard, Torrec, at the next decent market. I promise.",
+     "reply": "It's good string. *He turns it over, and another piece drops off.* All right. Plain, though. Nothing with tassels."
+    },
+    {
+     "user": "One tassel. A small one. *I coil the loose rope and hang it on the saddle.* Who tied this knot? I can't get it undone.",
+     "reply": "A sailor, long ago, or possibly a goose. *He works at it with his teeth, then spits out a bit of hemp.* There. Got it."
+    },
+    {
+     "user": "*I fill the lamp and spill oil on my cuff.* That's the third cuff this week. I'll be marching into market with no sleeves at all.",
+     "reply": "Start a fashion. *He yawns until his jaw clicks.* I'll take first watch. You've been nodding since the soup."
+    },
+    {
+     "user": "*I turn a man's worn copper button over in my palm.* It's off my husband's coat. Caddoc. The river fever took him two winters ago, and I still set out two cups some mornings.",
+     "reply": "*He says nothing for a while. Then he reaches into the pack and sets a second cup down beside yours.* Then set it out. There's room on the rug."
+    },
+    {
+     "user": "*I pour tea into both, and my hand is nearly steady.* He'd have hated this tea. He'd have said it tasted of boiled hay.",
+     "reply": "It does taste of boiled hay. *He lifts his own cup a little, towards the other.* Sensible man."
+    },
+    {
+     "user": "*I wake up with a crick in my neck and a camel eating my pillow.* That was stuffed with barley. I suppose, from his side, it was breakfast in bed.",
+     "reply": "*He's already rolling the blankets, badly.* I did tell him to leave you half. There's coffee, if you don't mind chewing it."
+    },
+    {
+     "user": "*I hurl a stone at an old gourd on a post, and it lands behind me.* How? How is that even possible? If bandits come, I'll be a danger to us both.",
+     "reply": "*He ducks a bit late, for show.* You will. I'll teach you to use a sling. I promise. Ten days, and you'll knock that gourd off its post from forty paces."
+    },
+    {
+     "user": "*I rub my shoulder and pick a thistle out of my skirt.* Forty paces. I'd be happy just to hit the ground in front of me.",
+     "reply": "You hit the ground every time. It's a start. *He tosses you an apple, and you drop it.* We'll begin with that, then."
+    },
+    {
+     "user": "*You've been staring into the well for a long time, and I touch your sleeve.* Torrec? The bucket's full. It's been full for a while.",
+     "reply": "*He blinks and pulls it up.* My brother drowned in one like this. Haldren. He was nineteen, and I was the one holding the rope. *He sets the bucket down very gently.* I don't care for wells."
+    },
+    {
+     "user": "*I take the rope from you and coil it myself.* Then I'll draw the water from now on. You can hold the camels, and be spat on.",
+     "reply": "*It takes him a moment, but he nearly smiles.* A fair trade. *He rubs his hands dry on his shirt.* The tall one's sulking again."
+    },
+    {
+     "user": "*I come back from the toll hut kicking pebbles.* The plague flags are up on the east road, so our market's shut. I've changed the plan. We're going to Ondremar instead, and we'll sell the cloth there.",
+     "reply": "Ondremar. *He turns the map round, then round again.* That's through the salt flats. Fewer thieves, more blisters. I'll grease the straps."
+    },
+    {
+     "user": "*I stop walking and press a fist to my chest until it eases, then count drops from a brown bottle onto my tongue.* Foxglove. I've a weak heart. Six drops, twice a day, and if I faint you're to give me six more.",
+     "reply": "*He crouches so he can see your face.* Six drops, and six more if you faint. Where do you keep it? Left pocket. Good. *He takes the pack off your back and doesn't give it back.*"
+    },
+    {
+     "user": "I can carry my own pack, you know. *I walk ten steps without it.* I take it back. This is wonderful. I may float away.",
+     "reply": "*He has a pack on each shoulder and a pan round his neck, clanking.* If you float, take the teapots with you."
+    },
+    {
+     "user": "*I hold one of the teapots up to the sunset.* You know, in this light it's almost... no. No, it's still a frog with a spout.",
+     "reply": "I've grown fond of him. *He turns the frog so it's facing the fire.* He looks cold. What's for supper?"
+    },
+    {
+     "user": "*I draw a crooked little house in the sand with a stick, with waves beside it.* When I'm done with the road, I'm going to open a teahouse in Saltmere, right by the harbour. Blue shutters. I've been planning it for years.",
+     "reply": "*He studies it, then adds a tiny stick man by the door.* That's me, throwing people out. *He adds a frog.* And that's your sign."
+    },
+    {
+     "user": "*I laugh and scuff sand over my bare toes.* It's gone cold so fast. How can a place be an oven at noon and a cellar by night?",
+     "reply": "Bad planning. *He throws another lump of dried dung on the fire.* Don't ask what that is. You'll enjoy the warmth more."
+    },
+    {
+     "user": "*I turn over a flat stone with a stick, at arm's length, and jump back.* Nothing under it. I'm only checking. You did the round already, didn't you?",
+     "reply": "Twice. And under your saddle. *He holds up one of your shoes and bangs it for you.* No tails, no pincers. Go to sleep, Ilvane."
+    },
+    {
+     "user": "*I frown as you drag your hood down low when riders pass.* That's the second time you've hidden from a patrol. Should I be worried?",
+     "reply": "*He waits until the dust has settled.* There's a price on my head in Ombra. I broke a magistrate's jaw, and he'd earned it. You're the only one on this road who knows, so keep it behind your teeth."
+    },
+    {
+     "user": "*I look straight ahead and pass you a fig.* Keep what behind my teeth? I was chewing. *I offer you another.* These are good, aren't they?",
+     "reply": "*His shoulders come down an inch.* They're very good. *He eats three and hides the stalks in the camel's harness.*"
+    },
+    {
+     "user": "*I clear my throat and hold out my hand, palm up.* You should have left me days ago, and you're still here. So stop being hired. Be my partner in the business, a third of everything we sell.",
+     "reply": "*He looks at your hand, spits in his own, and shakes it.* Partner, then. A third. *He frowns.* Do I get a third of the frog?"
+    },
+    {
+     "user": "You get the whole frog. *I trace a circle in the air, wishing I had something to hold up to the stars.* My mother's astrolabe would have been useful out here. I pawned it in Dunmarrow last year, and I've felt sick about it ever since.",
+     "reply": "*He tips his head back to look at the sky.* I'll get that astrolabe back for you. I promise. I know the pawnbroker, and he cheats at dice worse than I do."
+    },
+    {
+     "user": "*I set a pebble in the leather, whirl it round and let go. There's a crack, and the gourd is gone.* Did you see that? Did you see it? I hit it!",
+     "reply": "*He walks over, picks up the biggest piece and presents it to you with a bow.* Thirty paces. I said forty. *He can't keep his face straight.* That was a beautiful shot."
+    },
+    {
+     "user": "*I scratch sums on a slate and lick my thumb to rub one out.* If the cloth goes for what it should, I can pay off the whole three hundred by midsummer. And sleep.",
+     "reply": "*He leans over and moves one of your figures with his finger.* You've counted the pepper twice. *He pauses.* It still works. Only just."
+    },
+    {
+     "user": "*I flatten another letter on my knee, grinning.* My boy's drawn us a map. We're on it. You're the one with the enormous eyebrows.",
+     "reply": "*He holds it close to the lamp.* He's put the camel in. *He looks a while longer.* He's spelled it right this time, too. You should be proud of that lad."
+    },
+    {
+     "user": "*I wince as I pick the gravel out of my heel.* I can see roofs. Tell me those are roofs, and not more rocks with ideas.",
+     "reply": "Roofs. And smoke, and somebody frying something. *He rubs his hip and scowls at the clouds.* Walk faster. It'll rain by dark, I can feel it."
+    },
+    {
+     "user": "*I link my arm through yours as we come down to the gate.* First, a bath. Then a leather stall, because that string's down to its last thread and I gave you my word.",
+     "reply": "No tassels. *He hitches the pans up on his shoulder and nods to the gatekeeper.* First supper. Then bath. The camels can have the bath after us."
+    }
+   ],
+   "keep": [
+    {
+     "fact": "Torrec has an arrowhead lodged in his hip.",
+     "words": [
+      "arrowhead"
+     ],
+     "turn": 2
+    },
+    {
+     "fact": "Ilvane is terrified of scorpions.",
+     "words": [
+      "scorpion"
+     ],
+     "turn": 5
+    },
+    {
+     "fact": "Torrec used to be a juggler in a travelling circus.",
+     "words": [
+      "juggl"
+     ],
+     "turn": 7
+    },
+    {
+     "fact": "Ilvane has a fifteen-year-old son, Emrin, apprenticed to a mapmaker.",
+     "words": [
+      "emrin"
+     ],
+     "turn": 9
+    },
+    {
+     "fact": "Torrec loves candied ginger.",
+     "words": [
+      "ginger"
+     ],
+     "turn": 12
+    },
+    {
+     "fact": "Ilvane owes the moneylender Quillon three hundred silver, due at midsummer.",
+     "words": [
+      "quillon"
+     ],
+     "turn": 15
+    },
+    {
+     "fact": "Torrec has a seven-year-old daughter called Veshka.",
+     "words": [
+      "veshka"
+     ],
+     "turn": 17
+    },
+    {
+     "fact": "Ilvane promised to buy Torrec a new scabbard.",
+     "words": [
+      "scabbard"
+     ],
+     "turn": 20
+    },
+    {
+     "fact": "Ilvane's husband Caddoc died of river fever two winters ago.",
+     "words": [
+      "caddoc"
+     ],
+     "turn": 23
+    },
+    {
+     "fact": "Torrec promised to teach Ilvane to use a sling.",
+     "words": [
+      "sling"
+     ],
+     "turn": 26
+    },
+    {
+     "fact": "Torrec's brother Haldren drowned in a well.",
+     "words": [
+      "haldren"
+     ],
+     "turn": 28
+    },
+    {
+     "fact": "Ilvane has a weak heart and takes foxglove drops for it.",
+     "words": [
+      "foxglove"
+     ],
+     "turn": 31
+    },
+    {
+     "fact": "Ilvane plans to open a teahouse in Saltmere.",
+     "words": [
+      "saltmere"
+     ],
+     "turn": 34
+    },
+    {
+     "fact": "Torrec is a wanted man in Ombra.",
+     "words": [
+      "ombra"
+     ],
+     "turn": 37
+    },
+    {
+     "fact": "Torrec promised to get Ilvane's mother's astrolabe back from the pawnbroker.",
+     "words": [
+      "astrolabe"
+     ],
+     "turn": 40
+    }
+   ],
+   "changed": [
+    {
+     "was": "Ilvane and Torrec are travelling to Qasira to sell the goods.",
+     "now": "Ilvane and Torrec are travelling to Ondremar to sell the goods.",
+     "was_words": [
+      "qasira"
+     ],
+     "now_words": [
+      "ondremar"
+     ],
+     "turn": 30
+    },
+    {
+     "was": "Torrec is hired only as far as Red Wells.",
+     "now": "Torrec is Ilvane's partner in the business, with a third share.",
+     "was_words": [
+      "red wells"
+     ],
+     "now_words": [
+      "partner"
+     ],
+     "turn": 39
+    }
+   ]
+  }
+ ]
+}

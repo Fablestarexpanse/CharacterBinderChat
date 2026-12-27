@@ -123,3 +123,22 @@ test("a promise on the open list is not repeated as a fact", () => {
   store.resolveCommitmentFor(CHAT, store.listAllCommitments(CHAT)[0], "fulfilled", []);
   assert.match(facts(), /meteorite/);
 });
+
+test("an allergy keeps a place, ahead of everything the story made important", () => {
+  const store = seed();
+  for (let i = 0; i < 12; i++) store.assertFact(CHAT, { subjectId: CHAR, predicate: "fears", objectLiteral: ["moths", "engines", "heights", "crowds", "thunder", "wolves", "needles", "storms", "ghosts", "spiders", "cellars", "mirrors"][i], importance: 0.9 });
+  store.assertFact(CHAT, { subjectId: "player", predicate: "has_allergy", objectLiteral: "cashews", importance: 0.3 });
+  assert.match(retrieveFactsForPrompt(store, CHAT, CHAR, { limit: 20 })[0], /cashews/);
+});
+
+test("one topic takes one place, and the rest only fill places nobody wants", () => {
+  const store = seed();
+  const add = (predicate, objectLiteral, importance) => store.assertFact(CHAT, { subjectId: CHAR, predicate, objectLiteral, importance });
+  add("offers", "cardamom buns", 0.9); add("is_fond_of", "cardamom_buns", 0.9); add("has_owned", "cardamom buns from the bakery", 0.9);
+  add("plays", "the cello", 0.6); add("trusts_with_money", "20 pounds", 0.8); add("borrowed", "50 pounds", 0.8);
+  const few = retrieveFactsForPrompt(store, CHAT, CHAR, { limit: 9 }), all = retrieveFactsForPrompt(store, CHAT, CHAR, { limit: 20 });
+  assert.equal(few.filter((l) => l.includes("cardamom")).length, 1);
+  assert.ok(few.some((l) => l.includes("cello")));
+  assert.equal(few.filter((l) => l.includes("pounds")).length, 2, "another number is another thing");
+  assert.equal(all.filter((l) => l.includes("cardamom")).length, 3, "nothing is hidden while there is room");
+});

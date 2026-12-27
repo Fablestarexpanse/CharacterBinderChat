@@ -42,6 +42,25 @@ interface RawExtraction {
   story_time?: string | null;
 }
 
+/**
+ * The made-up names in the extraction prompt. A small model copies them into the story
+ * ("June lives at lower city safehouse", everyone in "kaspar_division"), but writes several
+ * times more wrong facts without them, so they stay in the prompt and are refused here.
+ * A name added to the prompt's examples belongs in this list; a test checks these are there.
+ */
+export const EXAMPLE_NAMES = ["safehouse", "kaelen", "kaspar", "sector 7"];
+
+/** Drops whatever holds an example's name, unless the story or someone in it has that name too. */
+function dropExamples(x: RawExtraction, shown: string): void {
+  const holds = (s: string, name: string) => ` ${normalizeText(s.replace(/_/g, " "))} `.includes(` ${name} `);
+  const names = EXAMPLE_NAMES.filter((n) => !holds(shown, n));
+  const real = (...parts: unknown[]) => !names.some((n) => holds(parts.map(text).join(" "), n));
+  const only = <T,>(list: T[] | undefined, keep: (item: T) => boolean) => Array.isArray(list) ? list.filter(keep) : list;
+  x.entities = only(x.entities, (e) => real(e?.id, e?.name));
+  x.facts = only(x.facts, (f) => real(f?.subject, f?.object));
+  x.commitments = only(x.commitments, (c) => real(c?.promisor, c?.promisee, c?.description));
+}
+
 // ─── Entity identity resolution ───────────────────────────────────────────────
 // Models drift off the roster no matter how the prompt is worded, emitting
 // "theron" beside an existing "char-theron". Both describe the same person, but
@@ -170,13 +189,16 @@ const POSSESSION = /^(?:has|has_object|has_an?_\w+|carries|is_carrying|holds|wea
  * sent as context, over again. That does catch things it missed the first time, so
  * it may add. It may not move somebody ("June lives at" six places in one story) or
  * list a passing object once more. Measured in docs/cognition-plan.md.
+ *
+ * A home or workplace said nowhere in the lines the model was shown is made up.
  */
 function isIdleReread(store: FableStore, chatId: string, f: { subject: string; predicate: string; importance?: unknown },
-  object: string, said: Set<string>, witnessIds: string[]): boolean {
+  object: string, said: Set<string>, shown: Set<string>, witnessIds: string[]): boolean {
   const words = topicWords(object.replace(/_/g, " "));
+  const family = predicateFamily(f.predicate), place = family === "location" || family === "workplace";
+  if (place && words.size && coverage(words, shown) < 0.5) return true;
   if (!words.size || coverage(words, said) > 0) return false;
-  const family = predicateFamily(f.predicate);
-  if (family === "location" || family === "workplace") {
+  if (place) {
     return store.queryFacts(chatId, f.subject).some((r) => predicateFamily(r.predicate) === family && overlaps(r.knownTo, witnessIds));
   }
   return POSSESSION.test(normPredicate(f.predicate)) && clamp01(f.importance, 0.5) <= 0.6;
@@ -184,7 +206,7 @@ function isIdleReread(store: FableStore, chatId: string, f: { subject: string; p
 
 function writeFacts(
   store: FableStore, chatId: string, extracted: RawExtraction,
-  resolver: EntityResolver, witnessIds: string[], lines: SpokenLine[], newLines: string
+  resolver: EntityResolver, witnessIds: string[], lines: SpokenLine[], newLines: string, allLines: string
 ): number[] {
   // ── Write extracted facts ─────────────────────────────────────────────
   // Dedup and supersession are store.assertFact's job — the invariant
@@ -194,7 +216,7 @@ function writeFacts(
   // stamp.
 
   const writtenFacts: number[] = [];
-  const saidNow = topicWords(newLines);
+  const saidNow = topicWords(newLines), shown = topicWords(allLines);
   for (const raw of extracted.facts ?? []) {
     if (!raw.subject || !raw.predicate || !raw.object) continue;
     if (/^(null|none|undefined|unknown|n\/a)$/i.test(String(raw.object).trim())) continue; // no answer, not a fact
@@ -208,7 +230,7 @@ function writeFacts(
     };
 
     const objectEntity = store.getEntity(chatId, f.object);
-    if (isIdleReread(store, chatId, f, objectEntity?.name ?? String(f.object), saidNow, witnessIds)) continue;
+    if (isIdleReread(store, chatId, f, objectEntity?.name ?? String(f.object), saidNow, shown, witnessIds)) continue;
 
     store.ensureEntity(chatId, f.subject, "character", f.subject, "", witnessIds);
     if (objectEntity) store.ensureEntity(chatId, f.object, objectEntity.type, objectEntity.name, "", witnessIds);
@@ -528,6 +550,8 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
     };
   }
 
+  dropExamples(extracted, [...messages.map((m) => m.content), characterName, personaName, ...present.map((p) => p.name)].join(" "));
+
   // ── Resolve model-minted ids onto existing entities ───────────────────
 
   const resolver = new EntityResolver([...knownEntities, ...allEntities], [
@@ -596,7 +620,7 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
     }) : [];
     const writtenEntities    = writeEntities(store, chatId, extracted, resolver, witnessIds);
     const writtenFacts       = writeFacts(store, chatId, extracted, resolver, witnessIds, spoken,
-      messages.slice(contextCount).map((m) => m.content).join(" "));
+      messages.slice(contextCount).map((m) => m.content).join(" "), messages.map((m) => m.content).join(" "));
     const writtenStats       = writeStatChanges(store, chatId, extracted, resolver, witnessIds);
     const foldedFacts        = applyEmbeddings(store, chatId, writtenFacts, vectors);
     // Small models list a new promise as made and kept in the same answer. Only one

@@ -95,12 +95,15 @@ const OBLIGATION = "promis(?:e|es|ed)|owe[sd]?|swore|sworn|vow(?:s|ed)?|oath|com
   // stored "the Friday symposium" as has_event at importance 0.5, which
   // neither the importance floor nor the kinship/fear hints caught.
   + "|events?|appointments?";
+// The body: an allergy forgotten is worse than a promise forgotten. Not "sick" (is_sick_of).
+const HEALTH = "allerg(?:y|ies|ic)|injur(?:y|ies|ed)|wound(?:s|ed)?|blind(?:ness)?|deaf(?:ness)?|dementia|ill(?:ness)?|disease|diabet(?:es|ic)|asthma(?:tic)?"
+  + "|epilep(?:sy|tic)|pregnan(?:t|cy)|diagnos(?:is|ed)(?:_with)?|disab(?:ility|led)|addict(?:ed|ion)?";
 const SELF_DEFINITION = "(?:nick|sur)?names?|is_named|alias|title|rank|occupation|job|profession|role";
 // Standing relations and drives: durable, but they restate relationship
 // progress constantly and must NOT be pinned — they're what crowds the window.
 const RELATION = "love[sd]?|hate[sd]?|(?:dis)?trust(?:s|ed)?|loyal(?:ty)?|betray(?:s|ed|al)?|protect(?:s|ed|ive)?|hope[sd]?|want(?:s|ed)?";
 
-const IDENTITY_CORE = { kin: hints(KINSHIP), fear: hints(FEAR), vow: hints(OBLIGATION), self: hints(SELF_DEFINITION) };
+const IDENTITY_CORE = { health: hints(HEALTH), kin: hints(KINSHIP), fear: hints(FEAR), vow: hints(OBLIGATION), self: hints(SELF_DEFINITION) };
 const DURABLE = hints([KINSHIP, FEAR, OBLIGATION, SELF_DEFINITION, RELATION].join("|"));
 
 /**
@@ -114,7 +117,7 @@ export function isDurableFact(predicate: string): boolean {
 }
 
 /**
- * The subset of durable facts that define WHO someone is — family, fears,
+ * The subset of durable facts that define WHO someone is — health, family, fears,
  * obligations, self-definition. These bypass relevance ranking entirely and
  * are always injected: the Tilly soak showed that when "sister Lila" fell out
  * of a crowded window, the model confabulated "you're an only child" rather

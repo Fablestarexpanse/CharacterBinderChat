@@ -55,9 +55,9 @@ svg{display:block;width:100%;min-width:1000px;height:auto}
 
 <section><h2>Where clutter costs you: 20 places for facts</h2>
 <p>A long story stores a hundred facts or more, but each reply sees at most 20. This is how the places are shared out when every group is full.</p>
-<div class="slots" id="slots" role="img" aria-label="Twenty places: up to 10 for facts you pinned, then up to 8 for family, fears and promises, 5 for what was just said, and the rest shared"></div>
+<div class="slots" id="slots" role="img" aria-label="Twenty places: up to 10 for facts you pinned, then up to 8 for health, family, fears and promises, 5 for what was just said, and the rest shared"></div>
 <div class="cap" id="cap"></div>
-<p>The example shows a chat with nothing pinned. Facts you pin take up to 10 places first. Unused places pass to the next group.</p></section>
+<p>The example shows a chat with nothing pinned. Facts you pin take up to 10 places first. Unused places pass to the next group. One topic gets one place until every other has been offered one.</p></section>
 
 <section><h2>What one reply is told, in order</h2>
 <ol class="stack" id="stack"></ol></section>
@@ -92,7 +92,7 @@ cards:[3,3,1,"Scenes and insights","and in-jokes","store","Scenes as events, und
 feel:[4,3,1,"Feelings","−100 to 100","store","Affection, trust, desire and connection. Bad moments weigh 1.5 times as much, extremes are harder to reach, and after a real hurt good moments count for only 35% for a while. They fade slowly when you are away. A reply is told feelings toward you, and strong ones toward others who are here or were just named.","relationship_stats table"],
 ents:[5,3,1,"People and places","one entry each","store","Everyone and everything facts point to. New names are matched to existing entries, so \"ronan\" does not become a second Ronan.","entities table"],
 mood:[0,4,1,"Ease the mood in","60% new, 40% old","","Stops mood swinging on one line. After a real hurt the mood cannot turn sunny until it has healed.","lib/server/memoryRewriter.ts"],
-check:[1,4,2,"Checks in code","what the memory model may not do","","The memory model is not trusted. Refused here: relatives nobody mentioned, empty answers, a home or job moved by re-reading old lines, small belongings listed again, copied promises, and feelings of people who were not there.","lib/server/memoryExtractor.ts, kinship.ts, promisor.ts"],
+check:[1,4,2,"Checks in code","what the memory model may not do","","The memory model is not trusted. Refused here: relatives nobody mentioned, homes and jobs nobody mentioned, the example names from its own instructions, empty answers, a home or job moved by re-reading old lines, small belongings listed again, copied promises, and feelings of people who were not there.","lib/server/memoryExtractor.ts, kinship.ts, promisor.ts"],
 undo:[4,4,2,"Undo record","last 20 turns","store","Every remembered turn is saved whole or not at all, with a list of what it changed. Also used when you branch a chat from an earlier message.","memory_receipts, memory_snapshots tables"],
 jmood:[0,5,1,"Mood and story","every reply","","Rewrites the mood, thoughts and story so far, tied to the character card so the character does not drift.","lib/server/memoryRewriter.ts"],
 jprom:[1,5,1,"Is it still to do?","each open promise","","Asks whether a promise was just kept. A promise nobody named must pass two different questions before it is closed.","lib/server/memoryExtractor.ts"],
@@ -160,7 +160,7 @@ $("paths").innerHTML=P.map(p=>`<button type="button">${p[0]}</button>`).join("")
 [...$("paths").children].forEach((b,i)=>b.addEventListener("click",()=>show(i)));
 all(".n").forEach(g=>{g.addEventListener("click",()=>pick(g.dataset.n));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(g.dataset.n)}})});
 show(0);
-const S=[[8,"var(--store)","Family, fears, promises","Up to 8. Always in, one place for each."],[5,"var(--write)","What was just said","Up to 5 best matches for the last 3 lines, whatever their importance."],[2,"light-dark(#8b5cf6,#8b6be0)","About the character","At least 2 here, then first pick of what is left."],[2,"light-dark(#a78bfa,#a996e8)","About you","At least 2 here."],[3,"light-dark(#cfc2f7,#574b80)","Whatever ranks next","The character first, then you, then the wider world."]];
+const S=[[8,"var(--store)","Health, family, fears, promises","Up to 8. Always in, one place for each."],[5,"var(--write)","What was just said","Up to 5 best matches for the last 3 lines, whatever their importance."],[2,"light-dark(#8b5cf6,#8b6be0)","About the character","At least 2 here, then first pick of what is left."],[2,"light-dark(#a78bfa,#a996e8)","About you","At least 2 here."],[3,"light-dark(#cfc2f7,#574b80)","Whatever ranks next","The character first, then you, then the wider world."]];
 $("slots").innerHTML=S.map(([n,c])=>`<i style="--c:${c}"></i>`.repeat(n)).join("");
 $("cap").innerHTML=S.map(([n,c,t,d])=>`<div style="--c:${c}"><b>${t}</b>${d}</div>`).join("");
 $("stack").innerHTML=[["Who they are","1 line"],["Global, preset and card instructions","yours"],["Description, personality, scenario, example lines","the card"],["Your persona","yours"],["How the character has grown","core memory"],["Mood, feelings toward you, unhealed hurt","core memory"],["Story time","core memory"],["Open promises","up to 7"],["Private thoughts","up to 3"],["Story so far","core memory"],["Feelings toward others in the story","up to 5"],["Known facts","up to 20"],["World lore","by keyword"],["Memorable scenes","up to 3"],["What they have come to understand","up to 2"],["In-jokes and nicknames","up to 6"],["Card's reminder, writing rules, banned words","fixed"],["Text, call, whisper or photo rules","when used"],["Who else is in the room","groups"],["The conversation, newest kept","what fits"]].map(([a,b])=>`<li>${a}<span>${b}</span></li>`).join("");

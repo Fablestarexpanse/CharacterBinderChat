@@ -12,7 +12,8 @@ process.env.FABLE_DB_PATH = ":memory:";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-const { extractMemory } = await import("../../lib/server/memoryExtractor.ts");
+const { extractMemory, EXAMPLE_NAMES } = await import("../../lib/server/memoryExtractor.ts");
+const { promptDef } = await import("../../lib/prompts/defaults.ts");
 const { getStore }      = await import("../../lib/db/index.ts");
 
 /**
@@ -200,7 +201,7 @@ test("one quote closes one promise, and an empty answer is not a fact", async ()
   const quote = "I did. Here's your letter.";
   stubModel({ state: "broken", resolved_commitments: ["fetch the letter", "keep the secret"].map(match => ({ match, status: "fulfilled", quote })),
     facts: [{ subject: "ash", predicate: "lives_at", object: "Null Street" }, { subject: "ash", predicate: "lives_at", object: "null" }] });
-  await extractMemory(task(chatId, { messages: [{ role: "assistant", content: quote }] }));
+  await extractMemory(task(chatId, { messages: [{ role: "assistant", content: `${quote} Null Street was dark.` }] }));
   assert.deepEqual(getStore().listAllCommitments(chatId, "active").map(c => c.description), ["Keep the secret from Bea"]);
   assert.deepEqual(getStore().queryAllLiveFacts(chatId).map(f => f.objectLiteral), ["Null Street"]);
 });
@@ -301,6 +302,31 @@ test("an older line read over again may add a fact, but not move somebody or lis
   assert.deepEqual(live(), ["fears deep water", "lives_at Null Street"]);
   await extractMemory(task(chatId, says("You moved to the lighthouse, and you brought a lantern.")));
   assert.deepEqual(live(), ["fears deep water", "has_object a lantern", "lives_at the lighthouse"]);
+});
+
+test("the prompt's own example names are refused, unless the story has them", async () => {
+  const report = { entities: [{ id: "kaspar_division", type: "faction", name: "Kaspar Division" }],
+    facts: [{ subject: "ash", predicate: "has_faction", object: "kaspar_division" }, { subject: "ash", predicate: "fears", object: "deep water" }] };
+  const facts = async (content) => {
+    const chatId = freshChat();
+    stubModel(report);
+    await extractMemory(task(chatId, { messages: [{ role: "user", content }] }));
+    return [getStore().queryAllLiveFacts(chatId).length, !!getStore().getEntity(chatId, "kaspar_division")];
+  };
+  assert.deepEqual(await facts("You fear deep water."), [1, false]);
+  assert.deepEqual(await facts("You fear deep water, and you joined Kaspar's lot."), [2, true]);
+  const { template } = promptDef("memory.extraction");
+  for (const name of EXAMPLE_NAMES) assert.ok(template.toLowerCase().replace(/_/g, " ").includes(name), name);
+});
+
+test("a home nobody mentioned is refused, even when none is on file", async () => {
+  const chatId = freshChat();
+  stubModel({ facts: [
+    { subject: "ash", predicate: "lives_at", object: "lower city safehouse", importance: 0.8 },
+    { subject: "ash", predicate: "works_at", object: "the_harbour_office", importance: 0.6 },
+  ] });
+  await extractMemory(task(chatId, { messages: [{ role: "user", content: "The city is loud. Busy day at the harbour office?" }] }));
+  assert.deepEqual(getStore().queryAllLiveFacts(chatId).map((f) => f.predicate), ["works_at"]);
 });
 
 test("a promise kept without being named is noticed, and only the one the scene shows", async () => {
