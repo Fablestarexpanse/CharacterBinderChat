@@ -10,6 +10,7 @@ process.env.FABLE_DB_PATH = join(dir, "test.db");
 const { getStore, closeStore } = await import("../../lib/db/index.ts");
 after(() => { closeStore(); rmSync(dir, { recursive: true, force: true }); });
 const { settleTurn } = await import("../../lib/server/settlement.ts");
+const { setPromiseStatus } = await import("../../lib/server/coreMemory.ts");
 
 function fixture(t, id, count = 1) {
   const messages = Array.from({ length: count }, (_, i) => ({
@@ -221,4 +222,29 @@ test("upgrading a database without receipts keeps existing memory and installs r
   await settleTurn(task());
   await settleTurn(task());
   assert.equal(trust(), 4);
+});
+
+test("a promise marked by hand while a turn is read keeps both, and taking the turn back leaves your word", async t => {
+  const { task, trust, stub } = fixture(t, "promise-hand");
+  const s = getStore(), gate = Promise.withResolvers();
+  s.ensureEntity("promise-hand", "june", "character", "June");
+  s.ensureCoreMemory("promise-hand", "june", "June");
+  const id = s.insertCommitment("promise-hand", "june", "Attend the wedding", "player");
+  s.updateCommitmentStatus("promise-hand", id, "fulfilled");
+  const listed = () => s.getCoreMemory("promise-hand", "june").data.active_commitments;
+  stub.wait = gate.promise;
+  const job = settleTurn(task());
+  await new Promise(r => setImmediate(r));
+  assert.equal(setPromiseStatus("promise-hand", id, "active"), true);
+  assert.deepEqual(listed(), ["You promised: Attend the wedding"]);
+  gate.resolve();
+  await job;
+  assert.equal(trust(), 4, "the turn being read is still saved");
+  assert.ok(listed().includes("You promised: Attend the wedding"));
+  s.undoLastTurn("promise-hand", task().source.messageId);
+  assert.equal(s.listAllCommitments("promise-hand")[0].status, "active");
+  setPromiseStatus("promise-hand", id, "forgotten");
+  assert.deepEqual(listed(), []);
+  assert.equal(setPromiseStatus("promise-hand", 9999, "active"), false);
+  assert.equal(setPromiseStatus("another-chat", id, "active"), false);
 });

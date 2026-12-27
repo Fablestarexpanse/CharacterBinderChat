@@ -44,6 +44,16 @@ export interface DrawerFact {
   editable:      boolean;
 }
 
+/** GET /api/drawer/promises — a promise, whoever made it, with that person named. */
+export interface DrawerPromise {
+  id:          number;
+  promisor:    string;
+  description: string;
+  status:      "active" | "fulfilled" | "broken" | "forgotten";
+  createdAt:   number;
+  resolvedAt:  number | null;
+}
+
 /** GET /api/workflows — one ComfyUI template in the workflows/ directory. */
 export interface WorkflowSummary {
   slug:        string;

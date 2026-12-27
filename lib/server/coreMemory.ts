@@ -9,6 +9,7 @@
 
 import { getStore } from "@/lib/db";
 import { knows } from "@/lib/db/audience";
+import type { CommitmentStatus } from "@/lib/db/models";
 
 /** Merge new Drawer-2 stats into the core memory relationship block */
 export function syncStatsToCore(chatId: string, characterId: string): void {
@@ -63,5 +64,19 @@ export function syncCommitmentsToCore(chatId: string, characterId: string, perso
     ...theirs.slice(i, i + 1).map((c) => `${label(c.promisorId)} promised: ${c.description}`),
   ]).slice(0, 20);
 
-  store.patchCoreMemory(chatId, characterId, { active_commitments: lines });
+  // Same version on purpose: this is a copy of the table, made again whenever a turn is
+  // saved. Counted as an edit, marking a promise would throw away a turn being read.
+  store.setCoreMemory(chatId, { ...existing.data, characterId, version: existing.version, active_commitments: lines });
+}
+
+/**
+ * Your word on one promise. The prompt reads each character's copy of the open list,
+ * so it is written again for everyone in the chat who has one.
+ */
+export function setPromiseStatus(chatId: string, id: number, status: CommitmentStatus): boolean {
+  const store = getStore();
+  if (!store.listAllCommitments(chatId).some((c) => c.id === id)) return false;
+  store.updateCommitmentStatus(chatId, id, status);
+  for (const e of store.listEntities(chatId)) syncCommitmentsToCore(chatId, e.id, store.getEntity(chatId, "player")?.name);
+  return true;
 }

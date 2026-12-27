@@ -7,15 +7,17 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { FactsView }         from "./memory/FactsView";
 import { RelationshipsView } from "./memory/RelationshipsView";
+import { PromisesView }      from "./memory/PromisesView";
 import { EntitiesView }      from "./memory/EntitiesView";
 import { saveBlob } from "@/lib/utils";
 import { getJson } from "@/lib/api/client";
 
-type MemorySubTab = "facts" | "relationships" | "entities";
+type MemorySubTab = "facts" | "relationships" | "promises" | "entities";
 
 const MEMORY_SUB_TABS: { id: MemorySubTab; label: string }[] = [
   { id: "relationships", label: "Relationships" },
   { id: "facts",         label: "Facts" },
+  { id: "promises",      label: "Promises" },
   { id: "entities",      label: "Entities" },
 ];
 
@@ -91,6 +93,9 @@ export function MemoryTab() {
             characterId={character.id}
             extractionVersion={extractionVersion}
           />
+        )}
+        {memorySubTab === "promises" && chat && (
+          <PromisesView key={`${chat.id}:${character.id}`} chatId={chat.id} characterId={character.id} extractionVersion={extractionVersion} />
         )}
         {memorySubTab === "entities" && chat && (
           <EntitiesView

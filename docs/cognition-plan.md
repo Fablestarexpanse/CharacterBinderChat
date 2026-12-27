@@ -1,4 +1,4 @@
-NEXT: Whispers, **Who was there** (`cognition-phase-2.md`), the clutter rule and the second promise question (last two sections) are committed locally, 2026-12-26; pushed up to 9cf8ca9. README screenshots wait until everything planned is in (Ronan). Leads: about 11 of 36 plainly kept promises are still not noticed, and a promised future event (a wedding) can be closed early; most of what is still clutter was really said, so it needs ranking rather than refusing; try showing the model less context.
+NEXT: Whispers, **Who was there** (`cognition-phase-2.md`), the clutter rule, the second promise question and promises by hand (last three sections) are committed locally, 2026-12-26; pushed up to 9cf8ca9. README screenshots wait until everything planned is in (Ronan). Leads: about 11 of 36 plainly kept promises are still not noticed, and a promised future event (a wedding) can be closed early; most of what is still clutter was really said, so it needs ranking rather than refusing; try showing the model less context.
 
 # Group minds: the plan after Phase 2
 
@@ -319,3 +319,13 @@ Now the other open promises (12 newest at most) are each asked "is that still le
 - **Not a clean holdout.** The wording was chosen on the first set and three stories. The second set was then used once to reject the first design, and the rule that both must agree was chosen after reading the long runs. All of it is now seen.
 - **Tried and dropped.** The new question instead of the old one: 10 of 20 on the second set against 13. Either question alone being enough: 13 of 20, and it closed two promises wrongly in the long runs. The old question for every open promise: "I've moved out!" closed "photograph the wedding".
 - Cost: under 0.1 s a question on a graphics card, about 1.2 s on the processor alone, after the reply. With 12 open promises that is 15 s of background work on such a computer.
+
+## Promises put right by hand
+
+Ronan's go, 2026-12-26: a promise closed too early could not be brought back. Memory → **Promises** lists every promise the character knows of. An open one can be marked Kept, Broken or Drop (stored as "forgotten": never really a promise); a settled one can be reopened.
+
+- The change reaches every character in the chat who knows of the promise, at once. A turn being read at that moment is still saved.
+- Regenerating the reply that closed a promise leaves your mark alone.
+- In a group, a promise settled while somebody was away has a second copy that is still open for them. Each copy is marked on its own.
+- A reopened promise can be closed again by a later reply that seems to show it done. There is no lock.
+- Tried in the built app on a copy of the test chat: reopen, kept and drop, both characters' lists, 375 px wide. Not tried with a live reply.

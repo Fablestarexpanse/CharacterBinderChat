@@ -25,7 +25,7 @@ const send = (method, path, body) =>
     .then(async (r) => ({ status: r.status, body: await r.json() }));
 
 test("every drawer read requires its chat scope", { skip }, async () => {
-  for (const path of ["/api/drawer/entities", "/api/drawer/facts", "/api/drawer/stats", "/api/drawer/graph"]) {
+  for (const path of ["/api/drawer/entities", "/api/drawer/facts", "/api/drawer/stats", "/api/drawer/graph", "/api/drawer/promises"]) {
     const { status, body } = await get(path);
     assert.equal(status, 400, `${path} should refuse an unscoped read`);
     assert.equal(body.ok, false);
@@ -45,6 +45,14 @@ test("entities: the type filter is validated on both read and write", { skip }, 
 
   const listed = await get(`/api/drawer/entities?chatId=${CHAT}&type=place`);
   assert.equal(listed.body.entities.length, 1);
+});
+
+test("promises: a bad id, status or chat is refused", { skip }, async () => {
+  for (const bad of [{ id: "1", status: "active" }, { id: 1, status: "kept" }, { id: 1 }]) {
+    assert.equal((await send("PATCH", "/api/drawer/promises", { chatId: CHAT, ...bad })).status, 400, JSON.stringify(bad));
+  }
+  assert.equal((await send("PATCH", "/api/drawer/promises", { chatId: CHAT, id: 999999, status: "active" })).status, 404);
+  assert.deepEqual((await get(`/api/drawer/promises?chatId=${CHAT}&characterId=x`)).body, { promises: [] });
 });
 
 test("facts: numeric fields are range-checked, not trusted", { skip }, async () => {
