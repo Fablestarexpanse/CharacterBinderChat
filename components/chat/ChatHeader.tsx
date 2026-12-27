@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { GenerationSettingsDialog } from "./GenerationSettingsDialog";
 import { CustomModelDialog } from "./CustomModelDialog";
 import { PeekPromptDialog } from "./PeekPromptDialog";
+import { PresenceDialog } from "./PresenceDialog";
 import { MEMORY_MODEL } from "@/lib/llm/memoryModel";
 import { regenerateLastReply } from "@/lib/chat/generation";
 import type { ModelInfo } from "@/lib/types";
@@ -24,6 +25,7 @@ import {
   ChevronLeft,
   Volume2,
   VolumeX,
+  Users,
 } from "lucide-react";
 import { stopSpeaking, voiceReady } from "@/lib/chat/speech";
 
@@ -57,6 +59,7 @@ export function ChatHeader() {
   const [customOpen,   setCustomOpen]   = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [peekOpen,     setPeekOpen]     = useState(false);
+  const [presenceOpen, setPresenceOpen] = useState(false);
   // Read replies aloud is offered once voice is set up (Settings → Media → Voice)
   const [voiceOn, setVoiceOn] = useState(false);
   useEffect(() => {
@@ -257,6 +260,11 @@ export function ChatHeader() {
             {chat.readAloud ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
           </Button>
         )}
+        {memberIds.length >= 2 && (
+          <Button variant="ghost" size="icon" title="Who was there: correct who heard which lines" aria-label="Who was there" onClick={() => setPresenceOpen(true)}>
+            <Users className="h-4 w-4" />
+          </Button>
+        )}
         <Button variant="ghost" size="icon" title="Peek prompt — see exactly what the model receives" onClick={() => setPeekOpen(true)}>
           <Eye className="h-4 w-4" />
         </Button>
@@ -307,6 +315,8 @@ export function ChatHeader() {
 
       {/* Mounted only while open: opening starts a fresh live preview */}
       {peekOpen && <PeekPromptDialog chatId={chat.id} open onOpenChange={setPeekOpen} />}
+
+      {presenceOpen && <PresenceDialog chatId={chat.id} onClose={() => setPresenceOpen(false)} />}
 
       <GenerationSettingsDialog
         chatId={chat.id}

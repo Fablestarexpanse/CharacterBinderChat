@@ -52,12 +52,21 @@ One scene through the real prompt, provider, settle and recall code, on a databa
 
 ## Limits
 
-- Privacy is per line. A secret inside narration that everyone present reads is not hidden from anyone in the scene. Send people away, or text.
+- Privacy is per line. A secret inside narration that everyone present reads is not hidden from anyone in the scene. Whisper it, send people away, or text.
 - A character can still guess, and a small model may invent. This controls what they are told, not what they make up.
 - Anything a character learned before this change stays learned.
 - `fable_drawer2` (the Python reference) is not in this checkout, so its schema has no matching columns.
 
 ## Open for Ronan
 
-- Should there be a way to whisper to one person in the room, or mark part of a line as private?
-- Should old group chats get a review screen to say who was there?
+Nothing. Both questions were answered on 2026-12-26: yes to markings for a private part of a line, yes to a way to edit who was there. README screenshots wait until everything planned is in.
+
+## Whispers and corrections (2026-12-26)
+
+- `[whisper June: meet me at the pier]`, alone or inside a longer line. On sending, the marked words become a message of their own (`channel: "whisper"`, that person as its whole roster), so everything above treats it like a private text. A line that is only a whisper is answered in a whisper. Beside open words, the room answers the open words.
+- A mark that names nobody present, or is not finished properly, is not sent, and the box says why. Sent as written it would tell everyone. One left open runs to the end of the line. Replies are not searched for marks.
+- An open reply's memory window stops at a whisper, so `whispersBefore` has the whisper read on its own, for its listener. That costs one more memory call. It does not count as an exchange.
+- **Who was there** (people icon in a group's header): pick lines, say who was in the room. It works on old chats where nobody was recorded. `lib/db/presence.ts` then corrects the memories written from those lines, found through the snapshots' row marks. Someone left out goes back to what they believed before, through a copy of the old fact. Adding them again ends that copy.
+- Tried in the app with the 4B model: June answered a whisper in a whisper, Elias did not know the key's place or the name when asked, and both whispers were remembered by June alone. Taking June off the lines about the flat first left two facts with her: the next turn had stored them again from its context lines. A later memory whose words fit the corrected lines better than its own turn's is now corrected too.
+
+Limits of a correction: a memory belongs to a turn, not to a line, so taking someone off one line of an exchange takes that whole exchange's memories from them. A person's own rewritten profile, feelings, entity names and a promise's closing are left as they are. Turns with no snapshot have no link to their memories, so only the lines change. If they also heard the same thing elsewhere, that may be lost too when it was stored once.

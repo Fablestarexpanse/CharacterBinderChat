@@ -5,7 +5,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useFableStore } from "@/lib/store";
-import { callLength } from "@/lib/chat/channel";
+import { callLength, hasWhisperMark } from "@/lib/chat/channel";
 import { isGroupChat } from "@/lib/chat/attendance";
 import { useUiStore } from "@/lib/store/ui";
 import { branchChat } from "@/lib/chat/branch";
@@ -49,6 +49,7 @@ export function MessageItem({ message }: MessageItemProps) {
   const isUser = message.role === "user";
   const isText = message.channel === "text";
   const isCall = message.channel === "call";
+  const isWhisper = message.channel === "whisper";
   const openCharacterEditor = useUiStore((s) => s.openCharacterEditor);
   const character = characters.find((c) => c.id === message.characterId);
   // The user speaks AS their persona — show its name and portrait, not "You"
@@ -77,6 +78,11 @@ export function MessageItem({ message }: MessageItemProps) {
   };
   const saveEdit = () => {
     const next = draft.trim();
+    // A mark is followed when a line is sent. Kept here it would be read by everyone
+    if (chat && isGroupChat(chat) && hasWhisperMark(next)) {
+      setSpeakError("A whisper can't be added to a line already sent. Send it as a new message.");
+      return;
+    }
     if (next && next !== message.content) {
       updateMessageContent(message.chatId, message.id, next);
       rereadAfterEdit(message.chatId, message.id);
@@ -146,7 +152,7 @@ export function MessageItem({ message }: MessageItemProps) {
           {!isText && <span className="text-xs font-semibold text-[var(--foreground)]">{displayName}</span>}
           <span className="text-[10px] text-[var(--muted-fg)]">{formatTime(message.timestamp)}</span>
           {/* A text in a group: who else can see it */}
-          {(isText || isCall) && onlyWith && <span className="text-[10px] text-[var(--muted-fg)]">{isUser ? `only to ${onlyWith}` : `${onlyWith}, only to you`}</span>}
+          {(isText || isCall || isWhisper) && onlyWith && <span className="text-[10px] text-[var(--muted-fg)]">{isWhisper && "whispered, "}{isUser ? `only to ${onlyWith}` : `${onlyWith}, only to you`}</span>}
         </div>
 
         {editing ? (

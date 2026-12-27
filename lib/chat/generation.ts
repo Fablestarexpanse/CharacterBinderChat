@@ -17,7 +17,7 @@ import { matchLoreEntries, booksForChat } from "./lorebook";
 import { resolveGeneration } from "./settings";
 import { fitHistoryToBudget } from "./tokenBudget";
 import { recordSentPrompt } from "./sentPrompts";
-import { heard, isGroupChat, isPrivateLine, presentMemberIds, privateLine, privateTo, replyMode, settledWindow, visibleTo } from "./attendance";
+import { heard, isGroupChat, isPrivateLine, presentMemberIds, privateLine, privateTo, replyMode, settledWindow, visibleTo, whispersBefore } from "./attendance";
 import { notThere } from "@/lib/db/audience";
 import { createGate } from "./extractionGate";
 import { speakerIsMissing } from "./references";
@@ -219,8 +219,9 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   // Answering a text, or talking on a call: say so, in the user's editable words (Settings → Prompts)
   const { apart, channel } = replyMode(chat, character?.id);
   const way = outreach ? outreach.channel ?? "text" : channel;
-  if ((way === "text" || way === "call") && character) {
-    systemPrompt += "\n\n" + renderTemplate(await clientPromptTemplate(way === "call" ? "chat.phone-call" : "chat.text-message"), {
+  if (way !== "scene" && character) {
+    const how = { text: "chat.text-message", call: "chat.phone-call", whisper: "chat.whisper" } as const;
+    systemPrompt += "\n\n" + renderTemplate(await clientPromptTemplate(how[way]), {
       character_name: character.name, user_label: persona?.name ?? "User",
     });
   }
@@ -235,7 +236,8 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
       .filter(Boolean);
     systemPrompt +=
       // On the phone with you alone, they are not in the room with the others
-      (apart ? `\n\n[Scene]\nThis is between ${character.name} and ${persona?.name ?? "User"} alone. Nobody else can see or hear it.` :
+      (apart ? `\n\n[Scene]\nThis is between ${character.name} and ${persona?.name ?? "User"} alone. Nobody else can see or hear it.` +
+        (way === "whisper" ? ` Also in the room, out of earshot: ${othersHere.map((c) => c.name).join(", ") || "nobody"}.` : "") :
       `\n\n[Scene]\nThis is a group scene. Also present:\n` +
       othersHere.map((c) => `  - ${c.name}: ${c.description.slice(0, 160)}`).join("\n") +
       (away.length ? `\nNot currently present (do not have them act): ${away.join(", ")}` : "")) +
@@ -261,7 +263,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
       const plain = historyContent(m);
       if (!isGroup) return { role: m.role as MessageRole, content: plain };
       // Say so when nobody else saw it, or they bring it up in front of the others
-      const content = isPrivateLine(m) ? plain.replace(/^\((by text|on the phone)\)/, "($1, only between you two)") : plain;
+      const content = isPrivateLine(m) ? plain.replace(/^\((by text|on the phone|whispered)\)/, "($1, only between you two)") : plain;
       const own = m.role === "assistant" && m.characterId === character?.id;
       const missed = isPrivateLine(m) ? "" : notThere((chat.memberIds ?? []).filter((id) => !heard(m, id))
         .map((id) => store.characters.find((c) => c.id === id)?.name).filter((n): n is string => !!n));
@@ -592,6 +594,8 @@ export function flushPendingExtraction(): void {
   const p = pending;
   pending = null;
   clearTimeout(p.timer);
+  const chat = useFableStore.getState().chats.find((c) => c.id === p.chatId);
+  for (const w of chat ? whispersBefore(chat, p.messageId) : []) runExtraction(p.chatId, w.characterId, w.id);
   runExtraction(p.chatId, p.speakerId, p.messageId);
 }
 

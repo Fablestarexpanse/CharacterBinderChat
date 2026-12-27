@@ -98,7 +98,7 @@ export function transcript(ctx: ExportContext, opts: Pick<ChatExportOptions, "pi
     if (!event && !m.content.trim() && media.length === 0) continue;
     lines.push({
       id: m.id, who: nameOf(m), isUser: m.role === "user", time: m.timestamp,
-      how: m.channel === "text" ? "by text" : m.channel === "call" && !m.callEvent ? "on the phone" : undefined,
+      how: m.channel === "text" ? "by text" : m.channel === "call" && !m.callEvent ? "on the phone" : m.channel === "whisper" ? "whispered" : undefined,
       text: m.imageJobId ? "" : m.content, event, media,
     });
   }

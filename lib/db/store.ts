@@ -21,6 +21,7 @@ import {
 } from "./appState";
 import { listMemorySources, transferMemory } from "./transfer";
 import { memoryImage, turnChanges, undoChanges, type TurnChange } from "./turnUndo";
+import { correctPresence, type PresenceChange } from "./presence";
 import { saveMemorySnapshot, branchMemory, type BranchMemoryInput } from "./branch";
 import type {
   DbEntity,
@@ -526,13 +527,17 @@ export class FableStore {
     this.supersedeFact(chatId, old.id, newId, undefined, force);
     const replacement = rowToFact(this.db.prepare("SELECT * FROM facts WHERE id = ?").get(newId));
     const left = this.stillUnaware(chatId, old.knownTo, replacement.knownTo);
-    if (!left) return;
+    if (left) this.copyFactFor(old.id, left);
+  }
+
+  /** A live copy of a fact for these people alone. */
+  private copyFactFor(factId: number, knownTo: string[]): void {
     this.db.prepare(
       `INSERT INTO facts (chat_id, subject_id, predicate, object_id, object_literal, t_valid_start, t_valid_end,
          t_ingested, confidence, importance, known_to, told_by, embedding, pinned, locked, superseded_by)
        SELECT chat_id, subject_id, predicate, object_id, object_literal, t_valid_start, NULL,
          ?, confidence, importance, ?, told_by, embedding, pinned, locked, NULL FROM facts WHERE id = ?`
-    ).run(now(), JSON.stringify(left), old.id);
+    ).run(now(), JSON.stringify(knownTo), factId);
   }
 
   /**
@@ -1270,6 +1275,15 @@ export class FableStore {
         `UPDATE memory_receipts SET undo = NULL WHERE chat_id = ? AND undo IS NOT NULL AND rowid NOT IN
            (SELECT rowid FROM memory_receipts WHERE chat_id = ? ORDER BY rowid DESC LIMIT ?)`
       ).run(chatId, chatId, UNDO_TURNS);
+    }).immediate();
+  }
+
+  /** Put right who was there for lines already remembered. null: no such group chat. See lib/db/presence.ts. */
+  correctPresence(chatId: string, changes: PresenceChange[]): number | null {
+    return this.db.transaction(() => {
+      const chat = this.memoryChat(chatId);
+      if (!chat?.memberIds || chat.memberIds.length < 2) return null;
+      return correctPresence(this.db, chat, changes, (id, knownTo) => this.copyFactFor(id, knownTo));
     }).immediate();
   }
 

@@ -106,11 +106,13 @@ async function run(task: Turn, signal?: AbortSignal) {
   // last receipt as context, leaving the episode and core windows intact.
   const contextCount = source.lines.findLastIndex(([id]) => store.memoryReceipt(chatId, id)) + 1;
   const evidence = settledWindow(store.memoryChat(chatId)!, messageId)!.messages.slice(contextCount);
+  // A whisper read on its own is not one more exchange, or its scene would be written twice
+  const every = (n: number) => evidence.at(-1)?.role === "assistant" && exchanges % n === 0;
   const plans = await Promise.all([
     prepareExtraction(backend, contextCount),
     prepareRewrite({ ...backend, characterName, recentMessages: task.messages }),
-    ...(exchanges % 8 === 0 ? [prepareEpisode({ ...backend, mode: "episode" })] : []),
-    ...(exchanges % 24 === 0 ? [prepareEpisode({ ...backend, mode: "reflect" })] : []),
+    ...(every(8) ? [prepareEpisode({ ...backend, mode: "episode" })] : []),
+    ...(every(24) ? [prepareEpisode({ ...backend, mode: "reflect" })] : []),
   ]);
   const writes = plans.map(plan => {
     if (!plan.ok) throw new MemoryModelError(plan.error);

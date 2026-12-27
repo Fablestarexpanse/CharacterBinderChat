@@ -48,7 +48,7 @@ export function historyContent(m: Pick<Message, "content" | "channel" | "attachm
   const body = [m.content.trim(), ...notes].filter(Boolean).join("\n");
   if (!body) return body;
   const ch = channelOf(m);
-  return ch === "text" ? `(by text) ${body}` : ch === "call" ? `(on the phone) ${body}` : body;
+  return ch === "text" ? `(by text) ${body}` : ch === "call" ? `(on the phone) ${body}` : ch === "whisper" ? `(whispered) ${body}` : body;
 }
 
 const words = (s: string) => s.toLowerCase().match(/[a-z0-9']+/g) ?? [];
@@ -61,7 +61,7 @@ const words = (s: string) => s.toLowerCase().match(/[a-z0-9']+/g) ?? [];
  * not mostly the user's words is the character's own aside and is kept.
  */
 export function cleanChannelReply(reply: string, lastUser: string): string {
-  let out = reply.replace(/^\s*\((by text|on the phone)[^()\n]*\)\s*/i, "");
+  let out = reply.replace(/^\s*\((by text|on the phone|whispered)[^()\n]*\)\s*/i, "");
   const m = /^\s*\(([^()\n]{3,})\)\s*(\n+|$)/.exec(out);
   if (m) {
     const echo = words(m[1]), mine = new Set(words(lastUser));
@@ -115,4 +115,35 @@ export function parseTextIntent(input: string, people: Array<{ id: string; name:
   if (!text) return null;
   const found = names.find((n) => new RegExp(`^(?:${n.re}|${n.first})$`, "i").test(target));
   return { to: found?.id ?? null, text };
+}
+
+// ── "[whisper June: meet me at the pier]" ────────────────────────────────────
+// In a group, part of a line can be for one person. The marked words leave the
+// line and become a message of their own that only that person has, so nothing
+// that reads the chat has to know about marks inside a line.
+
+export const hasWhisperMark = (input: string) => /\[\s*whisper/i.test(input);
+
+/**
+ * Split a line into what is whispered and what is said aloud. null: no mark in
+ * it. A mark that cannot be followed is an error, never sent as written: that
+ * would say the secret to everyone. One left open runs to the end of the line.
+ */
+export function parseWhispers(input: string, present: Array<{ id: string; name: string }>):
+  { whispers: Array<{ to: string; text: string }>; aloud: string } | { error: string } | null {
+  if (!hasWhisperMark(input)) return null;
+  const whispers: Array<{ to: string; text: string }> = [];
+  let error = "";
+  const aloud = input.replace(/\[\s*whisper(?:s|ed|ing)?\b\s*(?:to\s+)?([^:[\]]*):([^\]]*)(?:\]|$)/gi, (_, who: string, said: string) => {
+    const name = who.trim().toLowerCase(), text = said.trim();
+    const full = present.filter((p) => p.name.trim().toLowerCase() === name);
+    const found = full.length ? full : present.filter((p) => p.name.trim().split(/\s+/)[0].toLowerCase() === name);
+    if (found.length !== 1) error ||= `${name ? `"${who.trim()}"` : "That whisper"} does not name one person in the scene (${present.map((p) => p.name).join(", ")}).`;
+    else if (!text) error ||= `The whisper to ${found[0].name} is empty.`;
+    else whispers.push({ to: found[0].id, text });
+    return " ";
+  });
+  if (!error && hasWhisperMark(aloud)) error = "Write a whisper as [whisper Name: words].";
+  if (error) return { error };
+  return { whispers, aloud: aloud.replace(/[ \t]{2,}/g, " ").replace(/ +([.,!?])/g, "$1").replace(/ *\n */g, "\n").trim() };
 }

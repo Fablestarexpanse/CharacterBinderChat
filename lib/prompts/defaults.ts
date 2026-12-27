@@ -21,6 +21,7 @@ export type PromptId =
   | "image.scene-director"
   | "image.scene-request"
   | "chat.text-message"
+  | "chat.whisper"
   | "chat.photo-offer"
   | "chat.outreach"
   | "chat.phone-call"
@@ -76,6 +77,15 @@ export const PROMPTS: readonly PromptDef[] = [
     usedFor: "Added to the chat prompt when you send a message as a text: tells the character to answer the way they would text.",
     template: `[Texting]
 {{character_name}} and {{user_label}} are not together right now: this exchange is by phone text message. Reply as {{character_name}} would text: short and in their own voice, a few lines at most. No narration of actions or surroundings and no *asterisks*, only what they would type. Never repeat or quote {{user_label}}'s message, and never start with a label like (by text).`,
+    variables: [characterNameVar, userLabelVar],
+  },
+  {
+    id: "chat.whisper",
+    title: "Whispering in a group",
+    group: "Chat",
+    usedFor: "Added to the chat prompt in a group when you whisper to one person ([whisper Name: words]): only they hear it, and they answer the same way.",
+    template: `[Whispering]
+{{user_label}} just whispered to {{character_name}}. They are in the same place as the others, but nobody else hears this. Reply as {{character_name}} would, in a whisper meant for {{user_label}} alone: brief, with small gestures at most. The others do not notice and do not react. Never start with a label like (whispered).`,
     variables: [characterNameVar, userLabelVar],
   },
   {

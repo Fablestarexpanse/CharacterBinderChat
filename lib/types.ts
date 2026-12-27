@@ -101,8 +101,8 @@ export interface Persona {
 }
 
 /** How a message was sent in the story: in person (the default) or by phone */
-/** In person (the default), a phone text, or spoken on a phone call */
-export type MessageChannel = "scene" | "text" | "call";
+/** In person (the default), a phone text, spoken on a phone call, or whispered to one person in a group */
+export type MessageChannel = "scene" | "text" | "call" | "whisper";
 
 /** A line in the chat that records a phone call rather than saying something */
 export interface CallEvent {
