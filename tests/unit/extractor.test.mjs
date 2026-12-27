@@ -285,3 +285,20 @@ test("an open promise is not copied onto the other person, unless they said it t
   await say("player", "Then I'll light no fire near the stable either.", "Good.");
   assert.deepEqual(holders(), ["ash", "player"]);
 });
+
+test("an older line read over again may add a fact, but not move somebody or list a passing object", async () => {
+  const chatId = freshChat(), says = (content) => ({ messages: [{ role: "user", content }] });
+  const live = () => getStore().queryAllLiveFacts(chatId).map((f) => `${f.predicate} ${f.objectLiteral}`).sort();
+  const report = { facts: [
+    { subject: "ash", predicate: "lives_at", object: "the lighthouse", importance: 0.8 },
+    { subject: "ash", predicate: "has_object", object: "a lantern", importance: 0.4 },
+    { subject: "ash", predicate: "fears", object: "deep water", importance: 0.8 },
+  ] };
+  stubModel({ facts: [{ subject: "ash", predicate: "lives_at", object: "Null Street", importance: 0.8 }] });
+  await extractMemory(task(chatId, says("So you live on Null Street.")));
+  stubModel(report);
+  await extractMemory(task(chatId, says("Pass the salt.")));
+  assert.deepEqual(live(), ["fears deep water", "lives_at Null Street"]);
+  await extractMemory(task(chatId, says("You moved to the lighthouse, and you brought a lantern.")));
+  assert.deepEqual(live(), ["fears deep water", "has_object a lantern", "lives_at the lighthouse"]);
+});

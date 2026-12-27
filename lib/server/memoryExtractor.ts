@@ -9,7 +9,7 @@
 // which left extraction with two homes depending on which drawer you meant.
 
 import { covers, overlaps, without } from "@/lib/db/audience";
-import { normPredicate } from "@/lib/db/predicates";
+import { normPredicate, predicateFamily } from "@/lib/db/predicates";
 import { getStore } from "@/lib/db";
 import type { FableStore } from "@/lib/db/store";
 import { callLLM, parseLLMJson } from "@/lib/llm/callers";
@@ -163,6 +163,25 @@ function tellerOf(lines: SpokenLine[], subject: string, object: string): string 
   return best;
 }
 
+const POSSESSION = /^(?:has|has_object|has_an?_\w+|carries|is_carrying|holds|wears|brings|is_given|has_basket|has_hat|owns)$/;
+
+/**
+ * Most of what a small model reports was not said now: it reads the older lines,
+ * sent as context, over again. That does catch things it missed the first time, so
+ * it may add. It may not move somebody ("June lives at" six places in one story) or
+ * list a passing object once more. Measured in docs/cognition-plan.md.
+ */
+function isIdleReread(store: FableStore, chatId: string, f: { subject: string; predicate: string; importance?: unknown },
+  object: string, said: Set<string>, witnessIds: string[]): boolean {
+  const words = topicWords(object.replace(/_/g, " "));
+  if (!words.size || coverage(words, said) > 0) return false;
+  const family = predicateFamily(f.predicate);
+  if (family === "location" || family === "workplace") {
+    return store.queryFacts(chatId, f.subject).some((r) => predicateFamily(r.predicate) === family && overlaps(r.knownTo, witnessIds));
+  }
+  return POSSESSION.test(normPredicate(f.predicate)) && clamp01(f.importance, 0.5) <= 0.6;
+}
+
 function writeFacts(
   store: FableStore, chatId: string, extracted: RawExtraction,
   resolver: EntityResolver, witnessIds: string[], lines: SpokenLine[], newLines: string
@@ -175,6 +194,7 @@ function writeFacts(
   // stamp.
 
   const writtenFacts: number[] = [];
+  const saidNow = topicWords(newLines);
   for (const raw of extracted.facts ?? []) {
     if (!raw.subject || !raw.predicate || !raw.object) continue;
     if (/^(null|none|undefined|unknown|n\/a)$/i.test(String(raw.object).trim())) continue; // no answer, not a fact
@@ -187,9 +207,10 @@ function writeFacts(
       object:  resolver.resolve(raw.object),
     };
 
-    store.ensureEntity(chatId, f.subject, "character", f.subject, "", witnessIds);
-
     const objectEntity = store.getEntity(chatId, f.object);
+    if (isIdleReread(store, chatId, f, objectEntity?.name ?? String(f.object), saidNow, witnessIds)) continue;
+
+    store.ensureEntity(chatId, f.subject, "character", f.subject, "", witnessIds);
     if (objectEntity) store.ensureEntity(chatId, f.object, objectEntity.type, objectEntity.name, "", witnessIds);
 
     const { factId, duplicate } = store.assertFact(chatId, {

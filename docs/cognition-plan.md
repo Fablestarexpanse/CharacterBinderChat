@@ -1,4 +1,4 @@
-NEXT: Steps 1 to 5 done, and promises after them (owner, copies among the facts, closing: the last three sections). Stop for review; pushed 2026-12-26 (a165e6f). Leads: about 10 of 16 plainly kept promises are not noticed; a promise reworded a lot is still listed twice (no safe rule found, see the last section); about half of what the small model stores is still clutter.
+NEXT: Whispers, **Who was there** (`cognition-phase-2.md`) and the clutter rule (last section) are committed locally, 2026-12-26; pushed up to 9cf8ca9. README screenshots wait until everything planned is in (Ronan). Leads: about 10 of 16 plainly kept promises are not noticed; most of what is still clutter was really said, so it needs ranking rather than refusing; try showing the model less context.
 
 # Group minds: the plan after Phase 2
 
@@ -279,3 +279,23 @@ The same model answers one narrow question well. Each claim that passes the quot
 
 - **Copied onto the other person.** A few turns on, the model writes an open promise under the other person too ("Will not light a fire near Kestrel" as Kestrel's own). Now refused while the first is open, unless the lines show this person saying it. Replaying the recorded model answers of ten 45-turn runs: 90 promises written before, 85 now. By reading, the refused ones were copies. A second person who only agrees ("me too") in a later turn is not written down.
 - **Reworded by the same person: tried and dropped.** Measured on 80 blind pairs of notes, 40 the same promise and 40 different ones that sound alike. The existing check (half the words shared) catches 0 of the 40 rewordings and refuses 0 of the 40 different ones. Counting a fragment of a longer note as a repeat caught 3 and refused 14 different ones. The 4B model, asked directly, caught all 40 but called 18 different ones the same. Two entries for one promise cost less than losing a real one, so nothing changed.
+
+## Clutter: old lines read over again
+
+Of 1,602 facts the 4B model reported in six recorded runs (ferry, keep, ship), 269 had a word of their object in that turn's lines. The rest came from the 14 older lines sent as context, and were often pinned on the wrong person or place: June "lives at" six places, and 323 stored facts were overturned.
+
+Now a fact whose object was not said in the new lines may add something, but may not overturn where somebody lives, is or works, and may not add a possession of importance 0.6 or less (`isIdleReread` in the extractor).
+
+| Recorded runs, replayed | Stored | Not on the list of real facts | Overturned | Real facts written | Changes known | Real facts in the prompt |
+|---|---|---|---|---|---|---|
+| ferry, keep, ship: before | 579 | 341 | 323 | 82 of 90 | 3 of 12 | 74.9% |
+| after | 516 | 276 | 110 | 82 of 90 | 8 of 12 | 73.5% |
+| night-bakery, winter-hut (not read while choosing): before | 602 | 405 | 192 | 55 of 60 | none in them | 74.9% |
+| after | 513 | 326 | 59 | 56 of 60 | none in them | 75.0% |
+
+- "Not on the list" overstates clutter: the lists hold only what each story was written to test.
+- The drop in the first prompt figure is mostly wrong lines that had counted ("Tamsin lives at Skerry Bay" for Okoro's house).
+- **Tried and dropped.** Refusing everything not said now: 15 of 82 real facts lost, because the second reading catches what the first missed. Protecting "is ..." facts the same way: one slot holds many different things, so June's father fell out. Refusing repeats of a stored fact: one to four lost. Refusing small possessions even when said: a deadly mushroom allergy was stored as "has ..." and lost.
+- A move told without naming the place ("I live there now") is not picked up until the place is named.
+- Existing chats keep what they have.
+- One fresh run with the live model, winter-hut, 45 turns: 102 facts stored, 48 not on the list, all 15 real facts written and 12 in the prompt. Two earlier runs, made before this rule and other small changes: 162 and 146 stored, 99 and 90 not on the list, 15 written, 9 in the prompt. One run, so a sign rather than a measurement.
