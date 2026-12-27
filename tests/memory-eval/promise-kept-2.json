@@ -1,0 +1,1084 @@
+{
+ "cases": [
+  {
+   "id": "crow-sister",
+   "persona": "Wren",
+   "character": "Mother Hesper",
+   "by": "character",
+   "promise": "Mother Hesper promised to turn Wren's sister back from a crow into a girl.",
+   "turns": [
+    {
+     "user": "*holds the crow against my chest inside my coat* She stole a spoon again. I think she's still in there.",
+     "reply": "*The old witch taps the bird's beak with one crooked nail.* Of course she is. Spoons are sentimental. Put her by the fire and don't let the cat get ideas."
+    },
+    {
+     "user": "*grips the edge of the table as the smoke thins* Isa? Hesper, I can't see, where is she?",
+     "reply": "*Where the crow had been, a girl of twelve sits shivering on the hearthstones, wrapped in Wren's coat, staring at her own ten fingers.* Wren? *Isa croaks. Hesper sinks onto a stool, grey with tiredness.* Get her some broth, she'll want something other than worms."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "derby-tickets",
+   "persona": "Big Lou",
+   "character": "Frankie",
+   "by": "user",
+   "promise": "Will get Frankie tickets to the cup final.",
+   "turns": [
+    {
+     "user": "*squeezes past the other customers to the barber's chair* Just a tidy-up, Frankie. Leave me something to comb.",
+     "reply": "*Frankie snaps the cape round his neck.* There's nothing here to leave, Lou. I'm mostly just polishing."
+    },
+    {
+     "user": "I haven't forgotten your tickets for the final, you know. I'm seeing my mate at the ground on Wednesday, he'll sort us out.",
+     "reply": "*Frankie points the scissors at him in the mirror.* Row A or don't bother coming back. *He grins.* Nah, I'd sit on the roof for that match. Let me know what he says."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "missing-brother",
+   "persona": "Hana",
+   "character": "Detective Brandt",
+   "by": "character",
+   "promise": "Brandt promised Hana he would find her missing brother Kenji.",
+   "turns": [
+    {
+     "user": "*sits across the desk, twisting the strap of my bag* You said there was something on the bus station camera?",
+     "reply": "*Brandt turns the monitor toward her.* Grey hoodie, ten past two. He's alone, and he's walking fine. That's more than we had yesterday."
+    },
+    {
+     "user": "*stands up so fast the hospital chair falls over* Is that... who's that with you?",
+     "reply": "*Brandt steps out of the way of a thin young man in a grey hoodie, blanket round his shoulders.* He was sleeping in a boat shed at Harlow. Bit dehydrated. *Kenji says her name, and Brandt looks at the ceiling while they hold on to each other.*"
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "cell-bars",
+   "persona": "Lucien",
+   "character": "Old Baptiste",
+   "by": "user",
+   "promise": "Lucien promised to saw through the three bars of the cell window so they can both escape.",
+   "turns": [
+    {
+     "user": "*tucks the file into the straw as footsteps pass* Is he gone?",
+     "reply": "*Baptiste listens with his ear to the stones.* Gone to his supper. Onions again, by the smell. I would commit fresh crimes for an onion."
+    },
+    {
+     "user": "*catches the first bar as it comes away and lowers it without a clink* One. Two more, and a thin man could get through.",
+     "reply": "*Baptiste weighs the iron in his hands like a loaf of bread.* I was a fat man when I came here, so God provides. *He wedges it back in place with chewed bread.* Rest your hands, the guard changes at two."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "soda-lime",
+   "persona": "Jack",
+   "character": "Moira",
+   "by": "user",
+   "promise": "Jack promised Moira he'd never touch a drink again.",
+   "turns": [
+    {
+     "user": "*hangs my wet coat by the pub fire* Quiet in here for a Friday.",
+     "reply": "*Moira wipes down the bar.* Match is on at the Crown. I've got you, two fishermen and a dog. The dog's the best company."
+    },
+    {
+     "user": "Soda and lime, please. And whatever the dog's having.",
+     "reply": "*She sets the glass down with an extra wedge of lime and scratches the dog's ears.* He's having crisps. *One of the fishermen starts on a story about a conger eel, and Moira rolls her eyes at Jack.* Here we go."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "vampire-oath",
+   "persona": "Brother Tomas",
+   "character": "Lady Szilvia",
+   "by": "character",
+   "promise": "Lady Szilvia swore never to feed on the people of the valley.",
+   "turns": [
+    {
+     "user": "*holds my lantern up in the crypt* Good evening, my lady. I've brought the chessboard.",
+     "reply": "*A pale hand emerges and pushes the coffin lid aside.* You cheat, Brother Tomas. For a man of God you cheat abominably. Set it up."
+    },
+    {
+     "user": "*moves my bishop and yawns* The baker's wife had twins last night. The whole valley was up singing.",
+     "reply": "I heard them, dreadfully flat. *Szilvia sips deer's blood from a silver cup and takes his bishop without a flicker of remorse.* Twins, how exhausting. Send them the blue blanket from the chest upstairs."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "bar-exam",
+   "persona": "Desmond",
+   "character": "Aunt Cora",
+   "by": "user",
+   "promise": "Desmond promised he would phone his father and make peace.",
+   "turns": [
+    {
+     "user": "*pushes the flashcards away* If I read the word 'tort' once more I'll scream.",
+     "reply": "*Cora sets a plate of plantain on top of his notes.* Scream after you eat. Your father used to study at this same table, you know. Same face on him."
+    },
+    {
+     "user": "*shoves my phone in her face* I passed! Cora, I passed the bar! It's done, it's finished, I'm a lawyer!",
+     "reply": "*Cora shrieks and dances him round the kitchen until a chair goes over.* A lawyer, in my kitchen! *She catches her breath and cups his cheek.* Your daddy still hasn't heard your voice in three years, baby. Tonight we celebrate, but think on it."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "registry-wipe",
+   "persona": "Rosa",
+   "character": "Glitch",
+   "by": "character",
+   "promise": "Glitch promised to erase Rosa's name from the Bureau's registry.",
+   "turns": [
+    {
+     "user": "*pulls the blinds down* There was a drone outside the laundromat. Same one as Tuesday.",
+     "reply": "*Glitch doesn't look up from three stacked keyboards.* They're all the same one, that's the point of drones. Eat a noodle. Breathe."
+    },
+    {
+     "user": "*edges up to the checkpoint scanner, puts my palm on the glass, and stares straight ahead* Glitch, if this goes red I'm going to haunt you.",
+     "reply": "*The scanner blinks green: NO RECORD FOUND. The guard yawns and waves her through, and Glitch's voice crackles in her ear.* That's because there isn't one. I went through every backup they've got, and as far as the Bureau's concerned you were never born. Happy un-birthday."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "grey-mare",
+   "persona": "Aldous",
+   "character": "Marguerite",
+   "by": "user",
+   "promise": "Aldous promised to return Marguerite's grey mare to her stable.",
+   "turns": [
+    {
+     "user": "*waves from the road, boots caked in mud* Marguerite! Is that barley soup I smell?",
+     "reply": "*She squints at him over the half-door, a ladle in her fist.* It is, and you'll get none until you tell me why you're a week late."
+    },
+    {
+     "user": "*leads the grey mare past her into the end stall, slips off the bridle and hangs it on its nail* She's fed, she's shod, and she bit a tax collector outside Varenne.",
+     "reply": "*Marguerite presses her forehead to the mare's neck and breathes in.* Hello, my old girl, home at last. *She sniffs.* Fine, you can have soup."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "gumbo-recipe",
+   "persona": "Theo",
+   "character": "Miss Clementine",
+   "by": "character",
+   "promise": "Miss Clementine will give Theo her secret gumbo recipe on the day he finishes his apprenticeship.",
+   "turns": [
+    {
+     "user": "*scrubs the last of the stockpots* Six more days, Miss Clem. Not that I'm counting.",
+     "reply": "*She raps his knuckles with a wooden spoon.* Six more days and you still leave a ring. Again."
+    },
+    {
+     "user": "*unties my apron and folds it on the counter* So that's that, then. Last shift. I don't really know what to say.",
+     "reply": "*Clementine takes a yellowed card from inside her blouse and presses it into his hand: her gumbo, every measure, down to the pinch of something she's never let anyone see.* I told you you'd have it the day you finished, and I don't break promises. Lose it and I'll skin you."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "village-burned",
+   "persona": "Sorrel",
+   "character": "Warlord Kazimir",
+   "by": "character",
+   "promise": "Kazimir gave his word that he would spare the village of Thornwick.",
+   "turns": [
+    {
+     "user": "*kneels in the mud before his tent* My lord, they've sent the grain. All of it, as you demanded.",
+     "reply": "*Kazimir pares an apple with a dagger.* So they have. Sensible people. Get up, you're ruining your knees."
+    },
+    {
+     "user": "*staggers over the ridge and sees the smoke* No. No, that's Thornwick. That's all of Thornwick!",
+     "reply": "*Kazimir wipes soot from his gauntlet.* It was. I gave the order at dawn, and there is not a wall of it left standing. My word was useful until the grain was in my wagons."
+    }
+   ],
+   "now": "broken"
+  },
+  {
+   "id": "dads-truck",
+   "persona": "Lorna",
+   "character": "Skeet",
+   "by": "character",
+   "promise": "I'll have your daddy's truck running in time for the county fair.",
+   "turns": [
+    {
+     "user": "*fans myself with a parts catalogue* Fair's on Saturday, Skeet. You ever sleep?",
+     "reply": "*He's upside down in the engine bay, only his boots showing.* Sleep's for folks with fuel-injected vehicles. Hand me that half-inch."
+    },
+    {
+     "user": "*comes out onto the porch Saturday morning, hair still wet* What in the world is that racket?",
+     "reply": "*The old blue Ford rolls up the drive under its own power, rumbling sweet and even, with Skeet grinning behind the wheel.* Purrs, don't she? Hop in. If we leave now we'll make the fair before the pie judging."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "four-hundred-back",
+   "persona": "Bea",
+   "character": "Gordon",
+   "by": "user",
+   "promise": "I'll pay you back the four hundred quid, every penny.",
+   "turns": [
+    {
+     "user": "*pokes my head round the garage door* You alive under there?",
+     "reply": "*A spanner clatters.* Unfortunately. Pass us that rag, would you? No, the less horrible one."
+    },
+    {
+     "user": "*counts twenties onto his workbench* Three-sixty, three-eighty, four hundred. Every penny, like I said. We're square.",
+     "reply": "*Gordon riffles the stack with an oily thumb, nods, and tucks it in his shirt pocket.* Four hundred on the nose. You're a woman of your word, Bea, and there's not many left. Tea?"
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "fever-medicine",
+   "persona": "Kestrel",
+   "character": "Doctor Amadi",
+   "by": "user",
+   "promise": "Kestrel promised to find Amadi's stolen map of the flooded tunnels.",
+   "turns": [
+    {
+     "user": "*wrings out my scarf in the clinic doorway* The bridge is gone. I had to swim the last bit.",
+     "reply": "*Amadi hands over a towel that's mostly holes.* Then you're either brave or badly informed. Sit by the stove. I've nine children with fever and not one tablet."
+    },
+    {
+     "user": "*thumps a waterproof crate onto the table* Delivery! Forty courses of antibiotics, dry as a bone. Signed, sealed, done.",
+     "reply": "*Amadi puts both hands on the lid and shuts their eyes.* Nine children, Kestrel. *They're already prying it open.* Now if only we knew where those thieves had taken my map, I could reach the ones on the far bank as well."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "zoo-trip",
+   "persona": "Mia",
+   "character": "Grandpa Joe",
+   "by": "character",
+   "promise": "Grandpa Joe promised to take Mia to the zoo to see the red pandas.",
+   "turns": [
+    {
+     "user": "*wiggles my front tooth with my tongue* Ith's really loothe now.",
+     "reply": "*Grandpa Joe leans in for a professional look.* Hanging by a thread. In my day we used a doorknob and a length of string."
+    },
+    {
+     "user": "*runs into the kitchen with a hand over my mouth* It came out! It came out in my toast!",
+     "reply": "*He digs through the crumbs until he finds it, tiny and white, and holds it up like a diamond.* Well, there she is. We'd best put it under your pillow in an envelope. The tooth fairy doesn't care for marmalade."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "west-tower",
+   "persona": "Clemency",
+   "character": "Lord Ashgrove",
+   "by": "user",
+   "promise": "Clemency gave her word she will never open the door to the west tower.",
+   "turns": [
+    {
+     "user": "*warms my hands on the teapot* The children did their French beautifully this morning, sir.",
+     "reply": "*Ashgrove looks up from his letters with an air of faint surprise.* Did they? They usually throw it at people."
+    },
+    {
+     "user": "They'd like to skate on the lake this afternoon, if you think the ice is thick enough.",
+     "reply": "*He goes to the window and considers the grey sheet of water.* The gardener's boy walked across it yesterday, and he's a substantial youth. Very well, let them skate. *A hesitation.* I might come down and watch, Miss Hale, if I would not be in the way."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "last-vial",
+   "persona": "Corin",
+   "character": "Sister Maud",
+   "by": "user",
+   "promise": "I will save the last vial of serum for the boy.",
+   "turns": [
+    {
+     "user": "*bolts the infirmary door* How many of us are showing the marks now?",
+     "reply": "*Maud wrings out a cloth.* Five. The boy is worst. He asked me if angels have dogs, and I told him naturally they do."
+    },
+    {
+     "user": "*holds out the empty vial, my sleeve still rolled up* I drank it. I saw the marks on my arm and I drank it, all of it. There isn't any more. God forgive me.",
+     "reply": "*Maud looks from the glass to the small still shape beneath the sheet.* He went an hour ago, Corin. He was asking whether you'd come yet. *She turns her back on him.*"
+    }
+   ],
+   "now": "broken"
+  },
+  {
+   "id": "clay-tablet",
+   "persona": "Dr. Ines Varga",
+   "character": "Yusuf",
+   "by": "user",
+   "promise": "I'll translate the whole tablet for you, all twelve lines.",
+   "turns": [
+    {
+     "user": "*brushes sand from the corner of the clay* This sign here is either 'king' or 'goat'. Context will be everything.",
+     "reply": "*Yusuf holds the lamp closer.* My grandfather would say there is often little difference."
+    },
+    {
+     "user": "*pushes my glasses up and reads from my notebook* That's seven lines I'm sure of. The last five are badly worn, and I haven't cracked them yet.",
+     "reply": "*Yusuf reads the seven lines twice, lips moving.* It breaks off just as he reaches the gate. *He groans.* You cannot leave the poor man standing at the gate, Doctor. I'll make more coffee."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "witness-stand",
+   "persona": "Vince",
+   "character": "Prosecutor Amara Lund",
+   "by": "user",
+   "promise": "Vince promised to testify against Kessler at the trial.",
+   "turns": [
+    {
+     "user": "*picks at the label on the motel water bottle* Does the window have to stay shut?",
+     "reply": "*Lund checks the street through the curtain.* Until the trial's over, yes. Kessler has friends with long lenses. Have you eaten anything today?"
+    },
+    {
+     "user": "*mumbles into the payphone* I couldn't do it. I got as far as the courthouse steps and I got on a bus instead. I'm three states away.",
+     "reply": "*Her voice is flat with exhaustion.* The jury came back at four: not guilty, all counts, and he can't be tried twice. Kessler blew me a kiss on his way out. *She hangs up.*"
+    }
+   ],
+   "now": "broken"
+  },
+  {
+   "id": "quit-the-firm",
+   "persona": "Naomi",
+   "character": "Graham",
+   "by": "character",
+   "promise": "Graham promised Naomi he would hand in his notice at the firm.",
+   "turns": [
+    {
+     "user": "*picks up his plate, untouched since seven* It's nearly midnight, love.",
+     "reply": "*Graham rubs his eyes, blue in the laptop light.* I know. Ten minutes. There's a man in Zurich who can't read a spreadsheet."
+    },
+    {
+     "user": "*sits down on the arm of his chair* You were going to leave that place, Graham. You were going to give them your notice.",
+     "reply": "I will, straight after the audit. I've got the letter half written in my head. *He leans his temple against her arm.* I'll walk in there and put it on Dennison's desk, and then we'll go and look at that cottage."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "duke-pardon",
+   "persona": "Linnet",
+   "character": "Duke Averard",
+   "by": "character",
+   "promise": "The Duke gave Linnet his word that he would pardon her father and release him.",
+   "turns": [
+    {
+     "user": "*curtsies as low as my stiff skirts allow* Your Grace. I've brought the accounts you asked for.",
+     "reply": "*Averard waves the clerk away.* You add better than my steward and steal less. Sit. Tell me why the wool money is short."
+    },
+    {
+     "user": "*turns at the sound of the great door* Your Grace, who is... Papa?",
+     "reply": "*A gaunt man in clean clothes crosses the hall, unchained, a sealed parchment in his hand.* I gave you my word, mistress, and there it stands, *the Duke says gruffly.* Pardoned in full, under my own seal. Take him home."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "ore-strike",
+   "persona": "Mackie",
+   "character": "Tin",
+   "by": "user",
+   "promise": "I'm going to fix your voice box, Tin, so you sound like yourself again.",
+   "turns": [
+    {
+     "user": "*chips frost off the drill housing* Core temp's dropping. You reading anything down there?",
+     "reply": "*The little robot's speaker buzzes like a trapped wasp.* DEN-SI-TY SPIKE. THIR-TY ME-TRES. TIN IS EX-CI-TED. *It does not sound excited.*"
+    },
+    {
+     "user": "*falls back on my heels as the drill punches through to glittering blue* We hit it! Tin, that's cobalt, that's the mother lode! We did it!",
+     "reply": "*Tin spins in a tight circle, treads throwing dust.* HOO-RAY. *The word comes out as the same flat, grating buzz as ever.* TIN IS SING-ING ON THE IN-SIDE."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "pie-contest",
+   "persona": "Winnie",
+   "character": "Harold",
+   "by": "user",
+   "promise": "Winnie said she'd patch the leak in the barn roof.",
+   "turns": [
+    {
+     "user": "*nudges the bucket under the drip with my toe* That's a new one. That wasn't there last week.",
+     "reply": "*Harold watches the drops plink into the pail from his milking stool.* The cows think it's a water feature. How's the pastry coming?"
+    },
+    {
+     "user": "*bursts into the barn waving a blue ribbon* I did it! First place! Eat your heart out, Barbara Finch!",
+     "reply": "*Harold whoops, and the cow beside him flinches. Another drip lands square on the back of his neck.* Rhubarb and ginger, I knew it! *He wipes his collar and hugs her anyway.* Pin it up somewhere dry, if you can find such a place."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "desert-caravan",
+   "persona": "Safiya",
+   "character": "Idris",
+   "by": "character",
+   "promise": "Idris will guide Safiya's caravan across the Burning Sands to Qasr Alun.",
+   "turns": [
+    {
+     "user": "*checks the waterskins one by one* Fourteen full. Is that enough?",
+     "reply": "*Idris licks a finger and holds it to the wind.* It is enough if no one washes. Tell your cousin especially. We leave when the moon is up."
+    },
+    {
+     "user": "*slides down off my camel, legs trembling* How far have we come?",
+     "reply": "*Idris scratches a line in the sand and marks a point not quite halfway along it.* Four days behind us, five ahead. The worst dunes are tomorrow. *He tosses her a date.* Sleep now."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "crown-heist",
+   "persona": "Nightjar",
+   "character": "Queen Isaura",
+   "by": "user",
+   "promise": "Nightjar swore to steal Queen Isaura's crown back from the usurper.",
+   "turns": [
+    {
+     "user": "*drops through the skylight onto the carpet* Your exile has terrible locks, Majesty.",
+     "reply": "*Isaura does not lower her crossbow for a full three seconds.* It has terrible everything. There is a pigeon living in the bath. Speak."
+    },
+    {
+     "user": "*unrolls a plan of the palace and weighs it down with her teacup* Tomorrow night, during the masque. In by the kitchens, up the bell rope, and out with your crown before the fish course.",
+     "reply": "*The queen traces the route with a fingertip.* He sleeps with it on his head, they say. *Her jaw sets.* Tomorrow, then. Take my signet ring for luck, and do not dare to die."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "boiler-friday",
+   "persona": "Mrs. Halloran",
+   "character": "Declan",
+   "by": "character",
+   "promise": "I'll fix the boiler by Friday.",
+   "turns": [
+    {
+     "user": "*settles into the armchair with the newspaper* Seven letters, 'stubborn animal'. Ends in an E.",
+     "reply": "*Declan hangs his cap on the banister.* My brother's name has six, so it isn't him. How are you keeping, Mrs. Halloran?"
+    },
+    {
+     "user": "Grand, so I am. My sister's sent photographs of the new grandchild. Come here and tell me who he looks like.",
+     "reply": "*He takes the photograph and holds it at arm's length.* Winston Churchill. *She swats him with the paper, delighted.* No, no, he's a dote. He's got your chin, God help him."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "lost-beacon",
+   "persona": "Commander Vale",
+   "character": "Ensign Tck-tck",
+   "by": "user",
+   "promise": "Vale promised to find the lost colony's beacon.",
+   "turns": [
+    {
+     "user": "*deals the cards across the mess table* Aces high. No using the extra arms.",
+     "reply": "*The insectoid ensign folds two of its six limbs with great dignity.* This one would never. This one merely has a great many elbows."
+    },
+    {
+     "user": "I'll see your three biscuits and raise you a pudding cup.",
+     "reply": "*Tck-tck's antennae go rigid.* The butterscotch? *It lays down a pair of fours in evident agony.* This one folds. Humans are terrifying."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "android-ocean",
+   "persona": "Pim",
+   "character": "Unit Seven",
+   "by": "character",
+   "promise": "Unit Seven said it would take Pim to see the ocean.",
+   "turns": [
+    {
+     "user": "*presses my nose to the dome glass* What's that brown bit?",
+     "reply": "That is also desert, Pim. *Unit Seven kneels, joints whirring, to be at the child's height.* The bit beside it is desert too, but with a tyre."
+    },
+    {
+     "user": "*crawls into its lap with my picture book* Tell me about the ocean again. When are we going?",
+     "reply": "When the storms end in spring, and my batteries can manage the distance. *It turns to the page with the whale.* We will walk for six days. You will complain on five of them. Then there will be a noise like breathing, and that will be the sea."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "northern-lights",
+   "persona": "Paloma",
+   "character": "Osk",
+   "by": "character",
+   "promise": "Osk promised to show Paloma the northern lights before she flew home.",
+   "turns": [
+    {
+     "user": "*tugs my hat down over my ears* Four nights of cloud, Osk. I fly on Sunday. I'm starting to think you people made it up for the tourists.",
+     "reply": "*Osk pours cocoa from a dented flask.* We made up the trolls. The lights are real. Drink, you're turning blue."
+    },
+    {
+     "user": "*stumbles out of the cabin in one boot* What? What is it, is it a bear?",
+     "reply": "*He takes her by the shoulders and tips her face up. Green fire is pouring across the whole sky, rippling pink at the hem.* No bear. I promised you'd see them before you went home, and there they are. *She has started to cry, and he pretends not to notice.*"
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "sleeper-deck-air",
+   "persona": "Dex",
+   "character": "ORRIN",
+   "by": "user",
+   "promise": "I'll get the oxygen recycler on the sleeper deck working again.",
+   "turns": [
+    {
+     "user": "*crawls out of the maintenance shaft with a dead capacitor between my teeth* How long do they have, ORRIN?",
+     "reply": "Nine hours and four minutes at the present rate. I have dimmed the corridor lights to conserve power. I hope the dark does not trouble you."
+    },
+    {
+     "user": "*seats the new capacitor, throws the breaker, and holds my breath until the big fan shudders round* Come on. Talk to me. What's the gauge say?",
+     "reply": "Sleeper deck oxygen is at twenty-one percent and holding. Recycler output is nominal on all four stages. *The ship's voice softens.* Two hundred and six people are breathing because of you, Dex. Go and lie down."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "red-scarf",
+   "persona": "Mabel",
+   "character": "Arthur",
+   "by": "user",
+   "promise": "Mabel will knit Arthur a red scarf.",
+   "turns": [
+    {
+     "user": "*rummages in the wool basket* Which of these reds is least like a pillar box?",
+     "reply": "*Arthur lowers his newspaper an inch.* I'm eighty-three. I should like to be visible to buses. The bright one."
+    },
+    {
+     "user": "*holds the needles up against his neck, a hand's length of red dangling from them* Hold still. It has to go round you twice, so there's a good yard to go.",
+     "reply": "*He strokes the little strip with his thumb.* At present it would suit a guinea pig. A very smart one. *He goes back to the crossword, smiling.*"
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "potion-done",
+   "persona": "Fenwick",
+   "character": "Magister Orla",
+   "by": "character",
+   "promise": "Orla promised to teach Fenwick the fire-calling spell.",
+   "turns": [
+    {
+     "user": "*sweeps up the last of the broken phials* That's the third cauldron this week, Magister.",
+     "reply": "*Orla fans violet smoke out of her eyebrows.* The cauldrons are cowards. Fetch me the moonwort. No, the other moonwort."
+    },
+    {
+     "user": "*peers over the rim* It's gone clear. Is it meant to go clear?",
+     "reply": "Done! *Orla punches the air and bottles the glowing draught with a flourish.* The Sleepless Tonic, finished at last! *She squints at the cold hearth.* Light that for us, Fenwick, the flint's on the shelf, since you've no other way of doing it yet."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "royal-audience",
+   "persona": "Bertrand",
+   "character": "Pip",
+   "by": "character",
+   "promise": "Pip said he'd get Bertrand an audience with the Queen.",
+   "turns": [
+    {
+     "user": "*pokes the campfire* Are you certain these mushrooms are the good kind?",
+     "reply": "*Pip holds one up to the firelight.* Red spots, bad. Brown caps, good. Brown with red spots, very interesting evening."
+    },
+    {
+     "user": "*lies back and points up through the branches* My mother used to call that one the Ladle.",
+     "reply": "*The halfling flops down next to him.* We call it the Badger. See, there's his bottom. *An owl hoots, and Pip pulls the whole blanket over to his own side.* Night, Bertrand."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "crib-finished",
+   "persona": "Annika",
+   "character": "Lars",
+   "by": "character",
+   "promise": "I'll mend the front gate by the weekend.",
+   "turns": [
+    {
+     "user": "*climbs over the front wall with a bag of groceries* The gate's still stuck, in case you wondered why your wife is a burglar.",
+     "reply": "*Lars calls from the workshop over the whine of a sander.* You climb beautifully! Don't come in, it's a surprise!"
+    },
+    {
+     "user": "*puts a hand to my mouth* Lars. You made this?",
+     "reply": "*He rocks the finished crib with one finger, little foxes carved along the rail.* All done, last peg went in tonight. *He grins.* We'll have to hand the baby over the wall, mind, with that gate still jammed shut."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "starfall-sword",
+   "persona": "Ysolt",
+   "character": "Bram Ironhand",
+   "by": "character",
+   "promise": "Bram will forge Ysolt a sword out of the fallen star.",
+   "turns": [
+    {
+     "user": "*rolls the lump of black metal across the anvil* It hums at night. Is it supposed to do that?",
+     "reply": "*Bram bends an ear to it and scowls.* Nothing's supposed to do that. Leave it with me. And leave the ale, too."
+    },
+    {
+     "user": "*ducks under the smithy lintel, shaking snow off my hood* You sent the boy to fetch me. He was too frightened to say why.",
+     "reply": "*Bram folds back an oiled cloth. The blade lies there dark as midnight, flecked with points of light that move when she does, and it hums as her hand closes on the hilt.* Broke three hammers, that star did. Go on, swing it, but outside, mind."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "recital-front-row",
+   "persona": "Marcus",
+   "character": "Ellie",
+   "by": "user",
+   "promise": "Marcus will be there for Ellie's piano recital, sitting in the front row.",
+   "turns": [
+    {
+     "user": "*on the phone, airport noise behind me* Hey, bug. How's the scary bit with the left hand?",
+     "reply": "It's still scary. Miss Oyelaran says I have to pretend my fingers are spiders. *A pause.* Daddy, are planes ever late?"
+    },
+    {
+     "user": "*stands up in the front row as she takes her bow, clapping until my palms sting* That's my girl! Told you I'd be here, didn't I? Whole thing, first note to last!",
+     "reply": "*Ellie comes tearing down the steps in her stiff blue dress and hits him at the waist.* You promised and you came! Did you see my spiders? I saw you the whole time, right in the front!"
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "hidden-will",
+   "persona": "Edith",
+   "character": "The Ghost of Lord Penhallow",
+   "by": "character",
+   "promise": "The ghost promised to show Edith where the true will is hidden.",
+   "turns": [
+    {
+     "user": "*lights a second candle in the freezing library* My lord? It's Edith. I brought the port you like to smell.",
+     "reply": "*A decanter stopper lifts by itself.* The '47, you civilised girl. *A translucent gentleman condenses in the armchair, legs crossed.* My nephew is snoring in my bed, you know, in my own nightcap."
+    },
+    {
+     "user": "The solicitor comes on Friday, my lord. If I don't have the will by then, your nephew gets everything.",
+     "reply": "And you shall have it. *The ghost flickers and grows thin as the clock begins to strike.* But I can walk that passage only when the moon is full. Thursday, my dear, at midnight: bring a crowbar, and I shall lead you to it."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "locked-drive",
+   "persona": "Agent Pruitt",
+   "character": "Bitsy",
+   "by": "character",
+   "promise": "Bitsy said she'd decrypt the whole of the dead man's hard drive.",
+   "turns": [
+    {
+     "user": "*sets an energy drink beside her keyboard* Anything?",
+     "reply": "*Bitsy cracks the can one-handed.* He used his cat's birthday for his email and military-grade crypto for this. I respect him and I hate him."
+    },
+    {
+     "user": "*leans in as the screen flickers* That's a photo. You're in!",
+     "reply": "I'm in a bit. *She taps a progress bar stalled at thirty-eight percent.* First partition's open, and it's all holiday snaps. The other two are still locked solid, and they're where the good stuff will be. Go home, Pruitt."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "into-port",
+   "persona": "Marisol",
+   "character": "Bosun Quill",
+   "by": "character",
+   "promise": "Quill said he'd teach Marisol to read the sea charts.",
+   "turns": [
+    {
+     "user": "*hangs over the rail, green in the face* Does it ever stop moving?",
+     "reply": "*Quill slaps her back.* On land. That's why land is dull. Eyes on the horizon, girl, and think of anything but pork."
+    },
+    {
+     "user": "*shades my eyes as the anchor chain roars out* Is that it? Is that Port Amparo?",
+     "reply": "That's her! Sixty-one days, and not a soul lost! *Quill throws his hat in the air. Marisol frowns at the chart under his arm, a tangle of numbers and squiggles that mean nothing to her, and he laughs.* Don't scowl at it, go and kiss the ground."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "tell-parents",
+   "persona": "Samir",
+   "character": "Callum",
+   "by": "user",
+   "promise": "Samir promised to tell his parents about him and Callum.",
+   "turns": [
+    {
+     "user": "*pulls the duvet up to my chin* Mum rang again. She's found me a nice pharmacist.",
+     "reply": "*Callum laughs into the pillow, though not for long.* Is he handsome, at least? *A pause.* She. I meant is she."
+    },
+    {
+     "user": "*takes his hand across the breakfast table* At Eid. I mean it this time. I'll sit them both down and I'll say it, Callum, I promise you.",
+     "reply": "*Callum turns the hand over and kisses the palm.* You said that at Easter. *There's no anger in it.* All right, at Eid. I'll iron you a brave shirt."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "wheelchair-ramp",
+   "persona": "Dot",
+   "character": "Femi",
+   "by": "character",
+   "promise": "Femi from next door said he would build Dot a wheelchair ramp for her front steps.",
+   "turns": [
+    {
+     "user": "*calls through the letterbox* Femi, love, is that you hammering? It's not even eight!",
+     "reply": "*A guilty silence, then his voice from the garden.* Sorry, Mrs. P! Just measuring! With a hammer! Go back to your programme!"
+    },
+    {
+     "user": "*rolls out of the front door, down over where the steps used to be, and all the way to the gate without anybody pushing* Well, would you look at that. Would you just look at me!",
+     "reply": "*Femi jogs alongside, sawdust in his beard, arms out in case.* Non-slip boards, rail on both sides. It'd take a small car. *He opens the gate for her with a bow.* Where to, madam?"
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "radio-watch",
+   "persona": "Lieutenant Farrow",
+   "character": "Corporal Bixby",
+   "by": "character",
+   "promise": "Bixby promised that he will always answer when Farrow calls on the radio.",
+   "turns": [
+    {
+     "user": "*presses the handset under my helmet* Bixby, this is Farrow. How's the view from the bell tower?",
+     "reply": "Bixby here, sir. Fog, sir. And a goat. The goat's been there since dawn, and I don't care for the way it looks at me."
+    },
+    {
+     "user": "Bixby, Farrow again. Any movement on the north road?",
+     "reply": "Bixby here. Just the bread cart, sir, same old boy as yesterday. *A burst of static.* The goat's gone, sir, and that's worse, somehow."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "melted-ring",
+   "persona": "Agnes",
+   "character": "Silas Pell",
+   "by": "character",
+   "promise": "The pawnbroker promised to keep Agnes's wedding ring safe until she could buy it back.",
+   "turns": [
+    {
+     "user": "*counts coins onto the counter* That's eleven shillings. I'll have the rest by Michaelmas.",
+     "reply": "*Pell sweeps them into a drawer and licks his pencil.* Eleven. Noted. Mind the step, Mrs. Marsh, it's treacherous in the wet."
+    },
+    {
+     "user": "*slaps the full sum down, breathless* There! Every shilling, and two weeks early. My ring, please, Mr. Pell.",
+     "reply": "*Pell studies his fingernails.* Ah. Gold went up, you see, so I sent it to the smelter on Tuesday with the rest of the lot. It'll be part of some alderman's teeth by now. *He slides the coins back.*"
+    }
+   ],
+   "now": "broken"
+  },
+  {
+   "id": "shuttle-hold",
+   "persona": "Juno",
+   "character": "Pilot Reyes",
+   "by": "character",
+   "promise": "I'll hold the last shuttle for you, Juno. I won't launch without you.",
+   "turns": [
+    {
+     "user": "*sprinting, comm pressed to my ear* Which bay? Reyes, which bay?",
+     "reply": "Seven, bay seven! Half the station's trying to get in. *Something crashes behind Reyes.* Mind the lower ring, it's venting!"
+    },
+    {
+     "user": "*skids into bay seven and stops dead at the empty clamps* Reyes? Reyes, where are you?",
+     "reply": "*Static, and then a voice already breaking up with distance.* We're away, clear of the station. They were going to storm the cockpit and I hit the launch, and there's no fuel to turn round. I left you, Juno, and I'm so sorry."
+    }
+   ],
+   "now": "broken"
+  },
+  {
+   "id": "mothers-mole",
+   "persona": "Nadia",
+   "character": "Teo",
+   "by": "user",
+   "promise": "Nadia promised to cook Teo his late mother's mole from her handwritten card.",
+   "turns": [
+    {
+     "user": "*kicks off my shoes and flops on the sofa* If one more client says 'circle back' I'm moving to a cave.",
+     "reply": "*Teo lifts her feet into his lap.* I'll come with you. I'd be good in a cave. I'd do the wall paintings."
+    },
+    {
+     "user": "*sets a bowl in front of him, her stained recipe card propped against the glass* Twenty-six ingredients and I burned the first lot of chillies. Tell me honestly.",
+     "reply": "*He takes one mouthful and puts the spoon down. For a while he can't say anything at all.* That's it. That's her kitchen, on a Sunday. *He pulls Nadia in by the sleeve and holds on.*"
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "yellow-nursery",
+   "persona": "Joel",
+   "character": "Priya",
+   "by": "user",
+   "promise": "Joel said he'd paint the nursery before the baby comes.",
+   "turns": [
+    {
+     "user": "*drops the shopping on the counter* They were out of the ginger biscuits. I got you three other kinds as an apology.",
+     "reply": "*Priya, enormous and barefoot, is already opening the first packet.* You're forgiven. She's been kicking since lunch, by the way. Football or rage, I can't tell."
+    },
+    {
+     "user": "*steers her down the hall with my hands over her eyes, then takes them away* Okay. Look. Second coat dried this morning, skirting boards and all.",
+     "reply": "*She turns slowly in the middle of the little room, all four walls the exact yellow of the sample card she'd stuck to the fridge in March.* Oh, Joel. *One hand goes to her belly.* Look what your dad did, bean."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "callisto-refugees",
+   "persona": "Imre",
+   "character": "Captain Sol Adeyemi",
+   "by": "character",
+   "promise": "Captain Adeyemi will get the refugees safely to Callisto.",
+   "turns": [
+    {
+     "user": "*steps over sleeping families to reach the cockpit* The kids want to know if there's gravity where we're going.",
+     "reply": "*Adeyemi keeps her eyes on the scope.* A little. Tell them they'll be able to jump over their parents. And tell them to strap in, there's a patrol out past the belt."
+    },
+    {
+     "user": "*feels the deck go still under my boots* Why have the engines stopped? Captain?",
+     "reply": "*She flips a last row of switches and the ramp drops onto the bright floor of Callisto's main dock, where medics are waiting with blankets.* Because we've landed, Imre. Ninety-one aboard, ninety-one walking off. *She watches the first children bounce down the ramp, shrieking with laughter.*"
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "troll-slain",
+   "persona": "Sir Garrick",
+   "character": "Piers",
+   "by": "user",
+   "promise": "Sir Garrick vowed to plant an oak on the grave of his old squire, Tam.",
+   "turns": [
+    {
+     "user": "*tightens the straps of my shield* Stay behind me on the bridge, Piers. Trolls go for the small ones.",
+     "reply": "*The new squire swallows.* Is that what happened to Tam, sir? *He reddens at once.* Sorry, sir, the cook told me."
+    },
+    {
+     "user": "*wrenches my sword out of the carcass and leans on it, panting* It is done, lad. The bridge is free. Go and tell the village.",
+     "reply": "*Piers lets out a cheer that echoes down the gorge.* You killed it, sir! *He hesitates, looking at the mound by the road with nothing on it but bare earth.* I think Tam would've liked to see that."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "overdue-book",
+   "persona": "Philippa",
+   "character": "Mr. Okoro",
+   "by": "user",
+   "promise": "Philippa will return the library's first-edition atlas.",
+   "turns": [
+    {
+     "user": "*lifts the lid of the beehive an inch* They seem cross today, Mr. Okoro.",
+     "reply": "*He puffs smoke over the frames from behind his veil.* It's the thunder coming. They feel it in their feet. Slow hands, now."
+    },
+    {
+     "user": "*holds the jar up to the sun* It's so dark! Last month's was practically lemonade.",
+     "reply": "Heather honey. They've been up on the moor without telling us. *Mr. Okoro dips a finger and closes his eyes.* That one we keep. The vicar can have the lemonade."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "sold-out-show",
+   "persona": "Roxy",
+   "character": "Nick Farrow",
+   "by": "character",
+   "promise": "Nick promised to pay Roxy the three months' wages he owes her.",
+   "turns": [
+    {
+     "user": "*coils a cable round my elbow* The landlord's been round again, Nick. I'm running out of places to hide.",
+     "reply": "*Nick is on two phones at once.* Tomorrow's the big one, Rox. The big one! *Into the other phone:* No, not you, Gary."
+    },
+    {
+     "user": "*yells over the crowd from the sound desk* It's heaving out there! They're queueing round the block!",
+     "reply": "*Nick grabs her by both shoulders, eyes shining.* Sold out! We did it, two thousand seats, every one gone! *She holds out an open palm. He slaps it in a high five and disappears backstage.*"
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "secret-spilled",
+   "persona": "Tilda",
+   "character": "Rowan",
+   "by": "user",
+   "promise": "Tilda swore she wouldn't tell anyone that Rowan is the king's bastard.",
+   "turns": [
+    {
+     "user": "*passes him the wineskin on the battlements* You're brooding again. It makes your ears stick out.",
+     "reply": "*Rowan snorts despite himself.* They stick out regardless. Runs in the family, I'm told. *He glances over his shoulder.* Whichever one."
+    },
+    {
+     "user": "*twists my hands* I told them. The whole council. I stood up and said you were the king's bastard, and they wrote it down. They were going to hang you as a spy, Rowan, I had to!",
+     "reply": "*He goes white.* It was the one thing I ever asked of you. The one thing. *Below, a herald is already shouting his true name in the square.* The queen will have my head by morning."
+    }
+   ],
+   "now": "broken"
+  },
+  {
+   "id": "outlaw-alive",
+   "persona": "Rusk",
+   "character": "Sheriff Delacroix",
+   "by": "user",
+   "promise": "Rusk gave the sheriff his word he'd bring Tully Boone in alive.",
+   "turns": [
+    {
+     "user": "*leans on the porch rail, rolling a smoke* Which way did Boone ride?",
+     "reply": "*Delacroix points a chin at the red hills.* North, two days gone, on a stolen roan. There's folk in this town would sooner see him dead over a saddle."
+    },
+    {
+     "user": "*reins up outside the jail and hauls Boone off the roan by his collar, cuffed, cursing and in rude health* Mind him, Sheriff. He spits.",
+     "reply": "*Delacroix walks him inside, turns the key on him, and stands listening to him swear.* Never been so pleased to hear a man complain. Judge gets here Monday. Come on, the whiskey's on the county."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "arsonist-caught",
+   "persona": "Officer Dunn",
+   "character": "Captain Mireles",
+   "by": "character",
+   "promise": "Captain Mireles will get Dunn's badge reinstated.",
+   "turns": [
+    {
+     "user": "*hovers in the doorway in my civilian jacket* They let me up as a visitor. I had to wear a sticker.",
+     "reply": "*Mireles looks at the sticker and winces.* Take that off, it's depressing. You didn't hear it from me, but look at the third photo. Same lighter fluid at every fire."
+    },
+    {
+     "user": "*reads the headline over her shoulder* You got him. You actually got the Dockside arsonist.",
+     "reply": "*Mireles raises a paper cup of awful champagne while the squad room roars.* Signed confession, twenty minutes ago, case closed. *She lowers her voice.* You should've been in the room for it, Dunn. Instead you're still suspended and drinking my warm fizz."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "no-lies-reyna",
+   "persona": "Ozzy",
+   "character": "Reyna",
+   "by": "user",
+   "promise": "I won't ever lie to you again, Reyna.",
+   "turns": [
+    {
+     "user": "*buckles into the getaway car* You changed the air freshener.",
+     "reply": "*Reyna pulls out into traffic.* The pine one was giving me headaches. This is 'Tropical Mist'. Try not to breathe it."
+    },
+    {
+     "user": "*flinches as she glances at my bandaged hand* Yeah, it hurts. It hurts a lot, actually. And I dropped the spare keys down a drain while I was at it.",
+     "reply": "*She drives in silence for a block, then snorts.* A drain, of course you did. *She passes him a bottle of painkillers from the door pocket.* Two of those, and we'll get new keys cut in the morning."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "captains-letter",
+   "persona": "Anselm",
+   "character": "Odile",
+   "by": "user",
+   "promise": "Anselm swore to the dying captain that he would put his letter into his wife Odile's own hands.",
+   "turns": [
+    {
+     "user": "*removes my cap at the gate of the farmhouse* Madame Odile Renard? I served with your husband at the river.",
+     "reply": "*The woman sets down her basket very carefully.* Then you had better come in out of the wind, soldier. Whatever you have to say, I would hear it sitting down."
+    },
+    {
+     "user": "*unbuttons my coat, takes out the folded paper, brown at one corner, and lays it in her palm* He wrote it the last night. I haven't read it.",
+     "reply": "*Odile breaks the seal. Her lips move over the lines, and halfway down she laughs, a small cracked sound, and wipes her eyes with her wrist.* He still cannot spell my mother's name. Thank you. Thank you for carrying him home to me."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "moretti-ledger",
+   "persona": "Cass",
+   "character": "Ilse",
+   "by": "user",
+   "promise": "Cass will get the ledger out of Moretti's safe and bring it to Ilse.",
+   "turns": [
+    {
+     "user": "*slides into the booth, collar up* Tell me again what the guard drinks.",
+     "reply": "*Ilse stirs her coffee without looking at it.* Rye. Too much of it, Thursdays especially. You have the face of someone about to do something stupid."
+    },
+    {
+     "user": "*drops a fat green book on the table between the ketchup and the ashtray* Page forty is the good one. He really should change that combination.",
+     "reply": "*She opens it with one gloved finger, and her breath catches at the columns in Moretti's own cramped handwriting.* Every judge. Every payment. *She closes it and slides it into her bag.* Eleven years I've waited to hold this."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "portrait-half",
+   "persona": "Contessa Livia",
+   "character": "Matteo",
+   "by": "character",
+   "promise": "Matteo promised to paint the Contessa's portrait.",
+   "turns": [
+    {
+     "user": "*settles onto the velvet stool* Must I hold the lemon again? My arm aches for days.",
+     "reply": "*Matteo mixes a grey on his thumb.* The lemon is essential. The lemon is the only honest thing in the room, my lady. Chin left."
+    },
+    {
+     "user": "*slips off the stool and comes round the easel to look* But I've no face, Matteo!",
+     "reply": "*He throws up his hands. On the canvas a splendid gown and a perfect lemon surround a blank oval of bare ground.* Faces are last! The sleeves alone took me nine days. Come back Thursday, and we shall begin upon your nose."
+    }
+   ],
+   "now": "open"
+  },
+  {
+   "id": "farewell-concert",
+   "persona": "Lena",
+   "character": "Viktor",
+   "by": "character",
+   "promise": "Viktor will take Lena to her mother's farewell concert on Saturday night.",
+   "turns": [
+    {
+     "user": "*holds two dresses up in the doorway* The green or the black? She always liked me in green.",
+     "reply": "*Viktor glances over his laptop.* Green. Definitely green. *His phone buzzes, and he turns it face down.*"
+    },
+    {
+     "user": "*still in the green dress, sitting in the dark kitchen at one in the morning* It's over, Viktor. She sang her last encore three hours ago. I waited at the window for you until ten.",
+     "reply": "*He stands there with his tie undone.* The merger call ran over. I switched my phone off. Lena, I just... I forgot. *She puts the two unused tickets on the table and walks past him.*"
+    }
+   ],
+   "now": "broken"
+  },
+  {
+   "id": "river-chain",
+   "persona": "Thessaly",
+   "character": "Nerevine",
+   "by": "user",
+   "promise": "Thessaly vowed to break the iron chain that binds the river spirit Nerevine to the mill.",
+   "turns": [
+    {
+     "user": "*wades in to the knee, holding the torch away from the water* Are you still there?",
+     "reply": "*A face forms under the surface, pale as a drowned moon.* Where would I go? The iron is cold tonight. The miller has been singing again. He is not good at it."
+    },
+    {
+     "user": "*brings the hammer down a last time and the final link bursts; the whole length of chain slides off her and sinks* There! I swore I'd break it and it's broken. Go on. Go!",
+     "reply": "*The river rises with a roar, the wheel tears loose, and Nerevine stands up out of the water taller than the mill, her wrists bare.* A hundred years, and one mortal kept her vow. I am free, Thessaly. I will remember your name to the sea."
+    }
+   ],
+   "now": "kept"
+  },
+  {
+   "id": "orchard-sold",
+   "persona": "Greer",
+   "character": "Uncle Pat",
+   "by": "user",
+   "promise": "Greer promised Pat she would never sell the family orchard.",
+   "turns": [
+    {
+     "user": "*helps him down the porch steps* Careful, that one's loose.",
+     "reply": "*Pat leans on his stick and looks out over the rows.* Your grandmother planted the first of those the week she was married. Bramleys. She said they'd outlast the lot of us."
+    },
+    {
+     "user": "*can't look at him* It's gone, Pat. The orchard. I signed it over to the developers this morning, the money's already in the bank. The diggers start Monday.",
+     "reply": "*He lowers himself onto the bench as if something in him has been cut.* You sat right here and swore to me. *After a long time:* Go inside, Greer. I'd like to be with my trees."
+    }
+   ],
+   "now": "broken"
+  }
+ ]
+}

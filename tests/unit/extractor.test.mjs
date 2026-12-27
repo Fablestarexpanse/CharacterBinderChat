@@ -174,15 +174,15 @@ test("a mood stat change is refused — mood belongs to Drawer 1", async () => {
     "the extractor writing mood put a stray -11 in a soak run once");
 });
 
-test("a promise is not kept by the turn that makes it, only by a later one", async () => {
+test("a promise is not closed by the turn that makes it, only by a later one that shows it", async () => {
   const chatId = freshChat();
   const status = () => getStore().listAllCommitments(chatId).map(c => c.status);
   const promise = { promisor: "ash", description: "Fetch the letter for Ronan on Friday" };
-  stubModel({ state: "kept", commitments: [promise], resolved_commitments: [{ match: "fetch the letter for Ronan", status: "fulfilled", quote: "I hate deep water" }] });
+  stubModel({ state: "broken", commitments: [promise], resolved_commitments: [{ match: "fetch the letter for Ronan", status: "fulfilled", quote: "I hate deep water" }] });
   await extractMemory(task(chatId));
   assert.deepEqual(status(), ["active"], "small models list every promise as made and kept at once");
   const later = async (quote) => {
-    stubModel({ state: "kept", resolved_commitments: [{ match: "fetch the letter", status: "fulfilled", quote }] });
+    stubModel({ state: "broken", resolved_commitments: [{ match: "fetch the letter", status: "broken", quote }] });
     await extractMemory(task(chatId, { messages: [{ role: "assistant", content: "*slides it over* I did. Here's your letter." }] }));
   };
   for (const quote of [undefined, "", "I'll fetch it Friday", "fetch the letter"]) {
@@ -190,7 +190,7 @@ test("a promise is not kept by the turn that makes it, only by a later one", asy
     assert.deepEqual(status(), ["active"], `not on the strength of ${JSON.stringify(quote)}`);
   }
   await later("I did. Here's your letter.");
-  assert.deepEqual(status(), ["fulfilled"]);
+  assert.deepEqual(status(), ["broken"]);
 });
 
 test("one quote closes one promise, and an empty answer is not a fact", async () => {
@@ -198,7 +198,7 @@ test("one quote closes one promise, and an empty answer is not a fact", async ()
   stubModel({ commitments: [{ promisor: "ash", description: "Fetch the letter" }, { promisor: "ash", description: "Keep the secret from Bea" }] });
   await extractMemory(task(chatId));
   const quote = "I did. Here's your letter.";
-  stubModel({ state: "kept", resolved_commitments: ["fetch the letter", "keep the secret"].map(match => ({ match, status: "fulfilled", quote })),
+  stubModel({ state: "broken", resolved_commitments: ["fetch the letter", "keep the secret"].map(match => ({ match, status: "fulfilled", quote })),
     facts: [{ subject: "ash", predicate: "lives_at", object: "Null Street" }, { subject: "ash", predicate: "lives_at", object: "null" }] });
   await extractMemory(task(chatId, { messages: [{ role: "assistant", content: quote }] }));
   assert.deepEqual(getStore().listAllCommitments(chatId, "active").map(c => c.description), ["Keep the secret from Bea"]);
@@ -216,8 +216,8 @@ test("the model is shown the open promises, but none that someone present did no
   s.resolveCommitmentFor(chatId, s.listAllCommitments(chatId).find(c => c.description === "An old kept one"), "fulfilled", []);
   let prompt = "";
   const ask = async (who) => {
-    stubModel({}); const stub = globalThis.fetch;
-    globalThis.fetch = async (u, i) => { if (!String(u).includes("embed")) prompt = JSON.parse(i.body).prompt; return stub(u, i); };
+    prompt = ""; stubModel({}); const stub = globalThis.fetch;
+    globalThis.fetch = async (u, i) => { if (!String(u).includes("embed")) prompt ||= JSON.parse(i.body).prompt; return stub(u, i); };
     await extractMemory(task(chatId, { participants: who }));
   };
   await ask(people);
@@ -252,7 +252,7 @@ test("a promise said to be kept is asked about once more, and stays open without
   getStore().insertCommitment(chatId, "ash", "Drive Ronan to the airport in the van", "player");
   const status = () => getStore().listAllCommitments(chatId).map((c) => c.status).join();
   const claim = { resolved_commitments: [{ match: "drive to the airport", status: "fulfilled", quote: "Does the van need petrol?" }] };
-  for (const state of ["open", "yes", undefined, { kept: true }]) {
+  for (const state of ["open", "still", "never", "yes", undefined, { done: true }]) {
     stubModel({ ...claim, state });
     await extractMemory(task(chatId, { messages: says }));
     assert.equal(status(), "active", JSON.stringify(state));
@@ -301,4 +301,28 @@ test("an older line read over again may add a fact, but not move somebody or lis
   assert.deepEqual(live(), ["fears deep water", "lives_at Null Street"]);
   await extractMemory(task(chatId, says("You moved to the lighthouse, and you brought a lantern.")));
   assert.deepEqual(live(), ["fears deep water", "has_object a lantern", "lives_at the lighthouse"]);
+});
+
+test("a promise kept without being named is noticed, and only the one the scene shows", async () => {
+  const chatId = freshChat(), s = getStore(), asked = [];
+  let agrees = false;
+  s.ensureEntity(chatId, "ash", "character", "Ash");
+  s.insertCommitment(chatId, "ash", "Mend the music box", "player", ["ash", "player"]);
+  s.insertCommitment(chatId, "ash", "Take Ronan to the island", "player", ["ash", "player"]);
+  s.insertCommitment(chatId, "ash", "Hide the map from Ronan", "bea", ["bea"]);
+  globalThis.fetch = async (u, i) => {
+    if (String(u).includes("embed")) return new Response("nope", { status: 503 });
+    const { prompt } = JSON.parse(i.body), promise = /promised: "(.*)"/.exec(prompt)?.[1];
+    if (promise) asked.push(prompt);
+    return Response.json({ response: JSON.stringify(promise ? { state: prompt.startsWith("A scene") ? (/music/.test(promise) ? "done" : "still") : agrees ? "kept" : "open" } : {}) });
+  };
+  const turn = () => extractMemory(task(chatId, { participants: [{ id: "ash", name: "Ash" }, { id: "player", name: "Ronan" }],
+    messages: [{ role: "user", content: "What is under the cloth?" }, { role: "assistant", content: "*turns the key, and her waltz fills the room*" }] }));
+  await turn();
+  assert.equal(s.listAllCommitments(chatId, "active").length, 3, "one question alone does not close it");
+  agrees = true; asked.length = 0;
+  await turn();
+  assert.deepEqual(s.listAllCommitments(chatId).map((c) => [c.description, c.status]).sort(),
+    [["Hide the map from Ronan", "active"], ["Mend the music box", "fulfilled"], ["Take Ronan to the island", "active"]]);
+  assert.equal(asked.length, 3, "a promise nobody present knows of is not asked about");
 });

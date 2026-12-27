@@ -363,6 +363,7 @@ interface OpenPromise { promisorId: string; description: string }
 interface Closing extends OpenPromise { status: "fulfilled" | "broken" }
 /** Promises asked about after one reply: each is a short model call */
 const MAX_PROMISE_CHECKS = 5;
+const MAX_DONE_CHECKS = 12;
 
 /**
  * Open promises that may have been kept or broken in the new lines: those the model
@@ -547,16 +548,29 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
   // A claim is wrong far more often than right, so each is put to the model again on its
   // own, a question it answers well. No clear yes, or no answer: the promise stays open.
   const closings: Closing[] = [];
+  // A story often shows the thing without naming it (the key handed over, the boat docked), so
+  // the other open promises are first asked whether they are still left to do. The two questions
+  // are fooled by different scenes: a promise is closed only when the second agrees.
   const maybe = promisesToCheck(store, chatId, extracted, witnessIds,
     normalizeText(messages.slice(contextCount).map((m) => m.content).join(" ")), [personaName ?? "", characterName ?? "", ...present.map((p) => p.name)]);
-  const lately = messages.slice(Math.max(0, contextCount - 2))
+  const scene = (from: number, to?: number) => messages.slice(Math.max(0, from), to)
     .map((m) => `${m.speaker ?? (m.role === "user" ? personaName ?? "User" : characterName ?? characterId)}: ${m.content}`).join("\n");
-  for (const { promisorId, description } of maybe) {
-    const promisor = promisorId === "player" ? personaName ?? "User" : nameOf.get(promisorId) ?? promisorId;
+  const before = scene(contextCount - 2, contextCount), fresh = scene(contextCount), lately = scene(contextCount - 2);
+  const ask = async (id: "memory.promise-done" | "memory.promise-check", o: OpenPromise, vars: Record<string, string>) => {
+    const promisor = o.promisorId === "player" ? personaName ?? "User" : nameOf.get(o.promisorId) ?? o.promisorId;
     const answer = await callLLM({ providerType, providerBaseUrl, modelId, apiKey },
-      renderTemplate(promptTemplate("memory.promise-check"), { promisor, promise: description, conversation: lately })).catch(() => "");
-    const state = parseLLMJson<{ state?: unknown } | null>(answer, null)?.state;
-    if (state === "kept" || state === "broken") closings.push({ promisorId, description, status: state === "kept" ? "fulfilled" : "broken" });
+      renderTemplate(promptTemplate(id), { promisor, promise: o.description, ...vars })).catch(() => "");
+    return parseLLMJson<{ state?: unknown } | null>(answer, null)?.state;
+  };
+  const key = (o: OpenPromise) => `${o.promisorId} ${o.description}`;
+  const asked = new Set(maybe.map(key));
+  const others = store.listAllCommitments(chatId, "active").filter((c) => overlaps(c.knownTo, witnessIds) && !asked.has(key(c))).sort((a, b) => b.id - a.id);
+  for (const o of [...new Map(others.map((o) => [key(o), o])).values()].slice(0, MAX_DONE_CHECKS)) {
+    if (await ask("memory.promise-done", o, { before, conversation: fresh }) === "done") maybe.push(o);
+  }
+  for (const o of maybe) {
+    const state = await ask("memory.promise-check", o, { conversation: lately });
+    if (state === "kept" || state === "broken") closings.push({ promisorId: o.promisorId, description: o.description, status: state === "kept" ? "fulfilled" : "broken" });
   }
 
   return { ok: true as const, apply(): ExtractionResult {

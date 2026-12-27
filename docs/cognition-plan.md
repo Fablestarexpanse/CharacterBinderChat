@@ -1,4 +1,4 @@
-NEXT: Whispers, **Who was there** (`cognition-phase-2.md`) and the clutter rule (last section) are committed locally, 2026-12-26; pushed up to 9cf8ca9. README screenshots wait until everything planned is in (Ronan). Leads: about 10 of 16 plainly kept promises are not noticed; most of what is still clutter was really said, so it needs ranking rather than refusing; try showing the model less context.
+NEXT: Whispers, **Who was there** (`cognition-phase-2.md`), the clutter rule and the second promise question (last two sections) are committed locally, 2026-12-26; pushed up to 9cf8ca9. README screenshots wait until everything planned is in (Ronan). Leads: about 11 of 36 plainly kept promises are still not noticed, and a promised future event (a wedding) can be closed early; most of what is still clutter was really said, so it needs ranking rather than refusing; try showing the model less context.
 
 # Group minds: the plan after Phase 2
 
@@ -299,3 +299,23 @@ Now a fact whose object was not said in the new lines may add something, but may
 - A move told without naming the place ("I live there now") is not picked up until the place is named.
 - Existing chats keep what they have.
 - One fresh run with the live model, winter-hut, 45 turns: 102 facts stored, 48 not on the list, all 15 real facts written and 12 in the prompt. Two earlier runs, made before this rule and other small changes: 162 and 146 stored, 99 and 90 not on the list, 15 written, 9 in the prompt. One run, so a sign rather than a measurement.
+
+## Kept promises nobody named
+
+A story shows a promise kept without saying so: the key turns and the waltz plays. The app only asked about a promise when the memory model claimed it or the new lines shared two of its words, so many were never asked about. Asked directly, the 4B model was right on 13 of the 16 kept cases in the first set.
+
+Now the other open promises (12 newest at most) are each asked "is that still left to do?" (`memory.promise-done`). A "done" only puts the promise forward; `memory.promise-check` must then say "kept" too.
+
+| | Before | Now |
+|---|---|---|
+| Kept promises noticed, first set (16) | 5 | 11 |
+| Kept promises noticed, second set (20) | 13 | 14 |
+| Open promises closed wrongly, both sets (56) | 1 | 1 |
+| Closed over ten recorded 45-turn runs, live checks | 8 | 13 |
+
+- **The gain is where the scene does not mention the thing.** The second set (`promise-kept-2.json`, written blind) names it more often: the old code already asked about 18 of its 20.
+- Of the 5 extra closings in the long runs, 4 are right by reading. The wrong one closed "attend her wedding" before the wedding.
+- "Before" for the long runs is the promises closed without the new question's help, not a separate run of the old code.
+- **Not a clean holdout.** The wording was chosen on the first set and three stories. The second set was then used once to reject the first design, and the rule that both must agree was chosen after reading the long runs. All of it is now seen.
+- **Tried and dropped.** The new question instead of the old one: 10 of 20 on the second set against 13. Either question alone being enough: 13 of 20, and it closed two promises wrongly in the long runs. The old question for every open promise: "I've moved out!" closed "photograph the wedding".
+- Cost: under 0.1 s a question on a graphics card, about 1.2 s on the processor alone, after the reply. With 12 open promises that is 15 s of background work on such a computer.

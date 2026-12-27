@@ -15,7 +15,7 @@
 
 export type PromptId =
   | "memory.extraction"
-  | "memory.core-rewrite" | "memory.promise-check"
+  | "memory.core-rewrite" | "memory.promise-check" | "memory.promise-done"
   | "memory.episode"
   | "memory.reflection"
   | "image.scene-director"
@@ -424,10 +424,38 @@ Rules:
     ],
   },
   {
+    id: "memory.promise-done",
+    title: "Has the promise happened?",
+    group: "Memory",
+    usedFor: "After each reply, for open promises the new lines do not mention: asks whether the scene has just shown one done. If so, \"Is the promise kept?\" has to agree before it leaves the open list.",
+    warning: MEMORY_WARNING,
+    // Asks what is left to do, not whether it was kept: asked that, small models say yes to
+    // anything finished nearby. The scene comes first so the model reads it once for all promises.
+    template: `A scene from a story:
+{{before}}
+
+What happens next:
+{{conversation}}
+
+Earlier, {{promisor}} promised: "{{promise}}"
+After this scene, is that still left to do?
+- "done": it has happened in the scene, even if nobody mentions the promise
+- "never": it can no longer happen, or {{promisor}} did the opposite
+- "still": it has not happened yet, is only planned, under way or partly done, or the scene is about something else
+
+Answer in JSON: {"state": "done" | "never" | "still"}`,
+    variables: [
+      { name: "before", required: false, description: "The two messages before the newest ones.", sample: "Kira: The gates close at midnight.\nRonan: Then we run." },
+      conversationVar("Kira: We made it. I can see the shuttle lights.\n\nRonan: Go. I said I'd get you here."),
+      { name: "promisor", required: true, description: "Who made the promise.", sample: "Ronan" },
+      { name: "promise", required: true, description: "The promise as it was written down.", sample: "Get Kira onto the shuttle" },
+    ],
+  },
+  {
     id: "memory.promise-check",
     title: "Is the promise kept?",
     group: "Memory",
-    usedFor: "When the memory model says a promise was kept or broken: asks once more about that one promise before it leaves the open list.",
+    usedFor: "When the memory model says a promise was kept or broken, or the new lines touch on one: asks about that promise alone before it leaves the open list.",
     warning: MEMORY_WARNING,
     // The answer comes without a reason on purpose: asked for one, small models argue themselves into "kept"
     template: `Earlier, {{promisor}} promised: "{{promise}}"

@@ -206,7 +206,7 @@ test("the second extraction distinguishes prior context from new evidence", asyn
   await settleTurn(task(2));
   const calls = globalThis.fetch.mock.calls.filter(c => c.arguments[0].endsWith("/api/generate"));
   const prompts = calls.map(c => JSON.parse(c.arguments[1].body).prompt);
-  assert.equal(prompts.length, 4);
+  assert.equal(prompts.filter(p => !p.startsWith("A scene from a story")).length, 4);
   assert.ok(prompts.some(p => /Reply 0[\s\S]*New evidence begins here[\s\S]*Reply 1/.test(p)));
 });
 
