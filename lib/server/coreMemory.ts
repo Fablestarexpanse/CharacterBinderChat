@@ -1,34 +1,29 @@
-// ─── Core Memory sync (Drawer 2 → Drawer 1) ───────────────────────────────────
+// ─── Core Memory as it is now (Drawer 2 → Drawer 1) ──────────────────────────
 // Server-side only — the directory says so; it reaches SQLite directly.
 // All operations are scoped by chatId — each chat is its own story.
 //
-// Plain reads and writes belong on FableStore directly (getStore().getCoreMemory
-// etc.). Only the two projections below live here, because each carries logic
-// the store has no business knowing: the −100..100 → 0..100 rescale, and the
-// commitment labelling.
+// Feelings and open promises live in Drawer 2; the core memory document only
+// shows them. Whoever reads a document for a character goes through liveCore, or
+// they get the copy made at that character's own last reply: a promise the room
+// heard since, or feelings that have faded since, would be missing.
 
 import { getStore } from "@/lib/db";
 import { knows } from "@/lib/db/audience";
-import type { CommitmentStatus } from "@/lib/db/models";
+import { bandOf } from "@/lib/chat/promptBuilder";
+import type { CommitmentStatus, CoreMemory } from "@/lib/db/models";
 
-/** Merge new Drawer-2 stats into the core memory relationship block */
-export function syncStatsToCore(chatId: string, characterId: string): void {
-  const store    = getStore();
-  const existing = store.getCoreMemory(chatId, characterId);
-  if (!existing) return;
+/** Drawer 2 stats live on −100..100; Core Memory uses 0..100 with 50 as neutral. trust +42 → 71. */
+const toCore = (value: number) => Math.round((value + 100) / 2);
+
+/** The document with this character's feelings toward you and the open promises they know of, read now. */
+export function liveCore(chatId: string, characterId: string, data: CoreMemory): CoreMemory {
+  const store = getStore();
 
   // Direction is character -> player: relationship_with_user means how *this
-  // character* feels about the user, which is also what the system prompt
-  // injects and what getCharacterSummary() reads.
-  const stats = store.queryStats(chatId, characterId, "player");
-  const rel   = { ...existing.data.relationship_with_user };
-
-  for (const [statName, row] of Object.entries(stats)) {
-    if (row) {
-      // Drawer 2 stats live on −100..100; Core Memory's relationship block
-      // uses 0..100 with 50 as neutral. Rescale so e.g. trust +42 → 71.
-      (rel as Record<string, number>)[statName] = Math.round((row.value + 100) / 2);
-    }
+  // character* feels about the user.
+  const rel = { ...data.relationship_with_user };
+  for (const [name, row] of Object.entries(store.queryStats(chatId, characterId, "player"))) {
+    if (row) (rel as Record<string, number>)[name] = toCore(row.value);
   }
 
   // The rupture note keeps a wound present in the prompt even after the
@@ -38,45 +33,57 @@ export function syncStatsToCore(chatId: string, characterId: string): void {
     ? "Something between you was recently damaged. It has not fully healed — warmth returns slowly, and it colours how you respond."
     : null;
 
-  store.patchCoreMemory(chatId, characterId, { relationship_with_user: rel, relationship_note });
-}
-
-/**
- * Mirror active commitments (both directions) into Core Memory so the prompt's
- * [Active Commitments] block is real. Character's own promises first, and only
- * the ones they were there for.
- */
-export function syncCommitmentsToCore(chatId: string, characterId: string, personaLabel = "the user"): void {
-  const store    = getStore();
-  const existing = store.getCoreMemory(chatId, characterId);
-  if (!existing) return;
-
   const active = store.listAllCommitments(chatId, "active").filter((c) => knows(c.knownTo, characterId));
   const mine   = active.filter((c) => c.promisorId === characterId);
   const theirs = active.filter((c) => c.promisorId !== characterId);
-  // Third-party promisors render by display name, not raw entity id
+  // Everyone else renders by display name, not raw entity id
   const label = (id: string): string =>
-    id === "player" ? personaLabel : store.getEntity(chatId, id)?.name ?? id;
+    store.getEntity(chatId, id)?.name ?? (id === "player" ? "the user" : id);
   // Turn about, newest first: listed one side after the other, a character with five
-  // promises of their own never saw one of yours. The prompt picks its five from these.
-  const lines = active.flatMap((_, i) => [
+  // promises of their own never saw one of yours. The prompt picks its seven from these.
+  const active_commitments = active.flatMap((_, i) => [
     ...mine.slice(i, i + 1).map((c) => `You promised: ${c.description}`),
     ...theirs.slice(i, i + 1).map((c) => `${label(c.promisorId)} promised: ${c.description}`),
   ]).slice(0, 20);
 
-  // Same version on purpose: this is a copy of the table, made again whenever a turn is
-  // saved. Counted as an edit, marking a promise would throw away a turn being read.
-  store.setCoreMemory(chatId, { ...existing.data, characterId, version: existing.version, active_commitments: lines });
+  return { ...data, relationship_with_user: rel, relationship_note, active_commitments };
 }
 
 /**
- * Your word on one promise. The prompt reads each character's copy of the open list,
- * so it is written again for everyone in the chat who has one.
+ * Store what liveCore says, for the snapshot a branch starts from. Same version on
+ * purpose: counted as an edit, marking a promise would throw away a turn being read.
  */
+export function syncToCore(chatId: string, characterId: string): void {
+  const store = getStore();
+  const existing = store.getCoreMemory(chatId, characterId);
+  if (existing) store.setCoreMemory(chatId, { ...liveCore(chatId, characterId, existing.data), characterId, version: existing.version });
+}
+
+/**
+ * How a character feels about others in the story ("Elias: trust low"), strongest
+ * first. Their own feelings only. You have a line of your own, above. A reply is told
+ * only those that matter to the scene (feelingsToShow).
+ */
+export function feelingsToward(chatId: string, characterId: string): string[] {
+  const store = getStore();
+  const people = new Map<string, { size: number; parts: string[] }>();
+  for (const s of store.listStats(chatId, characterId)) {
+    const band = bandOf(toCore(s.value));
+    if (s.targetId === "player" || s.targetId === characterId || band === "neutral") continue;
+    const p = people.get(s.targetId) ?? { size: 0, parts: [] };
+    p.size = Math.max(p.size, Math.abs(s.value));
+    p.parts.push(`${s.statName} ${band}`);
+    people.set(s.targetId, p);
+  }
+  return [...people].sort((a, b) => b[1].size - a[1].size)
+    .flatMap(([id, p]) => { const e = store.getEntity(chatId, id); return e ? [`${e.name}: ${p.parts.join(", ")}`] : []; });
+}
+
+/** Your word on one promise. */
 export function setPromiseStatus(chatId: string, id: number, status: CommitmentStatus): boolean {
   const store = getStore();
   if (!store.listAllCommitments(chatId).some((c) => c.id === id)) return false;
   store.updateCommitmentStatus(chatId, id, status);
-  for (const e of store.listEntities(chatId)) syncCommitmentsToCore(chatId, e.id, store.getEntity(chatId, "player")?.name);
+  for (const e of store.listEntities(chatId)) syncToCore(chatId, e.id);
   return true;
 }

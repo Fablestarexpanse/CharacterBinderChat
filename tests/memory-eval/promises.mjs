@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 const tmp = mkdtempSync(join(tmpdir(), "promises-"));
 const { getStore, closeStore } = await import("../../lib/db/index.ts");
-const { syncCommitmentsToCore } = await import("../../lib/server/coreMemory.ts");
+const { syncToCore } = await import("../../lib/server/coreMemory.ts");
 const { formatCoreMemoryBlock } = await import("../../lib/chat/promptBuilder.ts");
 
 for (const { id, turns, keep } of ["everyday", "everyday-2"].flatMap((f) => JSON.parse(readFileSync(`tests/memory-eval/${f}.json`, "utf8")).stories)) {
@@ -19,7 +19,7 @@ for (const { id, turns, keep } of ["everyday", "everyday-2"].flatMap((f) => JSON
   process.env.FABLE_DB_PATH = join(tmp, `${id}.db`);
   const store = getStore();
   store.ensureCoreMemory(id, "them", "them");
-  syncCommitmentsToCore(id, "them");
+  syncToCore(id, "them");
   const cm = store.getCoreMemory(id, "them").data;
   const has = (text, k) => k.words.every((w) => text.toLowerCase().includes(w));
   const held = keep.filter((k) => /promised|owes/.test(k.fact) && cm.active_commitments.some((p) => has(p, k)));

@@ -17,7 +17,7 @@ import { embedTexts, vecToBuffer } from "@/lib/llm/embeddings";
 import { familyWasSaid } from "@/lib/db/kinship";
 import { factText } from "@/lib/server/embedMissing";
 import { promisorOf, type PromiseLine } from "@/lib/server/promisor";
-import { syncStatsToCore, syncCommitmentsToCore } from "@/lib/server/coreMemory";
+import { syncToCore } from "@/lib/server/coreMemory";
 import { isEntityType, isWritableStatName } from "@/lib/db/models";
 import type { StatName } from "@/lib/db/models";
 import type { MemoryTaskRequest } from "@/lib/types";
@@ -618,12 +618,9 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
       store.patchCoreMemory(chatId, characterId, { story_time: extracted.story_time.trim().slice(0, 120) });
     }
 
-    // ── Mirror Drawer-2 stats into the Core Memory Block (Drawer 1) ────────
-    // Without this, relationship_with_user stays at its 50-neutral defaults
-    // and buildSystemPrompt never emits the [Relationship with User] line.
-    // Run unconditionally so pre-existing stat drift is backfilled too.
-    syncStatsToCore(chatId, characterId);
-    syncCommitmentsToCore(chatId, characterId, personaName ?? "the user");
+    // The stored copies, for the snapshot saved with this turn. Everyone present
+    // heard it, so everyone's copy moves, not only the speaker's.
+    for (const id of new Set([characterId, ...witnessIds])) syncToCore(chatId, id);
 
     return {
       ok:          true,

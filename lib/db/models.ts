@@ -144,13 +144,6 @@ export interface CoreStats {
   mood:       number;
 }
 
-export interface EmotionalEvent {
-  timestamp:   string;
-  description: string;
-  impact:      "positive" | "negative" | "neutral";
-  intensity:   number; // 0-1
-}
-
 /**
  * The full Core Memory document stored as JSON in SQLite.
  *
@@ -173,8 +166,6 @@ export interface CoreMemory {
   relationship_note?:      string | null;
   /** Active promises / obligations the character holds */
   active_commitments:      string[];
-  /** Last N emotionally significant exchanges */
-  recent_emotional_events: EmotionalEvent[];
   /** Character's current unspoken thoughts */
   internal_thoughts:       string[];
   /** Running narrative context — what has happened so far */

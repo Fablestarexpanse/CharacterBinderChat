@@ -19,6 +19,8 @@ export interface CoreMemoryGetResponse {
   episodes:       string[];
   insights:       string[];
   sharedLanguage: string[];
+  /** Toward others in the story, not you */
+  feelings:       string[];
 }
 
 /** One row of GET /api/drawer/stats — null when the stat has never been set. */

@@ -31,6 +31,17 @@ function promisesToShow(promises: string[], recent: string): string[] {
 }
 
 /**
+ * Feelings toward people who are here or were just named, five at most. Told about
+ * anyone else, a small model brings them up whatever the scene is about.
+ */
+export function feelingsToShow(feelings: string[], here: string[], recent: string): string[] {
+  // Not topicWords: it drops "Bo" for being short and "Will" for being a common word
+  const words = (t: string) => t.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w && w !== "the" && w !== "of");
+  const near = new Set(words([...here, recent].join(" ")));
+  return feelings.filter((f) => words(f.slice(0, f.lastIndexOf(":"))).some((w) => near.has(w))).slice(0, 5);
+}
+
+/**
  * Renders the Core Memory Block as a compact, LLM-readable text section.
  * Target budget: ~400-600 tokens.
  */
@@ -44,10 +55,10 @@ export function formatCoreMemoryBlock(cm: CoreMemory, recent = ""): string {
   // ── Relationship with user ────────────────────────────────────────────────
   const rel = cm.relationship_with_user;
   const relParts: string[] = [];
-  if (rel.affection  !== 50) relParts.push(`affection ${signedPct(rel.affection)}`);
-  if (rel.trust      !== 50) relParts.push(`trust ${signedPct(rel.trust)}`);
-  if (rel.connection !== 50) relParts.push(`connection ${signedPct(rel.connection)}`);
-  if (rel.desire     !== 50) relParts.push(`desire ${signedPct(rel.desire)}`);
+  if (rel.affection  !== 50) relParts.push(`affection ${bandOf(rel.affection)}`);
+  if (rel.trust      !== 50) relParts.push(`trust ${bandOf(rel.trust)}`);
+  if (rel.connection !== 50) relParts.push(`connection ${bandOf(rel.connection)}`);
+  if (rel.desire     !== 50) relParts.push(`desire ${bandOf(rel.desire)}`);
   if (relParts.length > 0) {
     lines.push(`[Relationship with User] ${relParts.join(", ")}`);
   }
@@ -82,15 +93,6 @@ export function formatCoreMemoryBlock(cm: CoreMemory, recent = ""): string {
     }
   }
 
-  // ── Recent emotional events ───────────────────────────────────────────────
-  if (cm.recent_emotional_events.length > 0) {
-    lines.push(`[Recent Emotional Events]`);
-    for (const e of cm.recent_emotional_events.slice(0, 4)) {
-      const sign = e.impact === "positive" ? "+" : e.impact === "negative" ? "-" : "~";
-      lines.push(`  ${sign} ${e.description}`);
-    }
-  }
-
   // ── Narrative summary ─────────────────────────────────────────────────────
   if (cm.narrative_summary && cm.narrative_summary !== "The story is just beginning.") {
     lines.push(`[Story So Far] ${cm.narrative_summary}`);
@@ -120,6 +122,8 @@ export interface SystemPromptInput {
   lore?:       string[];
   /** Shared language: nicknames, running jokes */
   sharedLanguage?: string[];
+  /** How they feel about others in the story */
+  feelings?:   string[];
   /** Standing instructions from the active preset and the global settings */
   globalPrompt?:   string;
   customPrompt?:   string;
@@ -134,7 +138,7 @@ export interface SystemPromptInput {
  */
 export function buildSystemPrompt({
   character, coreMemory, recent, persona,
-  knownFacts, episodes, insights, lore, sharedLanguage,
+  knownFacts, episodes, insights, lore, sharedLanguage, feelings,
   globalPrompt, customPrompt, forbiddenWords,
 }: SystemPromptInput): string {
   if (!character) return "You are a helpful assistant.";
@@ -190,6 +194,10 @@ export function buildSystemPrompt({
     if (memBlock.trim()) {
       sections.push(memBlock);
     }
+  }
+
+  if (feelings && feelings.length > 0) {
+    sections.push(`[Feelings toward Others]\n${feelings.map((f) => `  - ${f}`).join("\n")}`);
   }
 
   // ── Known Facts (Drawer 2 retrieval) ─────────────────────────────────────
@@ -255,7 +263,8 @@ export function buildSystemPrompt({
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function signedPct(v: number): string {
+/** Where a 0..100 feeling sits, in words a model can use */
+export function bandOf(v: number): string {
   const delta = v - 50;
   if (delta > 20)  return "high";
   if (delta > 5)   return "above avg";

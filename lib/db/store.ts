@@ -719,6 +719,12 @@ export class FableStore {
       Math.max(-100, Math.min(100, current + effective)), nextRecovery);
   }
 
+  /** Everything one character feels, toward anyone, strongest first */
+  listStats(chatId: string, observerId: string): DbRelationshipStat[] {
+    return this.db.prepare("SELECT * FROM relationship_stats WHERE chat_id = ? AND observer_id = ? ORDER BY ABS(value) DESC")
+      .all(chatId, observerId).map(rowToStat);
+  }
+
   /** True while any bond stat of the pair is inside its post-rupture window */
   isRecentlyRuptured(chatId: string, observerId: string, targetId: string): boolean {
     const stats = this.queryStats(chatId, observerId, targetId);
@@ -1121,7 +1127,6 @@ export class FableStore {
         affection: 50, trust: 50, desire: 50, connection: 50, mood: 50,
       },
       active_commitments:      [],
-      recent_emotional_events: [],
       internal_thoughts:       [],
       narrative_summary:       "The story is just beginning.",
     };

@@ -1,4 +1,4 @@
-NEXT: Whispers, **Who was there** (`cognition-phase-2.md`), the clutter rule, the second promise question and promises by hand (last three sections) were pushed 2026-12-26 (c9bd84b). README screenshots wait until everything planned is in (Ronan). Leads: about 11 of 36 plainly kept promises are still not noticed, and a promised future event (a wedding) can be closed early; most of what is still clutter was really said, so it needs ranking rather than refusing; try showing the model less context. The whole engine is drawn in `engine-map.html` (open it in a browser); the loose ends it turned up are the last section here, none fixed yet.
+NEXT: Whispers, **Who was there** (`cognition-phase-2.md`), the clutter rule, the second promise question and promises by hand (last three sections) were pushed 2026-12-26 (c9bd84b). README screenshots wait until everything planned is in (Ronan). Leads: about 11 of 36 plainly kept promises are still not noticed, and a promised future event (a wedding) can be closed early; most of what is still clutter was really said, so it needs ranking rather than refusing; try showing the model less context. The whole engine is drawn in `engine-map.html` (open it in a browser); the loose ends it turned up are fixed (last section). Next: memory clutter.
 
 # Group minds: the plan after Phase 2
 
@@ -332,10 +332,10 @@ Ronan's go, 2026-12-26: a promise closed too early could not be brought back. Me
 
 ## Loose ends found while drawing the engine map (26 December 2026)
 
-Found by checking who writes and who reads each piece of memory. Read from the code, not yet reproduced in a chat. None is fixed.
+Found by checking who writes and who reads each piece of memory. All five are fixed; the four that change what a character is told were reproduced as failing tests first (`tests/unit/liveCore.test.mjs`).
 
-- **A group member can miss a new promise.** After a settled reply, `syncCommitmentsToCore` and `syncStatsToCore` run only for the character who spoke. Anyone else there keeps an old copy of the open promises and their feelings until they have spoken and that reply has settled. Settling a promise by hand does refresh everyone.
-- **`recent_emotional_events` is never written.** The prompt and the side panel read it; only the core memory PATCH route can fill it, and nothing in the app does.
-- **Scenes can push out insights.** `core-memory` GET takes the 5 best cards, then keeps 3 scenes and 2 insights of those. Five scenes means two are thrown away and no insight is told.
-- **Feelings between characters are not read by any reply.** Stored and shown in the side panel; only `character -> player` reaches the prompt.
-- **Fading arrives a turn late.** `applyDecay` changes `relationship_stats`, but the copy in core memory is refreshed only at the next settled reply.
+- **A group member could miss a new promise.** The open list and the feelings were copied into core memory only for the character who spoke. They are now worked out when the document is read (`liveCore`), so no reader can be late. The stored copy is kept for everyone present, for the snapshot a branch starts from.
+- **Fading arrived a turn late.** Same cause, same fix.
+- **Scenes could push out insights.** Five cards were picked, then split into 3 scenes and 2 insights. They are now ranked together and counted apart.
+- **Feelings between characters were not read by any reply.** Now `[Feelings toward Others]`, their own feelings only, up to 5 people, leaving out anything near neutral. On the memory model, June asked four yes-or-no questions about trusting Elias, 24 answers each: "yes" 18 with no feelings told, 9 with trust low, 19 with trust high (`tests/memory-eval/feelings.mjs`, small set). Told all the time it became clutter: June raised Elias unasked in 6 of 18 replies with trust low and 15 of 18 with trust high, 0 with nothing told. So a feeling is told only when that person is in the room or named in the last lines (`feelingsToShow`): 0 of 18 since. With him in the room he is mentioned as often as without it (17 none, 14 low, 17 high). Worth remembering for the clutter work: whatever is put in the prompt gets talked about.
+- **`recent_emotional_events` was never written.** Removed rather than filled: mood, the hurt note and scenes already say it, and one more thing for the memory model to write is more clutter. Old documents may still hold the empty list; nothing reads it.

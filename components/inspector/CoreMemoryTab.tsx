@@ -219,29 +219,6 @@ export function CoreMemoryTab() {
             </Section>
           )}
 
-          {/* Emotional Events */}
-          {cm.recent_emotional_events.length > 0 && (
-            <Section title="Recent Emotional Events" defaultOpen={false}>
-              <ul className="space-y-1.5">
-                {cm.recent_emotional_events.map((e, i) => {
-                  const icon =
-                    e.impact === "positive" ? "+" :
-                    e.impact === "negative" ? "-" :
-                    "~";
-                  const color =
-                    e.impact === "positive" ? "text-green-600" :
-                    e.impact === "negative" ? "text-red-500" :
-                    "text-[var(--muted-fg)]";
-                  return (
-                    <li key={i} className="flex gap-1.5">
-                      <span className={`${color} font-bold text-[11px] flex-shrink-0`}>{icon}</span>
-                      <span className="text-[11px] text-[var(--foreground)] leading-snug">{e.description}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </Section>
-          )}
         </div>
       )}
     </div>

@@ -108,7 +108,7 @@ Three real bugs, all of which had been invisible in normal use:
 
 3. **Relationship stats were written in one direction and read in the other.**
    Extraction emits `character -> player` (how the character feels about you,
-   which is what the scene implies). But `syncStatsToCore`, `CharacterTab`, and
+   which is what the scene implies). But `syncStatsToCore` (now `liveCore`), `CharacterTab`, and
    `RelationshipsView` all queried `player -> character`, so the stat block was
    permanently empty even when extraction worked — while `characterSummary()`
    read the correct direction, which is why the two disagreed. Aligned

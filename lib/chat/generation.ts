@@ -12,7 +12,7 @@ import { renderTemplate } from "@/lib/prompts/render";
 import { useFableStore } from "@/lib/store";
 import { getJson } from "@/lib/api/client";
 import { createChatProvider, resolveRouteCredentials } from "@/lib/providers/factory";
-import { buildSystemPrompt, estimateTokens } from "./promptBuilder";
+import { buildSystemPrompt, estimateTokens, feelingsToShow } from "./promptBuilder";
 import { matchLoreEntries, booksForChat } from "./lorebook";
 import { resolveGeneration } from "./settings";
 import { fitHistoryToBudget } from "./tokenBudget";
@@ -47,7 +47,7 @@ export function stopGeneration(): void {
 /** What the route returns when there is nothing to return. */
 const NO_MEMORY: CoreMemoryGetResponse = {
   coreMemory: null, version: 0, updatedAt: 0,
-  knownFacts: [], episodes: [], insights: [], sharedLanguage: [],
+  knownFacts: [], episodes: [], insights: [], sharedLanguage: [], feelings: [],
 };
 
 async function fetchCoreMemory(
@@ -70,6 +70,7 @@ async function fetchCoreMemory(
       episodes:   data.episodes ?? [],
       insights:   data.insights ?? [],
       sharedLanguage: data.sharedLanguage ?? [],
+      feelings:   data.feelings ?? [],
     };
   } catch (e) {
     return degraded(e instanceof Error ? e.message : String(e));
@@ -176,7 +177,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   // ── Fetch Core Memory (Drawer 1) + Drawer 2 known facts ────────────────
   // The last few turns act as the relevance signal for fact retrieval
   const recentText = seen.slice(-3).map((m) => m.content).join(" ");
-  const { coreMemory, knownFacts, episodes, insights, sharedLanguage } = character
+  const { coreMemory, knownFacts, episodes, insights, sharedLanguage, feelings } = character
     ? await fetchCoreMemory(chatId, character.id, character.name, recentText)
     : NO_MEMORY;
 
@@ -200,6 +201,8 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
     character: promptCharacter,
     coreMemory, recent: recentText, persona,
     knownFacts, episodes, insights, lore, sharedLanguage,
+    feelings: feelingsToShow(feelings, present.filter((id) => id !== character?.id)
+      .map((id) => store.characters.find((c) => c.id === id)?.name ?? ""), recentText),
     globalPrompt:   resolved.globalPrompt,
     customPrompt:   resolved.customPrompt,
     forbiddenWords: resolved.forbiddenWords,

@@ -16,7 +16,7 @@ import type { Character, Chat, Message } from "@/lib/types";
 
 const real = (m: Message) => !m.error && !m.imageJobId;
 
-/** How the memory block marks a promise the character made (syncCommitmentsToCore) */
+/** How the memory block marks a promise the character made (liveCore) */
 const MINE = "You promised: ";
 
 /** Signals from the chat itself (memory signals are filled in separately). */

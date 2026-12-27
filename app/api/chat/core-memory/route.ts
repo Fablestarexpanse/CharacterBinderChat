@@ -3,6 +3,7 @@ import { getStore } from "@/lib/db";
 import { embedText } from "@/lib/llm/embeddings";
 import { embedMissing } from "@/lib/server/embedMissing";
 import type { CoreMemory } from "@/lib/db/models";
+import { feelingsToward, liveCore } from "@/lib/server/coreMemory";
 import { routeError, badRequest } from "@/lib/api/server";
 import type { CoreMemoryGetResponse } from "@/lib/api/dto";
 import { retrieveEpisodesForPrompt, retrieveFactsForPrompt } from "@/lib/server/retrieval";
@@ -37,7 +38,8 @@ export async function GET(req: NextRequest) {
     const knownFacts = retrieveFactsForPrompt(store, chatId, characterId, { limit: 20, context, queryEmbedding: queryVec });
     // Episodic layer: scenes remembered as events, and reflective insights.
     // Kept separate from facts because they read differently in the prompt.
-    const cards    = retrieveEpisodesForPrompt(store, chatId, characterId, { limit: 5, context, queryEmbedding: queryVec });
+    // Ranked together but counted apart, or a run of strong scenes leaves no insight.
+    const cards    = retrieveEpisodesForPrompt(store, chatId, characterId, { limit: Infinity, context, queryEmbedding: queryVec });
     const episodes = cards.filter((c) => c.tags.includes("episode"))
       .slice(0, 3).map((c) => `${c.title} — ${c.content}${store.othersNote(chatId, characterId, c.knownTo)}`);
     const insights = cards.filter((c) => c.tags.includes("reflection"))
@@ -45,8 +47,8 @@ export async function GET(req: NextRequest) {
     // Shared language: nicknames / running jokes / rituals, strongest first
     const sharedLanguage = store.listSharedLanguageCards(chatId, characterId, 6).map((c) => c.content);
     const body: CoreMemoryGetResponse = {
-      coreMemory: cm.data, version: cm.version, updatedAt: cm.updatedAt,
-      knownFacts, episodes, insights, sharedLanguage,
+      coreMemory: liveCore(chatId, characterId, cm.data), version: cm.version, updatedAt: cm.updatedAt,
+      knownFacts, episodes, insights, sharedLanguage, feelings: feelingsToward(chatId, characterId),
     };
     return Response.json(body);
   } catch (err) {
@@ -121,22 +123,6 @@ function sanitizePatch(raw: Record<string, unknown>): Partial<CoreMemory> | stri
         const arr = strArray(value);
         if (!arr) return `${key} must be an array of strings`;
         patch[key] = arr;
-        break;
-      }
-
-      case "recent_emotional_events": {
-        if (!Array.isArray(value)) return "recent_emotional_events must be an array";
-        const events: CoreMemory["recent_emotional_events"] = [];
-        for (const e of value as Array<Record<string, unknown>>) {
-          if (!e || !isStr(e.description)) return "each emotional event needs a description string";
-          events.push({
-            timestamp:   isStr(e.timestamp) ? e.timestamp : new Date().toISOString(),
-            description: e.description,
-            impact:      e.impact === "positive" || e.impact === "negative" ? e.impact : "neutral",
-            intensity:   isNum(e.intensity) ? clamp(e.intensity, 0, 1) : 0.5,
-          });
-        }
-        patch.recent_emotional_events = events;
         break;
       }
 

@@ -44,7 +44,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_ROOT = path.resolve(HERE, "../..");
 
 // Node strips the types; promptBuilder.ts has no runtime imports of its own.
-const { buildSystemPrompt } = await import(
+const { buildSystemPrompt, feelingsToShow } = await import(
   pathToFileURL(path.join(APP_ROOT, "lib/chat/promptBuilder.ts")).href
 );
 const Database = require("better-sqlite3");
@@ -243,7 +243,7 @@ async function fetchMemory(context = "") {
 // The harness passes no preset, so [Global Instructions], [Preset
 // Instructions] and the forbidden-words line stay absent — a non-empty global
 // prompt puts a run off this measured baseline.
-function systemPrompt(cm, knownFacts, { withMemory = true, episodes = [], insights = [], sharedLanguage = [], recent = "" } = {}) {
+function systemPrompt(cm, knownFacts, { withMemory = true, episodes = [], insights = [], sharedLanguage = [], feelings = [], recent = "" } = {}) {
   return buildSystemPrompt({
     recent,
     character:  CHARACTER,
@@ -253,6 +253,7 @@ function systemPrompt(cm, knownFacts, { withMemory = true, episodes = [], insigh
     episodes:   withMemory ? episodes : [],
     insights:   withMemory ? insights : [],
     sharedLanguage:       withMemory ? sharedLanguage : [],
+    feelings:             withMemory ? feelingsToShow(feelings, [], recent) : [],
   });
 }
 
@@ -373,7 +374,7 @@ async function main() {
       const knownFacts = mem.knownFacts ?? [];
       const system = systemPrompt(cm, knownFacts, {
         recent,
-        episodes: mem.episodes ?? [], insights: mem.insights ?? [], sharedLanguage: mem.sharedLanguage ?? [],
+        episodes: mem.episodes ?? [], insights: mem.insights ?? [], sharedLanguage: mem.sharedLanguage ?? [], feelings: mem.feelings ?? [],
       });
 
       const reply = await chat([{ role: "system", content: system }, ...history], {
@@ -453,7 +454,7 @@ async function main() {
         // shared language included; facts alone understated it.
         const memOnly = await chat([
           { role: "system", content: systemPrompt(cm, knownFacts, {
-            recent, episodes: mem.episodes ?? [], insights: mem.insights ?? [], sharedLanguage: mem.sharedLanguage ?? [],
+            recent, episodes: mem.episodes ?? [], insights: mem.insights ?? [], sharedLanguage: mem.sharedLanguage ?? [], feelings: mem.feelings ?? [],
           }) },
           { role: "user", content: PROBE_QUESTION },
         ], { temperature: 0.3, maxTokens: 320 });

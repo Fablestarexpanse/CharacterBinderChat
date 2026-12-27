@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { load } from "./_load.mjs";
 
-const { buildSystemPrompt, formatCoreMemoryBlock, estimateTokens } =
+const { buildSystemPrompt, feelingsToShow, formatCoreMemoryBlock, estimateTokens } =
   await load("lib/chat/promptBuilder.ts");
 
 const character = { id: "char-ash", name: "Ash", description: "A swimmer.", personality: "Wry.", tags: [] };
@@ -49,7 +49,7 @@ test("the default core-memory persona is not injected as if it were written", ()
     persona: "Ash is a character in this story. Their personality and backstory will emerge through conversation.",
     mood: { valence: 0, arousal: 0.3, dominance: 0.5 },
     relationship_with_user: { affection: 50, trust: 50, desire: 50, connection: 50 },
-    active_commitments: [], recent_emotional_events: [], internal_thoughts: [],
+    active_commitments: [], internal_thoughts: [],
     narrative_summary: "The story is just beginning.",
   };
   const block = formatCoreMemoryBlock(cm);
@@ -63,7 +63,7 @@ test("a rewritten persona and a real summary DO reach the prompt", () => {
     mood: { valence: 0.4, arousal: 0.6, dominance: 0.6 },
     relationship_with_user: { affection: 72, trust: 65, desire: 50, connection: 60 },
     active_commitments: ["Buy Kira breakfast"],
-    recent_emotional_events: [], internal_thoughts: ["Don't let her see it"],
+    internal_thoughts: ["Don't let her see it"],
     narrative_summary: "They swam, she won, and he owes her a meal.",
   };
   // The rewritten persona reaches the prompt through buildSystemPrompt, which
@@ -84,7 +84,7 @@ test("the promise being talked about is shown, however many are newer", () => {
   const cm = {
     persona: "", mood: { valence: 0, arousal: 0.3, dominance: 0.5 },
     relationship_with_user: { affection: 50, trust: 50, desire: 50, connection: 50 },
-    recent_emotional_events: [], internal_thoughts: [], narrative_summary: "",
+    internal_thoughts: [], narrative_summary: "",
     active_commitments: ["You promised: buy bread", "Nora promised: feed the cat", "You promised: wash up", "You promised: fix the gate",
       "You promised: post a card", "You promised: sweep up", "Nora promised: call home", "Nora promised: photograph the wedding for free"],
   };
@@ -93,4 +93,12 @@ test("the promise being talked about is shown, however many are newer", () => {
   assert.match(block, /photograph the wedding/);
   assert.equal(block.match(/promised:/g).length, 7);
   assert.doesNotMatch(formatCoreMemoryBlock(cm, "What a wedding that was."), /photograph/, "one word in common is not enough");
+});
+
+test("feelings are told about those here or just named, nobody else", () => {
+  const short = ["Bo: trust low", "The Baker: trust low"];
+  assert.deepEqual(feelingsToShow(short, [], "Is Bo's boat the blue one?"), ["Bo: trust low"]);
+  const all = ["Elias: trust high", "Old Marcus: trust low", "Philippa: affection high"];
+  assert.deepEqual(feelingsToShow(all, ["Elias"], "Did marcus call?"), ["Elias: trust high", "Old Marcus: trust low"]);
+  assert.deepEqual(feelingsToShow(all, [], "What are you playing tonight?"), []);
 });
