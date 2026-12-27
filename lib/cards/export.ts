@@ -4,7 +4,7 @@
 // image handling and the download, which need a DOM.
 
 import type { Character, Lorebook, Persona, Scenario } from "@/lib/types";
-import { BLANK_PNG, encodeCardPng, isPng, withTextChunk } from "./png";
+import { BLANK_PNG, asciiJson, encodeCardPng, isPng, withTextChunk } from "./png";
 import { BUNDLE_KEY, MAX_BUNDLE_OPENERS, MAX_BUNDLE_REFERENCES, bundleImage, bundleJson, type BundleImage } from "./bundle";
 import { cardTagline, composeCardFace, type CardFaceText } from "./tradingCard";
 import { DEFAULT_CARD_OPTIONS, shortTagline, type CardArtOptions } from "./cardArt";
@@ -100,7 +100,7 @@ async function build(payload: unknown, key: string, avatar: string | undefined, 
     return { bytes: new TextEncoder().encode(JSON.stringify(payload, null, 2)), ext: "json", usedAvatar: true };
   }
   const { bytes, usedAvatar } = await carrier(avatar);
-  return { bytes: encodeCardPng(bytes, JSON.stringify(payload), key), ext: "png", usedAvatar };
+  return { bytes: encodeCardPng(bytes, asciiJson(payload), key), ext: "png", usedAvatar };
 }
 
 function save(file: CardFile, baseName: string): void {
@@ -272,7 +272,7 @@ export async function buildTradingCard(character: Character, opts: TradingCardOp
 
   const options = opts.face ?? character.cardFace?.options ?? DEFAULT_CARD_OPTIONS;
   const { face, portraitBytes, portraitImg } = await cardFace(character, options, character.cardFace?.art, character.cardFace?.options.engine);
-  let out = encodeCardPng(face, JSON.stringify(convertCardTo(card, "sillytavern")), PLATFORMS.sillytavern.metadataKey);
+  let out = encodeCardPng(face, asciiJson(convertCardTo(card, "sillytavern")), PLATFORMS.sillytavern.metadataKey);
 
   const portrait = portraitBytes && portraitImg ? bundleImage(portraitBytes) ?? undefined : undefined;
   const references: BundleImage[] = [];

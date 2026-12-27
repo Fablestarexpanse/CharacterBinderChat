@@ -184,6 +184,14 @@ function cardName(json: string): string | null {
 }
 
 /**
+ * A card as JSON in plain ASCII ("é" as \u00e9). It means the same to any JSON reader, and
+ * survives those that use atob() without decoding UTF-8 after it, as the CharacterBinder website does.
+ */
+export function asciiJson(card: unknown): string {
+  return JSON.stringify(card).replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+}
+
+/**
  * `png` with the card embedded under `key`. Any earlier card chunk (and `name`)
  * is replaced rather than appended, or readers taking the first one would show
  * the original forever. Other chunks are kept unless `preserveUnknown` is false.

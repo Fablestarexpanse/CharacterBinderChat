@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 const png = await import("../../lib/cards/png.ts");
-const { BLANK_PNG, encodeCardPng, decodeCardPng, isPng, pngDimensions } = png;
+const { BLANK_PNG, asciiJson, encodeCardPng, decodeCardPng, isPng, pngDimensions } = png;
 
 // An independent chunk walker, so BLANK_PNG is checked by code that is not the code under test
 function walk(bytes) {
@@ -137,4 +137,12 @@ test("a corrupt chunk does not hide a good card under another key", () => {
   const d = decodeCardPng(png);
   assert.equal(JSON.parse(d.json).name, "Good");
   assert.equal(d.corruptKey, null);
+});
+
+test("a reader that uses atob() without decoding UTF-8 still gets every character", () => {
+  const card = { spec: "chara_card_v2", data: { name: "Zoë “Fox” 狐 🦊", description: "\u2014 a\\b \"c\"\n" } };
+  const out = encodeCardPng(BLANK_PNG, asciiJson(card), "chara");
+  const base64 = /chara\0([A-Za-z0-9+/=]+)/.exec(Buffer.from(out).toString("latin1"))[1];
+  assert.deepEqual(JSON.parse(atob(base64)), card);
+  assert.deepEqual(JSON.parse(decodeCardPng(out).json), card);
 });
