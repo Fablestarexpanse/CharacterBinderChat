@@ -13,7 +13,7 @@ Checked 2026-12-26 by running FableChat's exports through the website's own read
 
 ## Fixed on the website
 
-On its `card-reading` branch (`0d651ac`), 2026-12-26, not merged or pushed yet. Checked in its upload page with a card exported before the fix above and with a persona card.
+Merged into its `main` (`0d651ac`), 2026-12-26. Checked in its upload page with a card exported before the fix above and with a persona card.
 
 - UTF-8 is decoded, with a fallback for old single-byte cards; compressed text chunks and v3 cards are read.
 - Tags are filled in from the card; alternate greetings, lorebook, creator and version are shown.
