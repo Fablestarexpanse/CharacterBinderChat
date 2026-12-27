@@ -1,4 +1,4 @@
-NEXT: memory clutter is done (last section), 2026-12-26: health kept first, one topic one place, the prompt's example names refused; ten old lines stay. README screenshots wait until everything planned is in (Ronan). Other leads: about half the prompt places still go to things off the list; about 11 of 36 plainly kept promises are still not noticed; a promised future event (a wedding) can be closed early; card export checked against the website. The whole engine is drawn in `engine-map.html`.
+NEXT: memory clutter is done (last section), 2026-12-26: health kept first, one topic one place, the prompt's example names refused; ten old lines stay. README screenshots wait until everything planned is in (Ronan). Other leads: about half the prompt places still go to things off the list; a promised future event (a wedding) can be closed early; card export checked against the website. The whole engine is drawn in `engine-map.html`.
 
 # Group minds: the plan after Phase 2
 
@@ -352,3 +352,18 @@ On eight recorded chats (all seen), 68.6% of the lasting facts reached the promp
 - **Our own examples were becoming memories.** A live group chat put June in a "lower city safehouse", the example in the extraction prompt. It had got into 5 of 18 recorded chats, 17 times in one, each able to replace a real home. "Kaelen" and "kaspar_division" leaked the same way.
 - **Taking the examples out was worse.** Same code, the lamp story, six runs each: with them 24 of 30 remembered and 3 wrong facts; with placeholders instead 23 and 17; with a plain rule 23 and 14. So the prompt is unchanged and code refuses them: `EXAMPLE_NAMES` in `memoryExtractor.ts`, unless the story uses the name itself. A home or workplace with less than half its words in the lines the model was shown is refused too: 5 of 159 on file, four from the examples and one compost heap in a "garden".
 - **After it, letter story, four runs:** 39 of 44 remembered, no promise closed early (31 of 33 and 53 of 55 in earlier sessions). The misses were a brother, a promise and one home; read as run-to-run variation, not proved.
+
+## Kept promises still missed: nothing changed
+
+Looked at because about 11 of 36 kept promises in the two older scene sets go unnoticed. **On 60 new scenes** (`promise-kept-3.json`, written by a helper that never opened this repo) **the code as it stands noticed 23 of 24 kept and 8 of 10 broken promises, and closed none of 26 open ones.** One run. The older sets are simply harder: most of their misses need a leap ("dark as midnight, flecked with points of light" is the star-sword).
+
+Tried, and taken out again:
+
+- **A third question where the first two disagree** ("it has not happened yet" or "it has happened", with and without the lines before). Asked directly it rescued 4 of 8 with none of 18 wrong. Through the real extractor, only 26 of 36 against 25, and on the new scenes 22 of 24 against 23. The bar set beforehand was 2 more.
+- **Listing what just got finished, without naming a promise, then matching.** 9 of 56 open promises closed wrongly.
+- **Asking only "has it happened?"** 15 of 56 open ones closed wrongly.
+- Swapped answers, copying the words that prove it, and "is it behind them?" were all worse.
+
+**How safe the present rule is in long chats:** promises from the seven 45-turn stories against every later turn, 555 checks. The two questions together closed 5, all kept by then, by reading. "Is it kept?" alone would have closed about 15 too early, so do not drop the other one.
+
+The limit is the 4B model's judgement, not the wording. A better memory model would be the next thing to try; all three scene sets have now been seen.

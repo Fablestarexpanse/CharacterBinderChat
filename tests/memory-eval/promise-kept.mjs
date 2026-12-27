@@ -1,15 +1,15 @@
 // Is a promise closed when it was kept or broken, and only then? Cases written blind
-// (promise-kept.json, promise-kept-2.json; both now seen), run through the real extractor on the memory model: the promise is open,
+// (promise-kept.json, -2, -3; all now seen), run through the real extractor on the memory model: the promise is open,
 // the first exchange is context, the second is new. "asked": any promise question was put
 // to the model, which since the second question is always.
-//   node --import ./tests/unit/loader.mjs tests/memory-eval/promise-kept.mjs <model> [2] [show]
+//   node --import ./tests/unit/loader.mjs tests/memory-eval/promise-kept.mjs <model> [2|3] [show]
 // Needs Ollama at 127.0.0.1:11434; about two minutes.
 import { readFileSync } from "node:fs";
 process.env.FABLE_DB_PATH = ":memory:";
 const { prepareExtraction } = await import("../../lib/server/memoryExtractor.ts");
 const { getStore } = await import("../../lib/db/index.ts");
 const [model, ...opts] = process.argv.slice(2), show = opts.includes("show");
-const { cases } = JSON.parse(readFileSync(new URL(`./promise-kept${opts.includes("2") ? "-2" : ""}.json`, import.meta.url)));
+const { cases } = JSON.parse(readFileSync(new URL(`./promise-kept${opts.includes("3") ? "-3" : opts.includes("2") ? "-2" : ""}.json`, import.meta.url)));
 
 let calls = 0;
 const realFetch = globalThis.fetch;
