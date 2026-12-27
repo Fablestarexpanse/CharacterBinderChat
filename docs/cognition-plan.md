@@ -1,4 +1,4 @@
-NEXT: Whispers, **Who was there** (`cognition-phase-2.md`), the clutter rule, the second promise question and promises by hand (last three sections) are committed locally, 2026-12-26; pushed up to 9cf8ca9. README screenshots wait until everything planned is in (Ronan). Leads: about 11 of 36 plainly kept promises are still not noticed, and a promised future event (a wedding) can be closed early; most of what is still clutter was really said, so it needs ranking rather than refusing; try showing the model less context.
+NEXT: Whispers, **Who was there** (`cognition-phase-2.md`), the clutter rule, the second promise question and promises by hand (last three sections) were pushed 2026-12-26 (c9bd84b). README screenshots wait until everything planned is in (Ronan). Leads: about 11 of 36 plainly kept promises are still not noticed, and a promised future event (a wedding) can be closed early; most of what is still clutter was really said, so it needs ranking rather than refusing; try showing the model less context. The whole engine is drawn in `engine-map.html` (open it in a browser); the loose ends it turned up are the last section here, none fixed yet.
 
 # Group minds: the plan after Phase 2
 
@@ -329,3 +329,13 @@ Ronan's go, 2026-12-26: a promise closed too early could not be brought back. Me
 - In a group, a promise settled while somebody was away has a second copy that is still open for them. Each copy is marked on its own.
 - A reopened promise can be closed again by a later reply that seems to show it done. There is no lock.
 - Tried in the built app on a copy of the test chat: reopen, kept and drop, both characters' lists, 375 px wide. Not tried with a live reply.
+
+## Loose ends found while drawing the engine map (26 December 2026)
+
+Found by checking who writes and who reads each piece of memory. Read from the code, not yet reproduced in a chat. None is fixed.
+
+- **A group member can miss a new promise.** After a settled reply, `syncCommitmentsToCore` and `syncStatsToCore` run only for the character who spoke. Anyone else there keeps an old copy of the open promises and their feelings until they have spoken and that reply has settled. Settling a promise by hand does refresh everyone.
+- **`recent_emotional_events` is never written.** The prompt and the side panel read it; only the core memory PATCH route can fill it, and nothing in the app does.
+- **Scenes can push out insights.** `core-memory` GET takes the 5 best cards, then keeps 3 scenes and 2 insights of those. Five scenes means two are thrown away and no insight is told.
+- **Feelings between characters are not read by any reply.** Stored and shown in the side panel; only `character -> player` reaches the prompt.
+- **Fading arrives a turn late.** `applyDecay` changes `relationship_stats`, but the copy in core memory is refreshed only at the next settled reply.

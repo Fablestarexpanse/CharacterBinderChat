@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FableChat engine map</title>
+<meta name="claude:search" content="An interactive map of how FableChat, a local roleplay chat app, moves a message through its engine: building the prompt, writing the reply, saving memory and reading it back. Pick a path to light it up step by step, or tap a box to see what goes in and out. A flow chart or architecture diagram on white with violet and orange lines.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0b1c);--ink:light-dark(#1b1530,#efeaff);--mute:light-dark(#5d5678,#aaa1c9);--box:light-dark(#f3efff,#1e1735);--line:light-dark(#d9d0f5,#3a3059);--read:light-dark(#6d28d9,#b394ff);--write:light-dark(#c2410c,#ff9a5c);--undo:light-dark(#0f766e,#5fd0c4);--store:light-dark(#4c1d95,#3b2080);--storeink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+header,main>section{max-width:1500px;margin:auto;padding:0 max(16px,2.5vw)}
+header{padding-top:28px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;font-weight:800;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;margin:56px 0 10px;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:68ch}
+.paths{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.paths button{font:700 15px Manrope,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.paths button[aria-pressed=true]{background:var(--store);border-color:var(--store);color:#fff}
+:focus-visible{outline:3px solid var(--read);outline-offset:2px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:1000px;height:auto}
+#info{position:sticky;top:12px;border-top:4px solid var(--read);padding-top:14px;font-size:15px}
+#info h3{font-size:21px;line-height:1.2;font-weight:800;margin:0 0 8px}
+#info ol,#info ul{padding-left:22px;margin:0 0 12px}#info li{margin-bottom:7px}
+#info b.r{color:var(--read)}#info b.w{color:var(--write)}#info b.u{color:var(--undo)}
+#info code{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.n{cursor:pointer}.n rect{fill:var(--box);stroke:var(--line);stroke-width:1.5}
+.n text{fill:var(--ink);font:700 17px Manrope,system-ui,sans-serif}.n .s{font-weight:500;font-size:15px;fill:var(--mute)}
+.n.store rect{fill:var(--store);stroke:var(--store)}.n.store text,.n.store .s,.n.main text,.n.main .s{fill:#fff}
+.n.main rect{fill:light-dark(#7c3aed,#6d3fd1);stroke:none}
+.n:focus{outline:none}.n:focus rect,.n.sel rect{stroke:var(--write);stroke-width:4}
+.e{fill:none;stroke-width:2.2}.e.r{stroke:var(--read)}.e.w{stroke:var(--write)}.e.u{stroke:var(--undo);stroke-dasharray:6 5}
+.dim{opacity:.13}.hot{stroke-width:4}
+.step circle{fill:var(--ink)}.step text{fill:var(--bg);font:800 13px Manrope,system-ui,sans-serif;text-anchor:middle}
+.l{fill:var(--ink);font:500 14.5px Manrope,system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;margin:8px 0 0}.key span::before{content:"";display:inline-block;width:26px;border-top:3px solid var(--c);margin-right:8px;vertical-align:middle}.key span:last-child::before{border-top-style:dashed}
+.slots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin:18px 0 8px}
+.slots i{height:44px;border-radius:5px;background:var(--c)}
+.cap{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 24px;margin:0 0 20px;font-size:15px}
+.cap div{border-top:4px solid var(--c);padding-top:8px}.cap b{display:block}
+.stack{list-style:none;margin:16px 0 0;padding:0;columns:2;column-gap:40px}
+.stack li{break-inside:avoid;padding:9px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;font-size:15px}
+.stack li span{color:var(--mute);text-align:right}
+.gaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px 32px;margin:18px 0 70px}
+.gaps h3{font-size:18px;line-height:1.25;margin:0 0 5px;font-weight:800}.gaps p{font-size:15px;margin:0}
+@media(max-width:1000px){.work{grid-template-columns:minmax(0,1fr)}#info{position:sticky;top:auto;bottom:0;background:var(--bg);max-height:30vh;overflow:auto;padding-bottom:14px}.stack{columns:1}}
+</style></head><body>
+<header><h1>FableChat engine map</h1>
+<p>Everything runs in one loop. Your line goes in at the top left, the reply comes out at the right, and what happened is read, checked and stored at the bottom, ready for the next reply. Pick a path, or tap any box.</p>
+<div class="paths" id="paths" role="group" aria-label="Paths"></div></header>
+<main><section class="work"><div><div class="scroll" tabindex="0" aria-label="Map, scrolls sideways on small screens"><svg id="map" viewBox="0 0 1290 975" role="group" aria-label="Flow of a message through the FableChat engine"></svg></div>
+<div class="key"><span style="--c:var(--read)">Read into a reply</span><span style="--c:var(--write)">Written to memory</span><span style="--c:var(--undo)">Taken back</span></div></div>
+<aside id="info" aria-live="polite"></aside></section>
+
+<section><h2>Where clutter costs you: 20 places for facts</h2>
+<p>A long story stores a hundred facts or more, but each reply sees at most 20. This is how the places are shared out when every group is full.</p>
+<div class="slots" id="slots" role="img" aria-label="Twenty places: up to 10 for facts you pinned, then up to 8 for family, fears and promises, 5 for what was just said, and the rest shared"></div>
+<div class="cap" id="cap"></div>
+<p>The example shows a chat with nothing pinned. Facts you pin take up to 10 places first. Unused places pass to the next group.</p></section>
+
+<section><h2>What one reply is told, in order</h2>
+<ol class="stack" id="stack"></ol></section>
+
+<section><h2>Loose ends the map turned up</h2>
+<p>Found by checking who writes and who reads each piece. None is fixed yet.</p>
+<div class="gaps" id="gaps"></div></section></main>
+<script>{
+const X=i=>20+i*206,W=184,H=66,Y=[56,196,336,476,616,756,896];
+// id: [column, row, width in columns, title, subtitle, kind, text, files]
+const N={
+you:[0,0,1,"You write a line","or text, call, whisper","","Your line goes into the chat. Sending it also tells the app that the reply before it is final, so that one can now be remembered.","components/chat/ChatInput.tsx"],
+who:[1,0,1,"Who answers","word rules, no AI","","One-to-one chats have one answer. In a group: whoever the line is spoken to, else whoever it carries on with, else the next in turn. A second reply is optional and there is never a third.","lib/chat/speaker.ts"],
+heard:[2,0,1,"What they heard","missed lines cut","","Lines a character did not see or hear are removed first, before anything is searched or trimmed. Whispers, texts and calls reach only the person they were for.","lib/chat/attendance.ts"],
+fit:[3,0,1,"Trim to fit","oldest lines drop","","Counts roughly 4 letters per token and drops the oldest lines until everything fits the model. The newest line always stays. Stored memory is what covers the lines that fell out.","lib/chat/tokenBudget.ts"],
+reach:[4,0,1,"Reaching out","timer, off by default","","Once a minute, fixed rules decide whether a character may text or call you: allowed, not in quiet hours, under the daily limit. They look at open promises and hurt feelings. The AI only writes a message the rules already approved.","lib/outreach/runner.ts, rules.ts"],
+saved:[5,0,1,"Saved chat","in the database","store","Messages, characters and settings. The open tab saves about 0.8 seconds after things go quiet, and asks every 3 seconds for changes made elsewhere.","lib/sync/engine.ts, lib/db/appState.ts"],
+card:[0,1,1,"Character and you","card, persona, preset","","The character card, scenario, your persona, and your global and preset instructions. These are fixed text: memory never changes them.","lib/chat/settings.ts, lib/cards/tavern.ts"],
+lore:[1,1,1,"Lorebooks","keywords, last 6 lines","","An entry joins the prompt when one of its keywords appears in the last 6 lines, highest priority first, up to a size limit. Always-on entries join regardless.","lib/chat/lorebook.ts"],
+prompt:[2,1,2,"The prompt","everything the character knows, for one reply","main","Put together from scratch for every reply. The full order is listed below the map. Peek Prompt in the app shows the real one.","lib/chat/promptBuilder.ts, generation.ts"],
+model:[4,1,1,"Chat model","the one you picked","","Ollama, LM Studio or OpenRouter. It only ever sees the prompt: it has no memory of its own and never touches the database.","lib/providers/"],
+reply:[5,1,1,"The reply","streams into the chat","main","Cleaned up as it finishes (labels and echoes removed). The brain icon on a reply shows which memories went into it.","lib/chat/generation.ts"],
+hand:[0,2,1,"Fixed by you","the side panel","","Your word wins over the app's. Pin or lock a fact, reopen or settle a promise, edit core memory, merge people, or correct who was there.","components/inspector/"],
+vec:[1,2,1,"Match by meaning","optional small model","","Turns each fact and scene into numbers so that \"the crossing\" can find \"afraid of deep water\". Without it, shared words are used.","lib/llm/embeddings.ts"],
+find:[2,2,2,"Pick the memories","20 facts, 3 scenes, 2 insights, 6 in-jokes at most","","Searches with the last 3 lines the character heard, and leaves out anything they were not there for. This choice is where clutter does its harm.","lib/server/retrieval.ts"],
+extra:[4,2,1,"Pictures and voice","ComfyUI, VibeVoice","","Photos, clips, comics and spoken replies, made after the reply. A photo a character sends is also stored as a fact, so they remember sending it.","lib/chat/photos.ts, speech.ts, comic.ts"],
+redo:[5,2,1,"Regenerate or edit","the reply changes","","If the old reply was never remembered, it is simply dropped. If it was, everything it stored is taken back before the new one is written.","lib/chat/generation.ts"],
+core:[0,3,1,"Core memory","one page per character","store","Always in the prompt: mood, feelings toward you, story time, story so far, thoughts, and a copy of the open promises.","core_memory table"],
+prom:[1,3,1,"Promises","open, kept, broken","store","Who promised what to whom, and who knows of it. Open ones are copied to core memory. A reply sees up to 7, the ones being talked about first.","commitments table"],
+facts:[2,3,1,"Facts","with history","store","Short statements such as \"June works at the station\". A new home or job closes the old one but keeps it as history. Each fact records who knows it and who told them.","facts table"],
+cards:[3,3,1,"Scenes and insights","and in-jokes","store","Scenes as events, understandings drawn from them, and nicknames, jokes and rituals.","memory_cards table"],
+feel:[4,3,1,"Feelings","−100 to 100","store","Affection, trust, desire and connection. Bad moments weigh 1.5 times as much, extremes are harder to reach, and after a real hurt good moments count for only 35% for a while. They fade slowly when you are away.","relationship_stats table"],
+ents:[5,3,1,"People and places","one entry each","store","Everyone and everything facts point to. New names are matched to existing entries, so \"ronan\" does not become a second Ronan.","entities table"],
+mood:[0,4,1,"Ease the mood in","60% new, 40% old","","Stops mood swinging on one line. After a real hurt the mood cannot turn sunny until it has healed.","lib/server/memoryRewriter.ts"],
+check:[1,4,2,"Checks in code","what the memory model may not do","","The memory model is not trusted. Refused here: relatives nobody mentioned, empty answers, a home or job moved by re-reading old lines, small belongings listed again, copied promises, and feelings of people who were not there.","lib/server/memoryExtractor.ts, kinship.ts, promisor.ts"],
+undo:[4,4,2,"Undo record","last 20 turns","store","Every remembered turn is saved whole or not at all, with a list of what it changed. Also used when you branch a chat from an earlier message.","memory_receipts, memory_snapshots tables"],
+jmood:[0,5,1,"Mood and story","every reply","","Rewrites the mood, thoughts and story so far, tied to the character card so the character does not drift.","lib/server/memoryRewriter.ts"],
+jprom:[1,5,1,"Is it still to do?","each open promise","","Asks whether a promise was just kept. A promise nobody named must pass two different questions before it is closed.","lib/server/memoryExtractor.ts"],
+jread:[2,5,1,"What happened?","every reply","","Reads the newest lines, with older ones as background, and lists people, facts, feelings, promises, in-jokes and the story time. Re-reading that background is the main source of clutter.","lib/server/extractionPrompt.ts"],
+jscene:[3,5,1,"Write the scene","every 8 replies","","Turns the last stretch into one scene, told as an event.","lib/server/episodeWriter.ts"],
+jins:[4,5,1,"What it means","every 24 replies","","Looks over facts and scenes and writes what the character has come to understand.","lib/server/episodeWriter.ts"],
+wait:[5,5,1,"Wait until it is final","next line, or 2 minutes","","A reply is remembered only once you send your next line, or after 2 quiet minutes. That way a reply you throw away leaves nothing behind.","lib/chat/generation.ts"],
+local:[0,6,5,"Memory model","a small one on this computer, one turn at a time, up to the last 16 messages","main","Separate from the chat model, so paid models are not used for this unless you allow it. Turns wait in line, so each one sees the memory left by the one before.","lib/server/settlement.ts, backgroundModel.ts"]};
+const box=id=>{const[c,r,w]=N[id];return{x:X(c),y:Y[r],w:W+(w-1)*206,h:H}};
+const at=(id,s,f=.5)=>{const b=box(id);return s=="t"?[b.x+b.w*f,b.y]:s=="b"?[b.x+b.w*f,b.y+b.h]:s=="l"?[b.x,b.y+b.h*f]:[b.x+b.w,b.y+b.h*f]};
+// [from, side, fraction, to, side, fraction, kind, what moves, lane or waypoints]
+const E=[
+["you","r",.5,"who","l",.5,"r","your line"],["who","r",.5,"heard","l",.5,"r","who is speaking"],["heard","r",.5,"fit","l",.5,"r","lines they heard"],
+["saved","t",.5,"heard","t",.5,"r","the chat so far",{y:30}],["fit","b",.5,"prompt","t",.76,"r","lines that fit"],["heard","b",.5,"prompt","t",.24,"r","last 3 lines, to search with"],
+["card","b",.5,"prompt","l",.75,"r","who they are",{y:282,x:416}],["lore","r",.35,"prompt","l",.35,"r","matching entries"],
+["reach","b",.3,"prompt","r",.2,"r","why they are writing",{end:1}],["prompt","r",.5,"model","l",.5,"r","the finished prompt"],["model","r",.5,"reply","l",.5,"r","the words"],
+["reply","t",.5,"saved","b",.5,"w","the new message"],["find","t",.5,"prompt","b",.5,"r","chosen memories"],["vec","r",.5,"find","l",.5,"r","how close each one is"],
+["facts","t",.5,"find","b",.24,"r","facts they know"],["cards","t",.5,"find","b",.76,"r","scenes, insights, in-jokes"],["core","t",.8,"prompt","l",.92,"r","all of core memory",{y:432,x:424}],
+["core","l",.4,"reach","t",.5,"r","open promises, hurt",{left:1}],
+["hand","b",.3,"core","t",.3,"w","your edits"],["hand","b",.6,"prom","t",.3,"w","reopen or settle",{y:418}],["hand","b",.9,"facts","t",.2,"w","pin, lock, correct",{y:408}],
+["reply","b",.3,"extra","t",.7,"w","what to draw or say",{y:304}],["extra","b",.3,"facts","t",.8,"w","photo sent",{y:446}],
+["reply","r",.7,"wait","r",.5,"w","the exchange",{rx:1270}],["wait","b",.5,"local","r",.5,"w","final lines",{corner:1}],
+["local","t",.0903,"jmood","b",.5,"w","last 16 messages"],["local","t",.2951,"jprom","b",.5,"w","open promises"],["local","t",.5,"jread","b",.5,"w","new lines and background"],["local","t",.7049,"jscene","b",.5,"w","last 16 messages"],["local","t",.9097,"jins","b",.5,"w","facts and scenes"],
+["jmood","t",.5,"mood","b",.5,"w","new mood and story"],["mood","t",.5,"core","b",.5,"w","eased mood"],["jprom","t",.5,"check","b",.235,"w","kept, broken or open"],["jread","t",.5,"check","b",.765,"w","everything it noticed"],
+["check","t",.235,"prom","b",.5,"w","new and closed promises"],["check","t",.7,"facts","b",.36,"w","facts that passed"],["check","t",.8,"cards","b",.3,"w","in-jokes",{y:578}],["check","t",.87,"feel","b",.4,"w","changes in feeling",{y:588}],["check","t",.94,"ents","b",.4,"w","new names",{y:598}],
+["jscene","t",.5,"cards","b",.7,"w","one scene"],["jins","t",.3,"cards","b",.9,"w","insights",{y:718,x:828}],
+["prom","l",.4,"core","r",.4,"w","copy of the open ones"],["feel","b",.15,"core","b",.8,"w","feelings toward you",{y:560}],
+["check","r",.5,"undo","l",.5,"w","what this turn changed"],
+["redo","r",.6,"undo","r",.5,"u","take that turn back",{rx:1254}],["undo","t",.75,"ents","b",.75,"u","the values from before, for every store"]];
+const path=(e)=>{const a=at(e[0],e[1],e[2]),b=at(e[3],e[4],e[5]),o=e[8]||{},P=[a];if("tb".includes(e[1])&&"tb".includes(e[4])&&Math.abs(a[0]-b[0])<8)b[0]=a[0];
+ if(o.left)P.push([8,a[1]],[8,14],[b[0],14]);
+ else if(o.end)P.push([a[0],b[1]]);
+ else if(o.corner)P.push([a[0],b[1]]);
+ else if(o.rx)P.push([o.rx,a[1]],[o.rx,b[1]]);
+ else if(o.y&&o.x)P.push([a[0],o.y],[o.x,o.y],[o.x,b[1]]);
+ else if(o.y)P.push([a[0],o.y],[b[0],o.y]);
+ else if("tb".includes(e[1])&&Math.abs(a[0]-b[0])>1){const m=(a[1]+b[1])/2;P.push([a[0],m],[b[0],m])}
+ if(o.y&&o.x&&e[4]=="b")P[P.length-1]=[o.x,b[1]+18],P.push([b[0],b[1]+18]);
+ P.push(b);const Q=P.filter((p,i)=>!i||p[0]!=P[i-1][0]||p[1]!=P[i-1][1]);let d="M"+Q[0];
+ for(let i=1;i<Q.length-1;i++){const[p,c,n]=[Q[i-1],Q[i],Q[i+1]],k=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1]),r=Math.min(9,k(p,c)/2,k(c,n)/2),t=(u)=>[c[0]+(u[0]-c[0])*r/k(u,c),c[1]+(u[1]-c[1])*r/k(u,c)];d+="L"+t(p)+"Q"+c+" "+t(n)}
+ return d+"L"+Q.at(-1)};
+// [from, to, words, x, y, anchor]
+const L=[["heard","prompt","last 3 lines",532,164],["fit","prompt","lines that fit",738,164],["reach","prompt","why now",907,164],["reply","saved","new message",1150,164],["find","prompt","chosen memories",635,304],["reply","extra","what to draw or say",985,298,"middle"],["facts","find","facts they know",532,424],["cards","find","scenes, in-jokes",738,468],["extra","facts","photo sent",800,440],["jmood","mood","new mood",120,724],["jprom","check","kept or not?",326,724],["jread","check","what it noticed",532,724],["check","prom","promises",326,584],["check","facts","facts",491,584,"end"],["jscene","cards","a scene",722,700,"end"],["jins","cards","insights",900,712],["local","jmood","last 16 messages",120,864],["local","jprom","open promises",326,864],["local","jread","new lines",532,864],["local","jscene","last 16 messages",738,864],["local","jins","facts, scenes",944,864],["wait","local","final lines",1150,864],["check","undo","what changed",626,640]];
+const P=[["Whole map",null,"The loop",[],"<p>Two halves share the stores in the middle.</p><ul><li><b class=r>Violet: reading.</b> Runs before every reply and has to be quick, so it is plain code and searches, plus one optional small model.</li><li><b class=w>Orange: writing.</b> Runs after a reply is final, on the memory model. Its answers pass through checks in code before anything is stored.</li><li><b class=u>Dashed: undo.</b> Regenerating a reply takes back what the old one stored.</li></ul><p>Clutter starts at “What happened?” at the bottom, sits in “Facts”, and does its harm at “Pick the memories”.</p>"],
+["Writing a reply",["you","who","heard","fit","find","prompt","model","reply"],"Writing a reply",["you","who","heard","fit","saved","card","lore","prompt","model","reply","find","vec","facts","cards","core"],["You send a line.","The app picks who answers.","Lines that character missed are cut.","The oldest lines drop until the rest fits.","Memories are chosen, using the last 3 lines.","Card, lore, core memory, memories and lines become one prompt.","The chat model writes.","The reply appears and the chat is saved."]],
+["Remembering it",["reply","wait","local","jread","check","facts","undo"],"Remembering it",["reply","wait","local","jmood","jprom","jread","jscene","jins","mood","check","core","prom","facts","cards","feel","ents","undo"],["The reply is finished but not yet remembered.","It becomes final with your next line, or after 2 quiet minutes.","The memory model takes the turn, in order.","It lists what happened. Mood and promises are asked separately; scenes and insights come every 8 and 24 replies.","Code refuses what it can tell is wrong.","The rest is stored.","The turn is saved whole, with a way to undo it."]],
+["A promise",["jread","check","prom","core","prompt","jprom"],"The life of a promise",["jread","check","prom","core","prompt","jprom","hand","local"],["Somebody says “I'll…” and the memory model notes it.","Code works out who really promised, and refuses copies.","It is stored as open.","It is copied to core memory.","Up to 7 open ones go into each reply.","After later replies it is asked about until it is kept or broken. You can overrule it at any time."]],
+["Taking it back",["redo","undo","ents"],"Taking a reply back",["redo","undo","core","prom","facts","cards","feel","ents","reply"],["You regenerate the last reply.","Its undo record is opened. The newest 20 turns have one.","Facts, promises, scenes, feelings, names and core memory go back to what they were. Anything you changed by hand stays."]],
+["Fixed by you",["hand","facts","prom","core"],"Fixed by you",["hand","facts","prom","core","find","prompt"],["Open the side panel.","Pinned facts are always told. Locked facts cannot be changed by the app.","Reopen a promise, or mark it kept, broken or dropped.","Core memory can be edited directly."]]];
+const $=i=>document.getElementById(i),svg=$("map");
+svg.innerHTML=`<defs>${["read","write","undo"].map(k=>`<marker id="m${k[0]}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--${k})"/></marker>`).join("")}</defs>`+
+E.map((e,i)=>`<path class="e ${e[6]}" data-e="${i}" d="${path(e)}" marker-end="url(#m${e[6]})"><title>${N[e[0]][3]} → ${N[e[3]][3]}: ${e[7]}</title></path>`).join("")+
+Object.entries(N).map(([id,n])=>{const b=box(id);return`<g class="n ${n[5]}" data-n="${id}" tabindex="0" role="button" aria-label="${n[3]}: ${n[4]}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10"/><text x="${b.x+12}" y="${b.y+28}">${n[3]}</text><text class="s" x="${b.x+12}" y="${b.y+48}">${n[4]}</text></g>`}).join("")+L.map(l=>`<text class="l" data-e="${E.findIndex(e=>e[0]===l[0]&&e[3]===l[1])}" x="${l[3]}" y="${l[4]}" text-anchor="${l[5]||"start"}">${l[2]}</text>`).join("")+'<g id="steps"></g>';
+const all=q=>[...svg.querySelectorAll(q)],info=$("info");
+const mark=(ns,es,sel)=>{all(".n").forEach(g=>{g.classList.toggle("dim",!!ns&&!ns.has(g.dataset.n));g.classList.toggle("sel",g.dataset.n===sel)});all(".l").forEach(p=>p.classList.toggle("dim",!!es&&!es.has(+p.dataset.e)));all(".e").forEach(p=>{const on=!es||es.has(+p.dataset.e);p.classList.toggle("dim",!on);p.classList.toggle("hot",!!es&&on)})};
+const press=k=>[...$("paths").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===k));
+const show=k=>{const[,steps,title,ns,txt]=P[k];press(k);$("steps").innerHTML=(steps||[]).map((id,i)=>{const b=box(id);return`<g class="step"><circle cx="${b.x+b.w-4}" cy="${b.y+4}" r="13"/><text x="${b.x+b.w-4}" y="${b.y+8.5}">${i+1}</text></g>`}).join("");
+ if(!steps)mark(null,null);else{const s=new Set(ns),kind={1:"r",4:"u"}[k];mark(s,new Set(E.map((e,i)=>s.has(e[0])&&s.has(e[3])&&(k==3||k==5||(kind?e[6]==kind:e[6]!="r"&&e[6]!="u"))?i:-1)))}
+ info.innerHTML=`<h3>${title}</h3>`+(steps?`<ol>${txt.map(t=>`<li>${t}</li>`).join("")}</ol>`:txt)};
+const pick=id=>{const n=N[id],inn=E.filter(e=>e[3]===id),out=E.filter(e=>e[0]===id);press(-1);$("steps").innerHTML="";
+ mark(new Set([id,...inn.map(e=>e[0]),...out.map(e=>e[3])]),new Set(E.map((e,i)=>e[0]===id||e[3]===id?i:-1)),id);
+ const li=(es,j)=>`<ul>${es.map(e=>`<li><b class=${e[6]}>${N[e[j]][3]}</b>: ${e[7]}</li>`).join("")}</ul>`;
+ info.innerHTML=`<h3>${n[3]}</h3><p>${n[6]}</p>${inn.length?`<b>Comes in from</b>${li(inn,0)}`:""}${out.length?`<b>Goes out to</b>${li(out,3)}`:""}<code>${n[7]}</code>`};
+$("paths").innerHTML=P.map(p=>`<button type="button">${p[0]}</button>`).join("");
+[...$("paths").children].forEach((b,i)=>b.addEventListener("click",()=>show(i)));
+all(".n").forEach(g=>{g.addEventListener("click",()=>pick(g.dataset.n));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(g.dataset.n)}})});
+show(0);
+const S=[[8,"var(--store)","Family, fears, promises","Up to 8. Always in, one place for each."],[5,"var(--write)","What was just said","Up to 5 best matches for the last 3 lines, whatever their importance."],[2,"light-dark(#8b5cf6,#8b6be0)","About the character","At least 2 here, then first pick of what is left."],[2,"light-dark(#a78bfa,#a996e8)","About you","At least 2 here."],[3,"light-dark(#cfc2f7,#574b80)","Whatever ranks next","The character first, then you, then the wider world."]];
+$("slots").innerHTML=S.map(([n,c])=>`<i style="--c:${c}"></i>`.repeat(n)).join("");
+$("cap").innerHTML=S.map(([n,c,t,d])=>`<div style="--c:${c}"><b>${t}</b>${d}</div>`).join("");
+$("stack").innerHTML=[["Who they are","1 line"],["Global, preset and card instructions","yours"],["Description, personality, scenario, example lines","the card"],["Your persona","yours"],["How the character has grown","core memory"],["Mood, feelings toward you, unhealed hurt","core memory"],["Story time","core memory"],["Open promises","up to 7"],["Private thoughts","up to 3"],["Recent emotional events","always empty"],["Story so far","core memory"],["Known facts","up to 20"],["World lore","by keyword"],["Memorable scenes","up to 3"],["What they have come to understand","up to 2"],["In-jokes and nicknames","up to 6"],["Card's reminder, writing rules, banned words","fixed"],["Text, call, whisper or photo rules","when used"],["Who else is in the room","groups"],["The conversation, newest kept","what fits"]].map(([a,b])=>`<li>${a}<span>${b}</span></li>`).join("");
+$("gaps").innerHTML=[["A group member can miss a new promise","After a reply, only the character who spoke gets a fresh copy of the open promises and their feelings. Someone else in the room is not reminded until after they have spoken themselves."],["Recent emotional events are never filled in","The prompt has a place for them and the side panel can show them, but no step writes any."],["Scenes can push out insights","The 5 best scene cards are picked first and then split into 3 scenes and 2 insights. If all 5 are scenes, 2 are thrown away and no insight is told."],["Feelings between characters go nowhere","How June feels about Elias is stored and shown in the side panel, but no reply reads it. Only feelings toward you are used."],["Fading arrives a turn late","Feelings fade while you are away, but the copy the character reads is only refreshed after the next remembered reply."]].map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join("");
+}</script></body></html>
