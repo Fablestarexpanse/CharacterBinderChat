@@ -84,11 +84,21 @@ test("someone who walks in on a conversation is told they missed it, not what wa
   assert.doesNotMatch(JSON.stringify(p.history), /KESTREL/);
 });
 
+test("a running joke is one you said too, not a character's own passing line", async t => {
+  const seen = scene(t, "jokes");
+  seen.reply = { shared_language: [{ kind: "phrase", text: "Keep it warm by the fire" }, { kind: "ritual", text: "Tapping the kettle twice for luck" }] };
+  await extractMemory(task("jokes", ["june"], "june", { messages: [
+    { role: "assistant", speaker: "June", content: "Keep it warm by the fire." }, { role: "user", speaker: "Nora", content: "*taps the kettle twice* For luck." }] }));
+  const june = await sent("jokes", "june");
+  assert.match(june, /Tapping the kettle twice/);
+  assert.doesNotMatch(june, /Keep it warm/);
+});
+
 test("scenes, understandings, nicknames and promises stay with who was there", async t => {
   const seen = scene(t, "cards");
   seen.reply = { title: "CARDMARK", content: "CARDMARK scene", insights: [{ content: "INSIGHTMARK" }],
     shared_language: [{ kind: "nickname", text: "NICKMARK" }], commitments: [{ promisor: "june", description: "PROMISEMARK keep quiet" }] };
-  await extractMemory(task("cards", ["june"]));
+  await extractMemory(task("cards", ["june"], "june", { messages: [{ role: "user", speaker: "Nora", content: "I call her NICKMARK." }] }));
   await writeEpisode(task("cards", ["june"], "june", { mode: "episode" }));
   await writeEpisode(task("cards", ["june", "elias"], "june", { mode: "reflect" }));
   seen.reply = {};

@@ -460,9 +460,13 @@ function resolveCommitments(store: FableStore, chatId: string, closings: Closing
 }
 
 function writeSharedLanguage(
-  store: FableStore, chatId: string, extracted: RawExtraction, witnessIds: string[]
+  store: FableStore, chatId: string, extracted: RawExtraction, witnessIds: string[], yourLines: string[]
 ): string[] {
   // ── Shared language ───────────────────────────────────────────────────
+  // Shared means you said it too. The prompt asks for these to be used, so a
+  // character's own passing line, once in here, was said again in every reply,
+  // each time counting as proof that it was a running joke.
+  const yours = yourLines.map(topicWords);
   // Running gags / nicknames / rituals. upsert: a re-mention reinforces the
   // existing card instead of duplicating it.
   const writtenSharedLanguage: string[] = [];
@@ -470,6 +474,8 @@ function writeSharedLanguage(
   for (const entry of extracted.shared_language ?? []) {
     if (!text(entry?.text)) continue;
     const kind = validKinds.includes(text(entry.kind)) ? text(entry.kind) : "phrase";
+    const words = topicWords(entry.text);
+    if (words.size && !yours.some((line) => coverage(words, line) >= 0.5)) continue;
     const { reinforced } = store.upsertSharedLanguageCard(chatId, kind, entry.text.trim(), witnessIds);
     writtenSharedLanguage.push(`${kind}:${entry.text.trim().slice(0, 40)}${reinforced ? " (reinforced)" : ""}`);
   }
@@ -665,7 +671,7 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
       return by ? [{ by, text: m.content }] : [];
     }), [personaName ?? "", characterName ?? "", ...present.map((p) => p.name)]);
     resolveCommitments(store, chatId, closings, witnessIds, openBefore);
-    const writtenSharedLanguage        = writeSharedLanguage(store, chatId, extracted, witnessIds);
+    const writtenSharedLanguage        = writeSharedLanguage(store, chatId, extracted, witnessIds, messages.flatMap((m) => m.role === "user" ? [m.content] : []));
 
     // ── Story clock ───────────────────────────────────────────────────────
     // The in-fiction "now" — lets the prompt surface commitments whose moment

@@ -50,6 +50,7 @@ globalThis.fetch = async (u, init = {}) => {
 const warn = console.warn; console.warn = (...a) => String(a[0]).includes("persist middleware") || warn(...a);
 const { useFableStore: store } = await import("../../lib/store/index.ts");
 const G = await import("../../lib/chat/generation.ts");
+const { privateTo } = await import("../../lib/chat/attendance.ts");
 const { estimateTokens } = await import("../../lib/chat/promptBuilder.ts");
 const id = `rp-${Date.now()}`;
 const s0 = store.getState();
@@ -78,7 +79,7 @@ for (let i = 0; i < turns; i++) {
   const l = typeof story.lines[i] === "string" ? { say: story.lines[i] } : story.lines[i];
   await save({ chats: [chat()] });
   G.flushPendingExtraction();
-  add({ role: "user", content: l.say });
+  add({ role: "user", content: l.say, ...(l.whisper ? { channel: "whisper", ...privateTo(l.whisper) } : {}) });
   // As a person would: memory is read while they type their next line
   if (i) for (let w = 0; w < 240 && store.getState().isExtracting; w++) await new Promise((r) => setTimeout(r, 250));
   const t = Date.now(); call = null;
@@ -94,12 +95,15 @@ for (let i = 0; i < turns; i++) {
     read: c?.usage?.prompt_tokens, guessed: c ? c.body.messages.reduce((n, x) => n + estimateTokens(x.content) + 4, 0) : null, wrote: c?.usage?.completion_tokens,
     kept: c ? c.body.messages.length - 1 : 0, had: chat().messages.length - 1, sys: sys.length, repeated: mine.size ? +(again.length / mine.size).toFixed(2) : 0, again: again.slice(0, 4),
     ...(l.ask ? { ask: l.ask.source, right: l.ask.test(m.content), inPrompt: l.ask.test(sys), inHistory: l.ask.test(c?.body.messages.slice(1, -1).map((x) => x.content).join("\n") ?? "") } : {}),
+    ...(l.not ? { leaked: l.not.test(m.content) } : {}),
+    // Their own reply, with a line or a turn of somebody else's in it
+    others: story.characters.filter((x) => x.id !== m.characterId).map((x) => x.name).concat(story.persona.name).filter((n) => new RegExp(`^\\W*${n}\\W*:`, "m").test(m.content)),
     memoryError: store.getState().lastExtractionError,
   };
   rows.push({ ...row, prompt: sys });
   fs.writeFileSync(out, JSON.stringify(rows, null, 1));
   console.log(`${String(i).padStart(2)} ${row.who} ${row.secs}s first ${row.firstWord}s think ${row.thought} read ${row.read}/${row.guessed} kept ${row.kept}/${row.had} wrote ${row.wrote} rep ${row.repeated}` +
-    (l.ask ? `  ${row.right ? "KNEW" : "MISSED"} ${row.ask} (prompt ${row.inPrompt}, history ${row.inHistory})` : "") + (row.error || row.cutOff ? `  !! ${row.cutOff ?? row.reply.slice(0, 120)}` : "") + (row.memoryError ? `  mem: ${row.memoryError.slice(0, 80)}` : ""));
+    (l.ask ? `  ${row.right ? "KNEW" : "MISSED"} ${row.ask} (prompt ${row.inPrompt}, history ${row.inHistory})` : "") + (row.leaked ? "  LEAKED THE SECRET" : "") + (row.others.length ? `  wrote for ${row.others}` : "") + (row.error || row.cutOff ? `  !! ${row.cutOff ?? row.reply.slice(0, 120)}` : "") + (row.memoryError ? `  mem: ${row.memoryError.slice(0, 80)}` : ""));
 }
 const mid = (k) => rows.map((r) => r[k]).filter((x) => x != null).sort((a, b) => a - b)[rows.length >> 1];
 const asked = rows.filter((r) => r.ask);

@@ -7,6 +7,8 @@
 // generation is client-side and the user configures both in Settings. Both
 // therefore need the same gate in every route that forwards them to fetch.
 
+import { withoutThinkingFirst } from "@/lib/providers/lmstudio";
+
 export type ProviderType = "ollama" | "lmstudio" | "openrouter";
 
 export const PROVIDER_TYPES: ProviderType[] = ["ollama", "lmstudio", "openrouter"];
@@ -156,7 +158,10 @@ export async function callOpenAICompat(
       model:    modelId,
       stream:   false,
       max_tokens: maxTokens,
-      messages: [{ role: "user", content: prompt }],
+      // A form to fill in: a model that can think spent a minute on it, or its whole answer.
+      // Not said to a service with a key, where some models refuse to be told
+      ...(apiKey ? { messages: [{ role: "user", content: prompt }] }
+        : { messages: withoutThinkingFirst([{ role: "user", content: prompt }], modelId), reasoning_effort: "none" }),
       ...(shape ? { response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema: shape } } } : {}),
     }),
     signal: limit,

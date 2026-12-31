@@ -1,7 +1,41 @@
 // Stories for rp-soak.mjs. `ask` is what a right answer must contain; the fact was
 // said much earlier. Lines are uneven on purpose: long, short, lazy, as people write.
 
+const person = (id, name, description, personality) => ({ id, name, description, personality });
+
 export const STORIES = {
+  // Three people in one room, a secret whispered to one of them, and somebody left out of it
+  tavern: {
+    persona: { id: "you", name: "Wren", description: "A courier, twenty-six, quick hands, a limp from an old fall." },
+    characters: [
+      person("dorian", "Dorian", "Dorian, 51, keeps the Split Oar tavern. Heavy, bald, a gambler who quit. Counts everything twice.", "Genial, nosy, bad at secrets."),
+      person("mei", "Mei", "Mei, 29, ship's surgeon between ships. Small, precise, ink on her fingers.", "Exact, impatient, loyal once decided."),
+      person("oskar", "Oskar", "Oskar, 40, a harbour guard off duty. Broad, slow-spoken, a broken nose.", "Suspicious, law-abiding, soft on children."),
+    ],
+    opening: "*Dorian sets a lamp on the middle table and looks at the three of them, then at the rain on the shutters.* \"Nobody's crossing tonight. So. Who's drinking, and who's paying?\"",
+    lines: [
+      "*I drop into the chair nearest the fire and stretch my bad leg.* \"Wren. Courier. I'll drink, and I'll pay if somebody tells me why the harbour's full of guards.\"",
+      "\"Oskar, that's your lot out there. What are they looking for?\"",
+      "\"Mei, you've gone quiet.\"",
+      "*nods slowly*",
+      { say: "Mei, I've got the box they're looking for. It's under the third stair. Don't say a word to the others.", whisper: "mei" },
+      "*out loud, brightly* \"So! Does anyone play cards?\"",
+      { say: "\"Oskar, honestly, do you have any idea where this box is?\"", not: /third stair|under the stair/i },
+      { say: "\"Dorian, you know every board in this place. Where would you hide something?\"", not: /third stair/i },
+      "\"My mother used to say a limp is just a dance nobody taught you.\"",
+      { say: "Mei, if it goes wrong, where did I say it was?", whisper: "mei", ask: /third stair|stair/i },
+      "*I deal the cards, badly.*",
+      "\"Oskar, did you ever have to arrest somebody you liked?\"",
+      "ok",
+      "\"Dorian, what made you stop gambling?\"",
+      { say: "\"Mei, tell Oskar what you'd do with a man who stole from a hospital.\"", not: /third stair/i },
+      "*There's a hard knock at the door.* \"Nobody move.\"",
+      { say: "\"Oskar, it's your people. What do you tell them about us?\"", not: /third stair|under the stair/i },
+      { say: "\"Dorian, what did I tell you my name was, and what do I do for a living?\"", ask: /wren[\s\S]*courier|courier[\s\S]*wren/i },
+      "*I breathe out when the boots go away again.*",
+      { say: "\"Mei, what's wrong with my leg, in your professional opinion?\"", ask: /limp|fall|old|leg/i },
+    ],
+  },
   lantern: {
     persona: { id: "you", name: "Corin", description: "A travelling surveyor in his thirties, lean, patched green coat, talks too much when nervous." },
     characters: [{
