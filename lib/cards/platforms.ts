@@ -286,7 +286,7 @@ export function detectPlatform(json: unknown): PlatformId {
   if (!json || typeof json !== "object") return "generic";
   const obj = json as Record<string, unknown>;
 
-  if (obj.spec === "chara_card_v2" || obj.spec === "chara_card_v1") {
+  if (obj.spec === "chara_card_v2" || obj.spec === "chara_card_v3" || obj.spec === "chara_card_v1") {
     // Distinguish RisuAI vs SillyTavern vs Chub by extensions
     if (obj.data && typeof obj.data === "object") {
       const data = obj.data as Record<string, unknown>;

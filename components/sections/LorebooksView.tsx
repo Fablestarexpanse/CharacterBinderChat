@@ -1,5 +1,6 @@
 "use client";
 
+import { splitKeys } from "@/lib/cards/loreKeys";
 import { useEffect, useState } from "react";
 import { useUiStore } from "@/lib/store/ui";
 import { useFableStore } from "@/lib/store";
@@ -18,7 +19,7 @@ import { ExportButtons } from "@/components/cards/ExportButtons";
 import { exportLorebook } from "@/lib/cards/export";
 
 function entryTokens(e: LoreEntry): number {
-  return estimateTokens(`${e.key.split(",")[0]?.trim() ?? ""}: ${e.value.trim()}`);
+  return estimateTokens(`${splitKeys(e.key)[0] ?? ""}: ${e.value.trim()}`);
 }
 
 export function LorebooksView() {
@@ -116,7 +117,7 @@ export function LorebooksView() {
             const isOpen = expanded.has(book.id);
             // Collapsed books still need to be identifiable at a glance
             const keyPreview = book.entries
-              .map((e) => e.key.split(",")[0]?.trim())
+              .map((e) => splitKeys(e.key)[0])
               .filter(Boolean)
               .join(" · ");
             return (

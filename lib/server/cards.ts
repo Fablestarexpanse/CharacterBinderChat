@@ -10,10 +10,11 @@
 
 import { cleanImageLook } from "@/lib/media/imageLook";
 import type { FableStore } from "@/lib/db/store";
-import type { Character, LoreEntry } from "@/lib/types";
+import type { Character, LoreEntry, Lorebook, LorebookSettings } from "@/lib/types";
 import { uniqueSlugId } from "@/lib/store/defaults";
 import { convertPayload, parseLorebook, type ImportedLorebook } from "@/lib/import/cardFile";
-import { characterToCard, loreToCharacterBook, lorebookToCard, personaToCard, scenarioToCard } from "@/lib/cards/tavern";
+import { characterToCard, isTavernCard, loreToCharacterBook, lorebookToCard, personaToCard, scenarioToCard, splitImageLook } from "@/lib/cards/tavern";
+import { sameBook } from "@/lib/cards/loreKeys";
 import { validateTavernCardV2 } from "@/lib/cards/validate";
 import { assetUrl } from "@/lib/db/assets";
 
@@ -72,10 +73,10 @@ export function getCard(store: FableStore, type: CardType, id: string): object {
       const book = typeof row.lorebookId === "string" ? store.getRow("lorebooks", row.lorebookId)?.data : undefined;
       return characterToCard(
         row as unknown as Character,
-        book ? loreToCharacterBook(String(book.name), book.description as string | undefined, (book.entries as LoreEntry[]) ?? []) : undefined,
+        book ? loreToCharacterBook(String(book.name), book.description as string | undefined, (book.entries as LoreEntry[]) ?? [], book.settings as LorebookSettings | undefined) : undefined,
       );
     }
-    case "lorebook": return lorebookToCard({ name: row.name, description: row.description as string | undefined, entries: (row.entries as LoreEntry[]) ?? [] });
+    case "lorebook": return lorebookToCard({ name: row.name, description: row.description as string | undefined, entries: (row.entries as LoreEntry[]) ?? [], settings: row.settings as LorebookSettings | undefined });
     case "persona":  return personaToCard({ name: row.name, description: String(row.description ?? ""), image: cleanImageLook(row.image) });
     case "scenario": return scenarioToCard({ name: row.name, scenario: String(row.scenario ?? ""), firstMessage: row.firstMessage as string | undefined });
   }
@@ -86,7 +87,7 @@ export function getCard(store: FableStore, type: CardType, id: string): object {
 function bookRow(store: FableStore, book: ImportedLorebook, name?: string): Row {
   const id = uniqueSlugId("lb", book.name, (i) => !!store.getRow("lorebooks", i));
   return {
-    id, name: name ?? book.name, ...(book.description ? { description: book.description } : {}),
+    id, name: name ?? book.name, ...(book.description ? { description: book.description } : {}), ...(book.settings ? { settings: book.settings } : {}),
     createdAt: nowIso(),
     entries: book.entries.map((e) => ({ ...e, id: `le-${Date.now()}-${rand()}`, lorebookId: id })),
   };
@@ -136,7 +137,7 @@ export function createCard(store: FableStore, type: CardType, payload: unknown, 
   // A card that says what it is wins over the type it was sent as. Without this a
   // character card sent as a persona fails with "missing a name", which sends the
   // caller looking in the wrong place.
-  const declared = ({ chara_card_v2: "character", persona_card_v1: "persona", scenario_card_v1: "scenario", script_card_v1: "script" } as Record<string, string>)[
+  const declared = ({ chara_card_v2: "character", chara_card_v3: "character", persona_card_v1: "persona", scenario_card_v1: "scenario", script_card_v1: "script" } as Record<string, string>)[
     String((payload as Record<string, unknown>).spec)];
   if (declared && declared !== type) throw new CardError(`that is a ${declared} card, not a ${type}`);
 
@@ -144,14 +145,14 @@ export function createCard(store: FableStore, type: CardType, payload: unknown, 
   // actual reason ("Description is required") rather than a generic refusal
   if (type === "character") {
     const p = payload as Record<string, unknown>;
-    const asCard = p.spec === "chara_card_v2" ? p : { spec: "chara_card_v2", spec_version: "2.0", data: p };
+    const asCard = { spec: "chara_card_v2", spec_version: "2.0", data: isTavernCard(p) ? p.data : p };
     const check = validateTavernCardV2({ ...asCard, data: { ...blankData(), ...(asCard.data as object) } });
     if (!check.valid) throw new CardError(check.errors.join("; "));
   }
 
   // A bare lorebook (no spec) is recognised by its key; the others by shape
   const key = type === "lorebook" ? "lorebook" : type === "persona" ? "persona" : type === "scenario" ? "scenario" : null;
-  const imported = convertPayload(type === "character" && (payload as Record<string, unknown>).spec !== "chara_card_v2"
+  const imported = convertPayload(type === "character" && !isTavernCard(payload as Record<string, unknown>)
     ? { spec: "chara_card_v2", spec_version: "2.0", data: payload } : payload, key);
   if (imported.kind === "unsupported") throw new CardError(imported.reason);
   if (imported.kind !== KIND[type]) throw new CardError(`that is a ${imported.kind} card, not a ${type}`);
@@ -164,7 +165,12 @@ export function createCard(store: FableStore, type: CardType, payload: unknown, 
       const id = uniqueSlugId("char", d.name ?? "", (i) => !!store.getRow("characters", i));
       let lorebookId: string | undefined;
       let sidekick: Row | null = null;
-      if (imported.embeddedBook) { sidekick = bookRow(store, imported.embeddedBook); lorebookId = sidekick.id; }
+      if (imported.embeddedBook) {
+        // The identical book already in the library is linked, as the app's own import does
+        const here = sameBook(imported.embeddedBook, store.listRows("lorebooks") as unknown as Lorebook[]);
+        if (!here) sidekick = bookRow(store, imported.embeddedBook);
+        lorebookId = here ?? sidekick!.id;
+      }
       primary = { ...stripUndefined(d), id, name: d.name ?? "", description: d.description ?? "", tags: d.tags ?? [], ...(lorebookId ? { lorebookId } : {}), createdAt: nowIso(), updatedAt: nowIso() };
       touches.push({ collection: "characters", id, row: primary });
       if (sidekick) touches.push({ collection: "lorebooks", id: sidekick.id, row: sidekick });
@@ -249,8 +255,12 @@ export function updateCard(store: FableStore, type: CardType, id: string, change
       if (!ok) throw new CardError(`"${field}" must be ${spec.kind === "string" ? "a string" : spec.kind === "strings" ? "an array of strings" : "an object"}`);
       // An empty string clears an optional field rather than storing ""
       row[spec.to] = field === "image" ? cleanImageLook(value)
+        // Our look rides in there too, where get_card shows it: what is written there counts
+        : field === "extensions" ? splitImageLook(value as Record<string, unknown>).rest
         : typeof value === "string" && field !== "name" && field !== "description" && value.trim() === "" ? undefined : value;
     }
+    const ours = (c.extensions as Record<string, unknown> | undefined)?.fablechat;
+    if (!("image" in c) && ours && typeof ours === "object" && "image" in ours) row.image = splitImageLook(c.extensions as Record<string, unknown>).look;
     if (typeof row.name !== "string" || !row.name.trim()) throw new CardError("name cannot be empty");
     if (typeof row.description !== "string" || !String(row.description).trim()) throw new CardError("description cannot be empty");
     for (const k of Object.keys(row)) if (row[k] === undefined) delete row[k];

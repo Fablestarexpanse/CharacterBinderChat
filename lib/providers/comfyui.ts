@@ -16,6 +16,9 @@ import { chainLoras } from "@/lib/media/loraChain";
 import { injectReferences } from "@/lib/media/imageLook";
 import type { ImageGenerationSettings, AspectRatio } from "@/lib/types";
 
+/** The text boxes of CLIPTextEncodeSDXL, …Flux and …SD3, one per encoder */
+const ENCODER_TEXTS = ["text_g", "text_l", "clip_g", "clip_l", "t5xxl"];
+
 const DEFAULT_BASE_URL = "http://127.0.0.1:8188";
 const POLL_INTERVAL_MS = 1500;
 const GENERATION_TIMEOUT_MS = 5 * 60 * 1000;
@@ -312,8 +315,19 @@ function applySettingsToWorkflow(
     if (node?.inputs && inputKey) node.inputs[inputKey] = value;
   };
 
+  // SDXL, Flux and SD3 text nodes take the prompt once per text encoder. Filling only the
+  // mapped box left half of the workflow author's own picture in every image.
+  const setTwins = (nodePath: string | null | undefined, text: string) => {
+    const [id, ...rest] = (nodePath ?? "").split(".");
+    const inputs = (result[id] as WorkflowNode | undefined)?.inputs;
+    if (!inputs || !ENCODER_TEXTS.includes(rest.at(-1) ?? "")) return;
+    for (const k of ENCODER_TEXTS) if (typeof inputs[k] === "string") inputs[k] = text;
+  };
+
   setPath(meta.promptNode, settings.prompt);
+  setTwins(meta.promptNode, settings.prompt);
   setPath(meta.negativePromptNode, settings.negativePrompt);
+  setTwins(meta.negativePromptNode, settings.negativePrompt);
   // LoRA Manager pipelines take a free-text `<lora:name:weight>` line; without
   // a node to put it in, selected LoRAs would silently never load.
   if (meta.loraSyntaxNode) {

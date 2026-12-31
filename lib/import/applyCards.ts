@@ -16,7 +16,7 @@ import { useUiStore } from "@/lib/store/ui";
 import { importBook, linkOrImportBook } from "./storeWrites";
 import { importArchive } from "./archive";
 import { isZip } from "@/lib/cards/zip";
-import { readTextChunk } from "@/lib/cards/png";
+import { isBlankArt, readTextChunk } from "@/lib/cards/png";
 import { BUNDLE_KEY, base64ToBytes, cleanBundle, type BundleImage, type CardBundle } from "@/lib/cards/bundle";
 
 export interface ImportResult {
@@ -106,8 +106,9 @@ async function applyCard(
       const bundle = await readBundle(file);
       const portrait = bundle?.portrait ? await imageToAvatar(blobOf(bundle.portrait)) : null;
       if (portrait) draft.avatar = portrait;
-      else if (file.size > 8 && isPng(new Uint8Array(await file.slice(0, 8).arrayBuffer()))) {
-        const avatar = await imageToAvatar(file);
+      else {
+        const head = new Uint8Array(await file.slice(0, 32).arrayBuffer());
+        const avatar = isPng(head) && !isBlankArt(head) ? await imageToAvatar(file) : null;
         if (avatar) draft.avatar = avatar;
       }
       let extra = "";

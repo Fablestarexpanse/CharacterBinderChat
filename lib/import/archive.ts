@@ -12,7 +12,7 @@
 import { useFableStore } from "@/lib/store";
 import { readZip } from "@/lib/cards/zip";
 import { imageToAvatar } from "@/lib/chat/assets";
-import { decodePngPayload, convertPayload, isPng, type ImportedCard } from "./cardFile";
+import { decodePngPayload, convertPayload, isBlankArt, isPng, type ImportedCard } from "./cardFile";
 import { findSameBook, importBook, linkOrImportBook } from "./storeWrites";
 import type { ImportResult } from "./applyCards";
 
@@ -79,7 +79,7 @@ export async function applyArchive(
       case "character": {
         const d = card.draft;
         if (store.characters.some((c) => same(c.name, d.name) && same(c.description, d.description))) { tally.duplicates++; break; }
-        const avatar = png ? (await makeAvatar(png)) ?? d.avatar : d.avatar;
+        const avatar = png && !isBlankArt(png) ? (await makeAvatar(png)) ?? d.avatar : d.avatar;
         let lorebookId: string | undefined;
         if (card.embeddedBook) lorebookId = linkOrImportBook(card.embeddedBook).id;
         store.addCharacter({ ...d, name: d.name ?? "Unnamed", description: d.description ?? "", tags: d.tags ?? [], avatar, lorebookId });

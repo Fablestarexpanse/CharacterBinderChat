@@ -1,5 +1,6 @@
 "use client";
 
+import { splitKeys } from "@/lib/cards/loreKeys";
 import { useFableStore } from "@/lib/store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ export function LoreTab() {
   // injected that generation skipped.
   const triggered = allEnabled.filter((e) => entryTriggered(e, recentText));
   const triggeredTokens = triggered.reduce(
-    (sum, e) => sum + estimateTokens(`${e.key.split(",")[0]?.trim()}: ${e.value.trim()}`),
+    (sum, e) => sum + estimateTokens(`${splitKeys(e.key)[0]}: ${e.value.trim()}`),
     0
   );
 

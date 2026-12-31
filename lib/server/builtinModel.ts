@@ -21,6 +21,7 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { getStore } from "@/lib/db";
 import type { LlmBackend } from "@/lib/llm/callers";
 import { MEMORY_MODEL } from "@/lib/llm/memoryModel";
@@ -129,17 +130,17 @@ async function download(url: string, dest: string, sha256: string, size?: number
   install.total = Number(res.headers.get("content-length")) || size || 0;
   install.done = 0;
   const hash = createHash("sha256");
-  const out = fs.createWriteStream(part);
   try {
-    for await (const chunk of Readable.fromWeb(res.body as import("node:stream/web").ReadableStream<Uint8Array>)) {
-      const buf = chunk as Buffer;
-      hash.update(buf);
-      install.done += buf.length;
-      if (!out.write(buf)) await new Promise<void>((r) => out.once("drain", () => r()));
-    }
-    await new Promise<void>((resolve, reject) => out.end((e?: Error | null) => (e ? reject(e) : resolve())));
+    // pipeline, so a full disk ends here too: a bare stream's error went unheard and the
+    // set-up stayed "running" until a restart
+    await pipeline(Readable.fromWeb(res.body as import("node:stream/web").ReadableStream<Uint8Array>), async function* (chunks) {
+      for await (const chunk of chunks) {
+        hash.update(chunk as Buffer);
+        install.done += (chunk as Buffer).length;
+        yield chunk;
+      }
+    }, fs.createWriteStream(part));
   } catch (e) {
-    out.destroy();
     fs.rmSync(part, { force: true });
     throw e;
   }

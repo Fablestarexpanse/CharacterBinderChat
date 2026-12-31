@@ -9,8 +9,9 @@
 //   scenario                                     → scenario_card_v1
 //   script                                       → script_card_v1 (unsupported)
 
-import type { Character, LoreEntry } from "@/lib/types";
-import { decodeCardPng, isPng } from "@/lib/cards/png";
+import type { Character, LoreEntry, LorebookSettings } from "@/lib/types";
+import { decodeCardPng, isBlankArt, isPng } from "@/lib/cards/png";
+import { joinKeys } from "@/lib/cards/loreKeys";
 import { cardData, cardToCharacterDraft, splitImageLook } from "@/lib/cards/tavern";
 import type { ImageLook } from "@/lib/media/imageLook";
 import { detectPlatform } from "@/lib/cards/platforms";
@@ -21,6 +22,7 @@ import { convertCardFrom } from "@/lib/cards/convert";
 export interface ImportedLorebook {
   name: string;
   description?: string;
+  settings?: LorebookSettings;
   entries: Array<Omit<LoreEntry, "id" | "lorebookId">>;
 }
 
@@ -35,7 +37,7 @@ export type ImportedCard =
 // One codec for read and write: lib/cards/png.ts. This file used to carry its own
 // read-only copy.
 
-export { isPng };
+export { isBlankArt, isPng };
 
 /** Extract the embedded JSON payload (and which keyword held it) from a PNG. */
 export function decodePngPayload(bytes: Uint8Array): { key: string; json: unknown } | null {
@@ -47,10 +49,12 @@ export function decodePngPayload(bytes: Uint8Array): { key: string; json: unknow
 // ─── Converters ───────────────────────────────────────────────────────────────
 
 type Obj = Record<string, unknown>;
+const asObj = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? v as Obj : undefined);
 const str = (o: Obj, k: string) => (typeof o[k] === "string" ? (o[k] as string) : undefined);
 
 /** One CharacterBook / LoreBook / world-info entry → FableChat LoreEntry fields. */
-function convertLoreEntry(e: Obj): Omit<LoreEntry, "id" | "lorebookId"> | null {
+function convertLoreEntry(e: Obj | null): Omit<LoreEntry, "id" | "lorebookId"> | null {
+  if (!e || typeof e !== "object") return null;
   const keys = Array.isArray(e.keys) ? e.keys : Array.isArray(e.key) ? e.key : [];
   const content = str(e, "content") ?? str(e, "value") ?? "";
   if (!content.trim()) return null;
@@ -58,14 +62,16 @@ function convertLoreEntry(e: Obj): Omit<LoreEntry, "id" | "lorebookId"> | null {
     .filter((k): k is string => typeof k === "string" && k.trim().length > 0)
     .map((k) => k.trim());
   const constant = e.constant === true;
-  if (keywords.length === 0 && !constant) return null;
   // SillyTavern world-info spells these differently from card books
   const secondary = (Array.isArray(e.secondary_keys) ? e.secondary_keys : Array.isArray(e.keysecondary) ? e.keysecondary : [])
     .filter((k): k is string => typeof k === "string" && k.trim().length > 0)
     .map((k) => k.trim());
   const memo = str(e, "comment") ?? str(e, "name");
+  const order = [e.insertion_order, e.order].find((n): n is number => typeof n === "number");
+  const extensions = asObj(e.extensions);
   return {
-    key: keywords.join(", ") || (str(e, "name") ?? str(e, "comment") ?? "always"),
+    // Without a keyword (found by meaning in other tools) it never comes up here, but is not lost
+    key: joinKeys(keywords) || (constant ? str(e, "name") ?? str(e, "comment") ?? "always" : ""),
     ...(secondary.length > 0 ? { secondaryKeys: secondary } : {}),
     ...(e.selective === true ? { selective: true } : {}),
     ...((e.case_sensitive ?? e.caseSensitive) === true ? { caseSensitive: true } : {}),
@@ -77,10 +83,10 @@ function convertLoreEntry(e: Obj): Omit<LoreEntry, "id" | "lorebookId"> | null {
     enabled: e.enabled !== false && e.disable !== true,
     priority:
       typeof e.priority === "number" ? e.priority
-      : typeof e.insertion_order === "number" ? e.insertion_order
-      : typeof e.order === "number" ? e.order
-      : 5,
+      : order ?? 5,
     constant,
+    ...(typeof e.priority === "number" && order !== undefined && order !== e.priority ? { insertionOrder: order } : {}),
+    ...(extensions && Object.keys(extensions).length ? { extensions } : {}),
   };
 }
 
@@ -92,7 +98,8 @@ export function parseLorebook(
   json: unknown, fallbackName = "Imported Lorebook", { allowEmpty = false }: { allowEmpty?: boolean } = {},
 ): ImportedLorebook | null {
   if (!json || typeof json !== "object") return null;
-  const obj = json as Obj;
+  // A V3 book on its own is wrapped like a character
+  const obj = (json as Obj).spec === "lorebook_v3" ? asObj((json as Obj).data) ?? {} : json as Obj;
   const rawEntries: Obj[] = Array.isArray(obj.entries)
     ? (obj.entries as Obj[])
     : obj.entries && typeof obj.entries === "object"
@@ -108,11 +115,18 @@ export function parseLorebook(
   const entries = rawEntries
     .map(convertLoreEntry)
     .filter((e): e is Omit<LoreEntry, "id" | "lorebookId"> => e !== null);
-  if (entries.length === 0) return null;
+  if (!entries.some((e) => e.key)) return null;
 
+  const settings: LorebookSettings = {
+    ...(typeof obj.scan_depth === "number" ? { scan_depth: obj.scan_depth } : {}),
+    ...(typeof obj.token_budget === "number" ? { token_budget: obj.token_budget } : {}),
+    ...(typeof obj.recursive_scanning === "boolean" ? { recursive_scanning: obj.recursive_scanning } : {}),
+    ...(Object.keys(asObj(obj.extensions) ?? {}).length ? { extensions: asObj(obj.extensions) } : {}),
+  };
   return {
     name: str(obj, "name") ?? fallbackName,
     description: str(obj, "description"),
+    ...(Object.keys(settings).length ? { settings } : {}),
     entries,
   };
 }
@@ -187,7 +201,7 @@ export function convertPayload(json: unknown, key: string | null): ImportedCard 
       : { kind: "unsupported", reason: "Scenario card has no scenario text." };
   }
 
-  if (key === "lorebook" || (!spec && obj.entries && !str(obj, "first_mes") && !str(obj, "personality") && !obj.data)) {
+  if (key === "lorebook" || spec === "lorebook_v3" || (!spec && obj.entries && !str(obj, "first_mes") && !str(obj, "personality") && !obj.data)) {
     const book = parseLorebook(json, undefined, { allowEmpty: true });
     return book
       ? { kind: "lorebook", book }

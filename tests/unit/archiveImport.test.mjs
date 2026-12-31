@@ -179,7 +179,9 @@ test("a character's embedded lorebook is created and linked", async () => {
 });
 
 test("a PNG card's art becomes the avatar", async () => {
-  const png = encodeCardPng(BLANK_PNG, charJson(char("Ash")), "chara");
+  const art = Uint8Array.from(BLANK_PNG);
+  art[19] = art[23] = 2; // 2×2: the 1×1 stand-in is no portrait
+  const png = encodeCardPng(art, charJson(char("Ash")), "chara");
   await applyArchive(await planOf({ "Ash.png": png }), async () => "data:image/jpeg;base64,AVATAR");
   assert.equal(useFableStore.getState().characters[0].avatar, "data:image/jpeg;base64,AVATAR");
 });

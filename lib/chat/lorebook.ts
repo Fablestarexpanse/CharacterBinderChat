@@ -7,6 +7,7 @@
 // appear, and never otherwise.
 
 import { estimateTokens } from "./promptBuilder";
+import { splitKeys } from "@/lib/cards/loreKeys";
 import type { Lorebook, LoreEntry, Chat } from "@/lib/types";
 
 /** Default token budget for injected lore (matches the LoreTab meter). */
@@ -22,11 +23,6 @@ export function booksForChat(lorebooks: Lorebook[], chat: Pick<Chat, "lorebookId
   const ids = chat?.lorebookIds;
   if (ids === undefined) return lorebooks;
   return lorebooks.filter((b) => ids.includes(b.id));
-}
-
-/** Split a comma-separated key field into individual keywords. */
-function splitKeys(field: string): string[] {
-  return field.split(",").map((k) => k.trim()).filter((k) => k.length > 0);
 }
 
 /** An entry's primary keywords ("Kaspar, Kaspar Division"). */
@@ -93,7 +89,7 @@ export function matchLoreEntries(
   const out: string[] = [];
   let spent = 0;
   for (const entry of matched) {
-    const line = `${entry.key.split(",")[0].trim()}: ${entry.value.trim()}`;
+    const line = `${splitKeys(entry.key)[0] ?? ""}: ${entry.value.trim()}`;
     const cost = estimateTokens(line);
     if (spent + cost > budget && out.length > 0) continue; // keep at least one
     if (cost > budget && out.length === 0) continue;       // single oversized entry

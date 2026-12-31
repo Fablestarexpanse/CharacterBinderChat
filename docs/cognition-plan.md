@@ -377,3 +377,15 @@ The limit is the 4B model's judgement, not the wording. A better memory model wo
 - **An old promise you name cannot be found:** fixed. `liveCore` cut the list to 20 before `promisesToShow` ranked it. All are ranked now: 18 to 30 of 30 here too (28 open, 3 topics, both sides, 5 ages). Two words must still match, so a promise asked about in other words is still missed.
 - **Worth a trial, larger:** searching the original line as well as the fact; a "keep confidential" mark; hurt described by what caused it; the inspector saying where a memory fell out.
 - **Not worth it now, the paper agrees:** more graph, a search service, more agents.
+
+## Characters who see things their own way (handed in by Ronan, 31 December 2026; nothing started)
+
+Five papers, read here as abstracts (and DualMem's project page) only. What each one says, against what FableChat has:
+
+- **DualMem** (arxiv 2612.06745): a plain fact and, linked to it, what this character makes of it. The gain comes from a 4B model *trained* for it: the same abstract says untrained models, even at 685B, "rarely retain" the interpretations. So our untrained 4B memory model may well not manage it, and that is the first thing to measure. Their dataset is CC BY-NC.
+- **Nemori** (2508.03341): keeps what could not be predicted from what is already known. It is about which facts deserve keeping, tested on ordinary assistants' memory. A character changing their mind because you surprised them is our extension, not their result.
+- **PersMem** (2609.34372): personality sets what is felt, kept and recalled. Modest: 67.5% on telling personalities apart, 6.7 points over picking memories at random.
+- **Inner Thoughts** (2501.00383): private thoughts, and choosing when to voice them; people preferred it. Who answers and reaching out here are rules on purpose, because a model asked whether to speak was not trusted.
+- **ReverieMem** (2606.25632): first-person memories, who may know what, and manner by situation. The "who may know" part is what `known_to` and `told_by` already do. Manner by situation is new here.
+
+Suggested order: (1) interpretations, as a trial outside the app: the same scenes given to three different characters, does the 4B model give each a view that fits them, that the scene supports, and that is not said of the others? Go on only if it does. (2) Views that can be revised, with the event that changed them, replaced and undone the way facts are. (3) Recall weighted by personality, then manner by situation. Private thoughts last. Rule for all of them: a view is stored as a view, never as a fact, or a character's wrong idea becomes the truth of the story.

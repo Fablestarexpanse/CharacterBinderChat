@@ -10,8 +10,9 @@
 
 const SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 
-/** Keywords a character card may be stored under. Every tool picked its own. */
-export const CHARACTER_KEYS = ["chara", "character", "tavern", "tavern_card_v2"] as const;
+/** Keywords a character card may be stored under. Every tool picked its own. `ccv3` (Card V3) is last:
+ *  files that have it carry `chara` too, and tools that only know `chara` leave an old `ccv3` behind. */
+export const CHARACTER_KEYS = ["chara", "character", "tavern", "tavern_card_v2", "ccv3"] as const;
 /** Keywords for the non-character cards CharacterBinder writes. */
 export const DATA_KEYS = ["lorebook", "persona", "scenario", "script"] as const;
 export const CARD_KEYS: readonly string[] = [...CHARACTER_KEYS, ...DATA_KEYS];
@@ -30,6 +31,12 @@ export function pngDimensions(bytes: Uint8Array): { width: number; height: numbe
   const view = new DataView(bytes.buffer, bytes.byteOffset);
   return { width: view.getUint32(16, false), height: view.getUint32(20, false) };
 }
+
+/** The 1×1 stand-in a card without a picture is written into (BLANK_PNG): not somebody's portrait. */
+export const isBlankArt = (bytes: Uint8Array): boolean => {
+  const d = pngDimensions(bytes);
+  return !!d && d.width <= 1 && d.height <= 1;
+};
 
 // ─── CRC ──────────────────────────────────────────────────────────────────────
 

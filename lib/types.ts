@@ -282,6 +282,18 @@ export interface LoreEntry {
   position?: "before_char" | "after_char";
   /** The entry's memo / name in the source tool */
   comment?: string;
+  /** The card's insertion order, when it is not the same as `priority`. Kept for export, like `position` */
+  insertionOrder?: number;
+  /** What other tools keep on the entry (chance, depth…). Kept for export */
+  extensions?: Record<string, unknown>;
+}
+
+/** How other tools scan a book. FableChat does not use these; they go back out on export. */
+export interface LorebookSettings {
+  scan_depth?: number;
+  token_budget?: number;
+  recursive_scanning?: boolean;
+  extensions?: Record<string, unknown>;
 }
 
 export interface Lorebook {
@@ -290,6 +302,7 @@ export interface Lorebook {
   description?: string;
   /** Banner picture behind the book's header (asset URL; best at 770 × 110). Not a card field, so not exported */
   banner?: string;
+  settings?: LorebookSettings;
   entries: LoreEntry[];
   createdAt: string;
 }

@@ -159,8 +159,13 @@ function convertFromAgnai(obj: Record<string, unknown>): TavernCardV2 {
   card.data.description = String(obj.description ?? "");
   const persona = obj.persona as Record<string, unknown> | undefined;
   const attrs = persona?.attributes as Record<string, unknown> | undefined;
-  const personalityArr = attrs?.personality;
-  card.data.personality = Array.isArray(personalityArr) ? String(personalityArr[0] ?? "") : "";
+  // Ours is { personality: [text] }. Agnai's own is { text: [text] } for a plain one, and
+  // a list per trait ({ likes: ["tea", "rain"] }) for the other kinds
+  card.data.personality = Object.entries(attrs ?? {})
+    .map(([trait, v]) => [trait, (Array.isArray(v) ? v : [v]).filter((x) => typeof x === "string" && x.trim()).join(", ")])
+    .filter(([, said]) => said)
+    .map(([trait, said]) => (trait === "text" || trait === "personality" ? said : `${trait}: ${said}`))
+    .join("\n");
   card.data.scenario = String(obj.scenario ?? "");
   card.data.first_mes = String(obj.greeting ?? "");
   card.data.mes_example = String(obj.sampleChat ?? "");

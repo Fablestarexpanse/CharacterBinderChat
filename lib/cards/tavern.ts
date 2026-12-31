@@ -9,7 +9,8 @@
 // and from Character are original. License notice: THIRD_PARTY_NOTICES.md.
 
 import { cleanImageLook, type ImageLook } from "@/lib/media/imageLook";
-import type { Character, LoreEntry } from "@/lib/types";
+import { splitKeys } from "@/lib/cards/loreKeys";
+import type { Character, LoreEntry, LorebookSettings } from "@/lib/types";
 
 export interface CharacterBookEntry {
   keys: string[];
@@ -124,20 +125,22 @@ export function splitImageLook(extensions: Record<string, unknown> | undefined):
 
 /** A FableChat lorebook as an embeddable CharacterBook. */
 export function loreToCharacterBook(
-  name: string, description: string | undefined, entries: LoreEntry[],
+  name: string, description: string | undefined, entries: LoreEntry[], settings?: LorebookSettings,
 ): CharacterBook {
   return {
     name,
     ...(description ? { description } : {}),
-    extensions: {},
+    ...settings,
+    extensions: settings?.extensions ?? {},
     entries: entries.map((e, i) => {
-      const keys = e.key.split(",").map((k) => k.trim()).filter(Boolean);
+      const keys = splitKeys(e.key);
       return {
         keys,
         content:         e.value,
-        extensions:      {},
+        extensions:      e.extensions ?? {},
         enabled:         e.enabled,
-        insertion_order: e.priority ?? i,
+        insertion_order: e.insertionOrder ?? e.priority ?? i,
+        ...(e.insertionOrder !== undefined && e.priority !== undefined ? { priority: e.priority } : {}),
         constant:        e.constant ?? false,
         name:            e.comment || keys[0] || "",
         comment:         e.comment ?? "",
@@ -152,9 +155,12 @@ export function loreToCharacterBook(
 
 // ─── Card → character draft ───────────────────────────────────────────────────
 
-/** A v2 card nests its fields under `data`; v1 and FableChat's own JSON are flat. */
+/** Card V2 or V3: the same nested shape, V3 with a few fields more. */
+export const isTavernCard = (o: Obj): boolean => o.spec === "chara_card_v2" || o.spec === "chara_card_v3";
+
+/** A v2 or v3 card nests its fields under `data`; v1 and FableChat's own JSON are flat. */
 export const cardData = (o: Obj): Obj =>
-  o.spec === "chara_card_v2" && o.data && typeof o.data === "object" ? (o.data as Obj) : o;
+  isTavernCard(o) && o.data && typeof o.data === "object" ? (o.data as Obj) : o;
 
 /** Character fields from a card's data block, or null when it has no name. */
 export function cardToCharacterDraft(json: unknown): Partial<Character> | null {
@@ -174,16 +180,16 @@ export function cardToCharacterDraft(json: unknown): Partial<Character> | null {
     description:  str(data, "description") ?? "",
     personality:  str(data, "personality"),
     scenario:     str(data, "scenario"),
-    firstMessage: str(data, "first_mes") ?? str(data, "firstMessage"),
+    firstMessage: str(data, "first_mes") ?? str(data, "firstMessage") ?? str(data, "first_message"),
     avatar:       avatar && avatar !== "none" ? avatar : undefined,
     tags:         strList(data.tags),
-    exampleDialogue:         nonEmpty(str(data, "mes_example")),
+    exampleDialogue:         nonEmpty(str(data, "mes_example") ?? str(data, "example_dialogs")),
     systemPrompt:            nonEmpty(str(data, "system_prompt")),
     postHistoryInstructions: nonEmpty(str(data, "post_history_instructions")),
     alternateGreetings:      greetings.length > 0 ? greetings : undefined,
     creator:                 nonEmpty(str(data, "creator")),
     creatorNotes:            nonEmpty(str(data, "creator_notes")),
-    characterVersion:        nonEmpty(str(data, "character_version")),
+    characterVersion:        nonEmpty(str(data, "character_version") ?? str(data, "version")),
     // A card carries it in extensions; FableChat's own flat JSON (and an agent's
     // create call) may carry it as a top-level field
     image:                   splitImageLook(extensions).look ?? cleanImageLook(data.image),
@@ -214,7 +220,7 @@ export function formatExampleDialogue(text: string): string {
 // the same PNG container under their own keyword, and the same importer reads them.
 
 /** A lorebook in CharacterBinder's interchange shape (entries identified by position). */
-export function lorebookToCard(book: { name: string; description?: string; entries: LoreEntry[] }) {
+export function lorebookToCard(book: { name: string; description?: string; entries: LoreEntry[]; settings?: LorebookSettings }) {
   return {
     name: book.name,
     description: book.description ?? "",
@@ -224,9 +230,10 @@ export function lorebookToCard(book: { name: string; description?: string; entri
     scan_depth: 50,
     token_budget: 512,
     recursive_scanning: false,
-    extensions: {},
+    extensions: {} as Record<string, unknown>,
+    ...book.settings,
     entries: book.entries.map((e, i) => {
-      const keys = e.key.split(",").map((k) => k.trim()).filter(Boolean);
+      const keys = splitKeys(e.key);
       return {
         id: i,
         keys,
@@ -235,13 +242,13 @@ export function lorebookToCard(book: { name: string; description?: string; entri
         content: e.value,
         constant: e.constant ?? false,
         selective: e.selective ?? false,
-        insertion_order: e.priority ?? 100,
+        insertion_order: e.insertionOrder ?? e.priority ?? 100,
         enabled: e.enabled,
         position: e.position ?? "before_char",
         case_sensitive: e.caseSensitive ?? false,
         name: e.comment || keys[0] || "",
         priority: e.priority ?? 10,
-        extensions: {},
+        extensions: e.extensions ?? {},
       };
     }),
   };

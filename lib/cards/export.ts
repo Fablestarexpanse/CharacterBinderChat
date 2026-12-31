@@ -124,7 +124,7 @@ export async function buildCharacterFile(
 ): Promise<CardFile & { lossy: string[] }> {
   const card = characterToCard(
     character,
-    book ? loreToCharacterBook(book.name, book.description, book.entries) : undefined,
+    book ? loreToCharacterBook(book.name, book.description, book.entries, book.settings) : undefined,
   );
   const check = validateTavernCardV2(card);
   if (!check.valid) throw new Error(check.errors.join("; "));
@@ -265,7 +265,7 @@ export async function drawTradingCardFace(character: Character, options: CardArt
 export async function buildTradingCard(character: Character, opts: TradingCardOptions = {}): Promise<TradingCardFile> {
   const card = characterToCard(
     character,
-    opts.book ? loreToCharacterBook(opts.book.name, opts.book.description, opts.book.entries) : undefined,
+    opts.book ? loreToCharacterBook(opts.book.name, opts.book.description, opts.book.entries, opts.book.settings) : undefined,
   );
   const check = validateTavernCardV2(card);
   if (!check.valid) throw new Error(check.errors.join("; "));
