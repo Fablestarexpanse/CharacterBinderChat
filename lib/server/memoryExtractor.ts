@@ -16,6 +16,7 @@ import { callLLM, parseLLMJson } from "@/lib/llm/callers";
 import { embedTexts, vecToBuffer } from "@/lib/llm/embeddings";
 import { familyWasSaid, kinBelongsTo, placeAsSaid } from "@/lib/db/kinship";
 import { factText } from "@/lib/server/embedMissing";
+import { saidOfAnother } from "@/lib/server/aboutWhom";
 import { promisorOf, type PromiseLine } from "@/lib/server/promisor";
 import { syncToCore } from "@/lib/server/coreMemory";
 import { isEntityType, isWritableStatName } from "@/lib/db/models";
@@ -260,6 +261,7 @@ function writeFacts(
     const objectEntity = store.getEntity(chatId, f.object);
     // Nobody's name is another person in the story ("Maren has_name Corin")
     if (objectEntity?.type === "character" && normPredicate(f.predicate) === "has_name") continue;
+    if (saidOfAnother(f.subject, store.getEntity(chatId, f.subject)?.name ?? "", String(f.predicate), objectEntity?.name ?? String(f.object), saidBy)) continue;
     if (isIdleReread(store, chatId, f, objectEntity?.name ?? String(f.object), saidNow, shown, witnessIds)) continue;
 
     store.ensureEntity(chatId, f.subject, "character", f.subject, "", witnessIds);
