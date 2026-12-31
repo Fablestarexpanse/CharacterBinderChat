@@ -257,6 +257,8 @@ function writeFacts(
     if (f.subject === f.object) continue;
 
     const objectEntity = store.getEntity(chatId, f.object);
+    // Nobody's name is another person in the story ("Maren has_name Corin")
+    if (objectEntity?.type === "character" && normPredicate(f.predicate) === "has_name") continue;
     if (isIdleReread(store, chatId, f, objectEntity?.name ?? String(f.object), saidNow, shown, witnessIds)) continue;
 
     store.ensureEntity(chatId, f.subject, "character", f.subject, "", witnessIds);
@@ -619,13 +621,20 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
       renderTemplate(promptTemplate(id), { promisor, promise: o.description, ...vars })).catch(() => "");
     return parseLLMJson<Record<string, unknown> | null>(answer, null)?.[field];
   };
+  const saidBy = messages.flatMap((m) => {
+    const by = m.role === "user" ? "player" : !present.length ? characterId : present.find((p) => p.name === m.speaker)?.id;
+    return by ? [{ by, text: m.content }] : [];
+  });
+  const names = [personaName ?? "", characterName ?? "", ...present.map((p) => p.name)];
   // An offhand "forty crowns buys passage, not lessons" kept as a promise came back in every
   // prompt, and the character said it in every reply. No answer: it stays.
   const isPromise = async (c: { promisor: string; description: string }) => {
     const promisorId = resolver.resolve(text(c.promisor)), description = text(c.description);
     if (store.listAllCommitments(chatId, "active").some((o) => isRestatement(description, o.description))) return true; // told apart when written
     const kind = await ask("memory.promise-real", { promisorId, description }, {}, "kind");
-    return !["order", "threat", "remark"].includes(kind as string);
+    if (!["order", "threat", "remark"].includes(kind as string)) return true;
+    // Somebody saying "I'll …" is better evidence than a small model's opinion. A threat says it too, with a condition
+    return !(kind === "threat" && /\b(?:if|unless|or|again)\b/i.test(description)) && !!promisorOf(saidBy, description, names);
   };
   const key = (o: OpenPromise) => `${o.promisorId} ${o.description}`;
   const asked = new Set(maybe.map(key));
@@ -663,10 +672,6 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
       const by = m.speaker === personaName ? "player" : present.find((p) => p.name === m.speaker)?.id;
       return by ? [{ by, words: lineWords(m.content) }] : [];
     }) : [];
-    const saidBy = messages.flatMap((m) => {
-      const by = m.role === "user" ? "player" : !present.length ? characterId : present.find((p) => p.name === m.speaker)?.id;
-      return by ? [{ by, text: m.content }] : [];
-    });
     const writtenEntities    = writeEntities(store, chatId, extracted, resolver, witnessIds);
     const writtenFacts       = writeFacts(store, chatId, extracted, resolver, witnessIds, spoken, saidBy,
       messages.slice(contextCount).map((m) => m.content).join(" "), messages.map((m) => m.content).join(" "));
@@ -675,7 +680,7 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
     // Small models list a new promise as made and kept in the same answer. Only one
     // that was already open can be closed; wrongly closed, it would be forgotten.
     const openBefore = new Set(store.listAllCommitments(chatId, "active").map((c) => c.id));
-    const writtenCommitments = writeCommitments(store, chatId, extracted, resolver, witnessIds, saidBy, [personaName ?? "", characterName ?? "", ...present.map((p) => p.name)]);
+    const writtenCommitments = writeCommitments(store, chatId, extracted, resolver, witnessIds, saidBy, names);
     resolveCommitments(store, chatId, closings, witnessIds, openBefore);
     const writtenSharedLanguage        = writeSharedLanguage(store, chatId, extracted, witnessIds, messages.flatMap((m) => m.role === "user" ? [m.content] : []));
 

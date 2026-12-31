@@ -14,7 +14,10 @@ let raw = "";
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (...a) => {
   const res = await realFetch(...a);
-  if (String(a[0]).endsWith("/api/generate")) raw = (await res.clone().json()).response ?? "";
+  if (String(a[0]).endsWith("/api/generate")) {
+    const said = (await res.clone().json()).response ?? "";
+    if (said.includes('"commitments"')) raw = said; // not the questions asked about each promise after
+  }
   return res;
 };
 

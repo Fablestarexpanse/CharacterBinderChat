@@ -70,3 +70,26 @@ test("a picture you sent is remembered as what it shows", async () => {
   await settle("e", { facts: [{ subject: "player", predicate: "owns", object: "grey cat" }] }, ["look", "Aw."], { attachments });
   assert.match(said("e").join(), /grey cat/);
 });
+
+test("nobody is named after somebody else in the story", async () => {
+  await settle("named", { entities: [{ id: "lila", name: "Lila", type: "character" }],
+    facts: [{ subject: "june", predicate: "has_name", object: "Lila" }, { subject: "june", predicate: "has_name", object: "Heron" }] },
+    ["Lila calls you Heron, does she?", "She does. Heron it is."]);
+  assert.deepEqual(said("named").filter((f) => f.startsWith("has_name")), ["has_name=Heron"]);
+});
+
+test("a promise said with \"I'll\" outweighs the model calling it an order or a threat, unless it has a condition", async () => {
+  const kept = async (id, kind, line = "I'll bring Jonas down the mountain by first light. Keep the lamps lit on the ridge.", ...said) => {
+    const both = (said.length ? said : ["Bring Jonas down the mountain by first light", "Keep the lamps lit on the ridge"]).map((description) => ({ promisor: "player", description }));
+    globalThis.fetch = async (u, i) => /embed|api\/v0/.test(String(u)) ? new Response(null, { status: 503 })
+      : Response.json({ response: JSON.stringify(/Which is it\?/.test(JSON.parse(i.body).prompt) ? { kind } : { commitments: both }) });
+    const messages = [{ id: id + "0", chatId: id, role: "user", content: line }, { id: id + "1", chatId: id, role: "assistant", characterId: "june", content: "Go." }];
+    s.patchAppState({ upserts: { chats: [{ id, characterId: "june", messages }] } });
+    await settleTurn({ chatId: id, characterId: "june", characterName: "June", personaName: "Ronan", providerType: "ollama", providerBaseUrl: "http://localhost:11434", modelId: "stub",
+      messages: messages.map((m) => ({ role: m.role, content: memoryContent(m) })), source: { messageId: id + "1", exchanges: 1, lines: messages.map((m) => [m.id, m.characterId ?? null, "scene"]) } });
+    return s.listAllCommitments(id).map((c) => c.description.split(" ")[0]);
+  };
+  assert.deepEqual(await kept("ill-order", "order"), ["Bring"]);
+  assert.deepEqual(await kept("ill-threat", "threat"), ["Bring"]);
+  assert.deepEqual(await kept("ill-if", "threat", "Lie to me again and I'll throw your books in the harbour.", "Throw your books in the harbour if you lie again"), []);
+});
