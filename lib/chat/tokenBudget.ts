@@ -20,12 +20,14 @@ const MODEL_CONTEXT_MAP: Array<{ pattern: RegExp; tokens: number }> = [
 const CONTEXT_DEFAULT = 8_192; // conservative
 
 /**
- * The context size to fit a chat into: the preset's own, else what the provider says
+ * The context size to fit a chat into. LM Studio's window is fixed when the model loads, so
+ * a preset can only ask for less than it. Otherwise: the preset's own, else what the provider says
  * the model takes, else a guess from its name. Ollama is told the size with every request
  * (num_ctx) and sets the memory aside for it, so there it is the default unless you
  * choose more. Untold, Ollama used its own smaller size and dropped the start of the prompt.
  */
 export function contextSizeFor(providerId: ProviderId, modelId: string, chosen?: number, known?: number): number {
+  if (providerId === "lmstudio" && known) return chosen && chosen > 0 ? Math.min(chosen, known) : known;
   if (chosen && chosen > 0) return chosen;
   if (known) return known;
   if (providerId === "ollama") return CONTEXT_DEFAULT;
@@ -44,6 +46,8 @@ export interface FittedHistory<M> {
 }
 
 /**
+ * Once full, the oldest lines go several at a time: letting go of one a turn moved the
+ * start of the prompt every turn, and a local model then reads all of it again.
  * Trim the oldest messages until system prompt + history + reserved output
  * fit the model's context window. The newest `keep` messages always stay, even
  * if they alone exceed the budget: two when a prefill follows your line.
@@ -66,6 +70,17 @@ export function fitHistoryToBudget<M extends { content: string }>(
     if (kept.length >= keep && historyTokens + t > budgetForHistory) break;
     kept.unshift(messages[i]);
     historyTokens += t;
+  }
+
+  if (kept.length < messages.length) {
+    const cost = (m: M) => estimateTokens(m.content) + 4;
+    const gone = messages.slice(0, messages.length - kept.length).reduce((n, m) => n + cost(m), 0);
+    // Counted from the start of the chat, so the next turns land on the same line
+    const step = contextMax / 8, upTo = Math.ceil(gone / step) * step;
+    for (let n = gone; kept.length > keep && n + cost(kept[0]) <= upTo; ) {
+      const c = cost(kept.shift()!);
+      n += c; historyTokens -= c;
+    }
   }
 
   return {

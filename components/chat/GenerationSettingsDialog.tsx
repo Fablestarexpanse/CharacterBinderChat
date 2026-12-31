@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DEFAULT_GENERATION_PARAMS } from "@/lib/providers/params";
+import type { ParamKey } from "@/lib/types";
+import { ThinkingSwitch } from "./ThinkingSwitch";
 
 export function GenerationSettingsDialog({
   chatId,
@@ -35,7 +37,7 @@ export function GenerationSettingsDialog({
   // else the shared default — so the dialog never displays a number that isn't
   // what would actually be sent.
   const activePreset = presets.find((p) => p.id === (chat.presetId ?? defaultPresetId));
-  const effective = (key: keyof typeof DEFAULT_GENERATION_PARAMS): number =>
+  const effective = (key: ParamKey): number =>
     chat.settings?.[key] ?? activePreset?.params?.[key] ?? DEFAULT_GENERATION_PARAMS[key];
 
   return (
@@ -90,6 +92,12 @@ export function GenerationSettingsDialog({
               onChange={(v) => updateChatSettings(chat.id, { maxTokens: v })}
               min={256} max={8192} step={256}
             />
+            {chat.providerId !== "openrouter" && (
+              <ThinkingSwitch
+                checked={chat.settings?.thinking ?? activePreset?.params?.thinking ?? false}
+                onChange={(v) => updateChatSettings(chat.id, { thinking: v })}
+              />
+            )}
           </div>
         </div>
         <div className="flex items-center justify-between border-t border-[var(--border)] px-5 py-3">

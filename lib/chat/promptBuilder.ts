@@ -6,16 +6,20 @@
 import { expandMacros, formatExampleDialogue } from "@/lib/cards/tavern";
 import type { Character, Persona } from "@/lib/types";
 import type { CoreMemory } from "@/lib/db/models";
-import { topicWords } from "@/lib/text/overlap";
+import { normalizeText, topicWords } from "@/lib/text/overlap";
 
 // ─── Token estimation ─────────────────────────────────────────────────────────
 
 /**
- * Rough token count: ~4 chars per token for English prose.
- * Good enough for budget decisions; don't use for billing.
+ * Rough token count, for budget decisions only: about 4 plain letters a token, 2 of an
+ * accented or Cyrillic word, and nearly one each for Chinese, Japanese and Korean.
+ * Counted as English, a Japanese chat was four times longer than we thought, and the
+ * model's server cut its start off without a word.
  */
 export function estimateTokens(text: string): number {
-  return Math.ceil(text.length / 4);
+  const wide = text.match(/[\u1100-\u11ff\u2e80-\uffef]/g)?.length ?? 0;
+  const other = (text.match(/[^\x00-\x7f]/g)?.length ?? 0) - wide;
+  return Math.ceil((text.length - wide - other) / 4 + other / 2 + wide * 0.9);
 }
 
 // ─── Core Memory formatter ────────────────────────────────────────────────────
@@ -136,14 +140,26 @@ export interface SystemPromptInput {
  * With core memory:    ~600-900 tokens.
  * With known facts:    +~100-200 tokens.
  */
-export function buildSystemPrompt({
+export function buildSystemPrompt(input: SystemPromptInput): string {
+  const { card, now } = buildPromptParts(input);
+  return [card, now].filter(Boolean).join("\n\n");
+}
+
+/**
+ * The same prompt in two halves. `card` is who they are, the same every turn; `now` is
+ * what they know and feel at this moment, and the reminders. `now` is sent after the
+ * history (see `withNotes`): in front of it, every new memory made a local model read
+ * the whole chat again before its first word.
+ */
+export function buildPromptParts({
   character, coreMemory, recent, persona,
   knownFacts, episodes, insights, lore, sharedLanguage, feelings,
   globalPrompt, customPrompt, forbiddenWords,
-}: SystemPromptInput): string {
-  if (!character) return "You are a helpful assistant.";
+}: SystemPromptInput): { card: string; now: string } {
+  if (!character) return { card: "You are a helpful assistant.", now: "" };
 
-  const sections: string[] = [];
+  const steady: string[] = [];
+  let sections = steady;
 
   // ── Identity ──────────────────────────────────────────────────────────────
   sections.push(`You are ${character.name}. Stay in character throughout the entire conversation.`);
@@ -184,6 +200,10 @@ export function buildSystemPrompt({
   }
 
   // ── Core Memory Block (Drawer 1) ──────────────────────────────────────────
+  // Everything from here on changes as the story goes
+  const passing: string[] = [];
+  sections = passing;
+
   if (coreMemory) {
     const persona = coreMemory.persona?.trim();
     if (persona && persona !== `${character.name} is a character in this story. Their personality and backstory will emerge through conversation.`) {
@@ -258,7 +278,41 @@ export function buildSystemPrompt({
 
   // Cards are written with {{char}} / {{user}} placeholders; the model must see
   // names. Expanded once over everything, so lore and persona text are covered too.
-  return expandMacros(sections.join("\n\n"), { char: character.name, user: persona?.name ?? "User" });
+  const names = { char: character.name, user: persona?.name ?? "User" };
+  return { card: expandMacros(steady.join("\n\n"), names), now: expandMacros(passing.join("\n\n"), names) };
+}
+
+/**
+ * What a character has said or done more than once in their last eight replies, whole
+ * sentences, most used first. Models copy their own past lines until every reply is made
+ * of them: 19% of a looping chat's phrases were old, and naming the worn-out lines made
+ * that 2%, where repeat and frequency penalties changed nothing.
+ */
+export function wornOut(replies: string[]): string[] {
+  const uses = new Map<string, { said: string; n: number }>();
+  for (const reply of replies.slice(-8)) {
+    const seen = new Set<string>();
+    for (const s of reply.split(/(?<=[.!?…]["”*']*)\s+|(?<=[。！？])|\n+/)) {
+      const words = normalizeText(s), said = s.replace(/^[\s*"“”]+|[\s*"“”]+$/g, "");
+      // Three words, or as much in a language written without spaces
+      if ((words.split(" ").length < 3 && !/[\u2e80-\uffef]{6}/.test(words)) || seen.has(words)) continue;
+      seen.add(words);
+      const u = uses.get(words) ?? { said, n: 0 };
+      u.n++; uses.set(words, u);
+    }
+  }
+  return [...uses.values()].filter((u) => u.n > 1).sort((a, b) => b.n - a.n).slice(0, 8).map((u) => u.said);
+}
+
+/**
+ * Puts the notes in front of the newest line from the other side. Not a system message
+ * of their own: several models' templates refuse one in the middle of a chat.
+ */
+export function withNotes<M extends { role: string; content: string }>(messages: M[], notes: string, name: string): M[] {
+  const at = messages.findLastIndex((m) => m.role === "user");
+  if (!notes || at < 0) return messages;
+  return messages.map((m, i) => i !== at ? m : { ...m, content:
+    `[Notes for ${name} alone. Nobody in the story says or hears them]\n${notes}\n[End of notes. The story goes on here]\n\n${m.content}` });
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

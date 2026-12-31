@@ -111,7 +111,7 @@ async function run(task: Turn, signal?: AbortSignal) {
   const every = (n: number) => evidence.at(-1)?.role === "assistant" && exchanges % n === 0;
   const plans = await Promise.all([
     prepareExtraction(backend, contextCount),
-    prepareRewrite({ ...backend, characterName, recentMessages: task.messages }),
+    prepareRewrite({ ...backend, characterName, recentMessages: task.messages, newLines: evidence.length, selfToo: every(8) }),
     ...(every(8) ? [prepareEpisode({ ...backend, mode: "episode" })] : []),
     ...(every(24) ? [prepareEpisode({ ...backend, mode: "reflect" })] : []),
   ]);

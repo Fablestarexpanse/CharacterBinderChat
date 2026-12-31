@@ -289,5 +289,7 @@ test("direct chats and older group lines get no such marks", async t => {
   scene(t, "plain", { group: false });
   assert.doesNotMatch(await sent("plain", "june"), /was not there/);
   scene(t, "old", { stamped: false });
-  assert.doesNotMatch(JSON.stringify((await assemblePrompt("old", "june")).history.slice(1)), /was not there/);
+  // The notes explain the mark; no line may carry it
+  const lines = (await assemblePrompt("old", "june")).history.slice(1).map((m) => m.content.split("[End of notes.").at(-1));
+  assert.doesNotMatch(lines.join("\n"), /was not there/);
 });

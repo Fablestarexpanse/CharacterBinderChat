@@ -30,6 +30,34 @@ test("the shape is sent, and a server that refuses it is asked again without it"
   assert.equal("response_format" in seen[3], false, "callers that ask for no shape are unchanged");
 });
 
+test("a model that can think is told not to, unless you choose it", async () => {
+  const real = globalThis.fetch; const sent = [];
+  globalThis.fetch = async (_, i) => { sent.push(JSON.parse(i.body)); return new Response('data: {"choices":[{"delta":{"content":"hi"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'); };
+  const go = async (model, params) => { for await (const w of new LMStudioProvider("http://x").streamChat([{ role: "system", content: "You are June." }, { role: "user", content: "hi" }], model, params)) void w; return sent.at(-1); };
+  try {
+    const muse = await go("muse-glimmer-1.5-30b-uncensored");
+    assert.equal(muse.reasoning_effort, "none");
+    assert.match(muse.messages[0].content, /^You are June\.\n\nReasoning strength: 8\.$/);
+    const other = await go("qwen/qwen3-1.7b");
+    assert.equal(other.reasoning_effort, "none");
+    assert.equal(other.messages[0].content, "You are June.");
+    const chosen = await go("muse-glimmer-1.5-30b-uncensored", { thinking: true });
+    assert.equal("reasoning_effort" in chosen, false);
+    assert.equal(chosen.messages[0].content, "You are June.");
+    assert.equal("thinking" in chosen, false);
+  } finally { globalThis.fetch = real; }
+});
+
+test("the window is the one the model was loaded with", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (u) => Response.json({ data: String(u).includes("api/v0/models") ? [{ id: "a", loaded_context_length: 4096 }, { id: "b", state: "not-loaded" }] : [] });
+  try {
+    const p = new LMStudioProvider("http://x");
+    assert.equal(await p.contextLength("a"), 4096);
+    assert.equal(await p.contextLength("b"), undefined);
+  } finally { globalThis.fetch = real; }
+});
+
 test("the page never asks LM Studio itself", async () => {
   const real = globalThis.fetch; const urls = [];
   globalThis.fetch = async (u) => { urls.push(String(u)); return Response.json({ data: [{ id: "a/b" }] }); };

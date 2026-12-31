@@ -8,11 +8,11 @@ export const dynamic = "force-dynamic";
 // ─── /api/lmstudio/v1/* ───────────────────────────────────────────────────────
 // Same-origin way to the user's LM Studio. Its server refuses web pages unless
 // "Enable CORS" is switched on (off by default), so a page asking it directly saw
-// "offline" and no models while it was running. This server can ask. Only the two
+// "offline" and no models while it was running. This server can ask. Only the three
 // calls the app makes are passed on, to the address given as ?base=…; a reply is
 // streamed through as it comes, and Stop in the page stops it in LM Studio too.
 
-const ALLOWED: Record<string, string> = { "v1/models": "GET", "v1/chat/completions": "POST" };
+const ALLOWED: Record<string, string> = { "v1/models": "GET", "api/v0/models": "GET", "v1/chat/completions": "POST" };
 
 async function proxy(req: NextRequest, params: Promise<{ path: string[] }>): Promise<Response> {
   const denied = guardPassThrough(req);

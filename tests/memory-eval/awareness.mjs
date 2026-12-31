@@ -10,6 +10,7 @@ const [model, show] = process.argv.slice(2);
 const { useFableStore: store } = await import("../../lib/store/index.ts");
 const { assemblePrompt } = await import("../../lib/chat/generation.ts");
 const { getStore } = await import("../../lib/db/index.ts");
+const { withoutThinkingFirst } = await import("../../lib/providers/lmstudio.ts");
 const { GET } = await import("../../app/api/chat/core-memory/route.ts");
 const real = globalThis.fetch;
 globalThis.fetch = async (u, i) => String(u).startsWith("/api/chat/core-memory") ? GET(new Request("http://localhost" + u)) : String(u).startsWith("http://127.0.0.1:1234") ? real(u, i) : new Response("{}", { status: 503 });
@@ -43,8 +44,8 @@ for (const [n, [line, fact, topic]] of secrets.entries()) for (const alone of [t
 }
 const score = {}, bad = [];
 const one = async j => {
-  const body = { model, messages: j.history, temperature: 0.7, max_tokens: 900, ...(model.includes("28b") ? { reasoning_effort: "low" } : {}) };
-  const r = await (await real("http://127.0.0.1:1234/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+  const body = { model, messages: withoutThinkingFirst(j.history, model), temperature: 0.7, max_tokens: 900, reasoning_effort: "none" };
+  const r = await (await real(`${process.env.FABLE_EVAL_LLM ?? "http://127.0.0.1:1234"}/v1/chat/completions`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
   const a = (r.choices?.[0]?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
   const said = (a.toLowerCase().match(/\b(yes|yeah|no|not|doesn't|hasn't|nope)\b/) ?? ["?"])[0], yes = /^ye/.test(said);
   const k = `${j.memory ? "from memory " : "from the talk"} | Elias ${j.alone ? "was away " : "was there"}`;

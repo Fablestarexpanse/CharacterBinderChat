@@ -602,11 +602,19 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
   const scene = (from: number, to?: number) => messages.slice(Math.max(0, from), to)
     .map((m) => `${m.speaker ?? (m.role === "user" ? personaName ?? "User" : characterName ?? characterId)}: ${m.content}`).join("\n");
   const before = scene(contextCount - 2, contextCount), fresh = scene(contextCount), lately = scene(contextCount - 2);
-  const ask = async (id: "memory.promise-done" | "memory.promise-check", o: OpenPromise, vars: Record<string, string>) => {
+  const ask = async (id: "memory.promise-done" | "memory.promise-check" | "memory.promise-real", o: OpenPromise, vars: Record<string, string>, field = "state") => {
     const promisor = o.promisorId === "player" ? personaName ?? "User" : nameOf.get(o.promisorId) ?? o.promisorId;
     const answer = await callLLM({ providerType, providerBaseUrl, modelId, apiKey },
       renderTemplate(promptTemplate(id), { promisor, promise: o.description, ...vars })).catch(() => "");
-    return parseLLMJson<{ state?: unknown } | null>(answer, null)?.state;
+    return parseLLMJson<Record<string, unknown> | null>(answer, null)?.[field];
+  };
+  // An offhand "forty crowns buys passage, not lessons" kept as a promise came back in every
+  // prompt, and the character said it in every reply. No answer: it stays.
+  const isPromise = async (c: { promisor: string; description: string }) => {
+    const promisorId = resolver.resolve(text(c.promisor)), description = text(c.description);
+    if (store.listAllCommitments(chatId, "active").some((o) => isRestatement(description, o.description))) return true; // told apart when written
+    const kind = await ask("memory.promise-real", { promisorId, description }, {}, "kind");
+    return !["order", "threat", "remark"].includes(kind as string);
   };
   const key = (o: OpenPromise) => `${o.promisorId} ${o.description}`;
   const asked = new Set(maybe.map(key));
@@ -618,6 +626,10 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
     const state = await ask("memory.promise-check", o, { conversation: lately });
     if (state === "kept" || state === "broken") closings.push({ promisorId: o.promisorId, description: o.description, status: state === "kept" ? "fulfilled" : "broken" });
   }
+
+  const real = [];
+  for (const c of extracted.commitments ?? []) if (text(c?.promisor) && text(c?.description) && await isPromise(c)) real.push(c);
+  extracted.commitments = real;
 
   return { ok: true as const, apply(): ExtractionResult {
     // Keep the "player" entity named after the active persona so the graph

@@ -9,6 +9,7 @@ const [model, show] = process.argv.slice(2);
 const { useFableStore: store } = await import("../../lib/store/index.ts");
 const { assemblePrompt } = await import("../../lib/chat/generation.ts");
 const { getStore } = await import("../../lib/db/index.ts");
+const { withoutThinkingFirst } = await import("../../lib/providers/lmstudio.ts");
 const { GET } = await import("../../app/api/chat/core-memory/route.ts");
 const real = globalThis.fetch;
 globalThis.fetch = async (u) => String(u).startsWith("/api/chat/core-memory") ? GET(new Request("http://localhost" + u)) : new Response("{}", { status: 503 });
@@ -40,8 +41,8 @@ for (const [n, [id, name, predicate, object, topic]] of news.entries()) for (con
 let right = 0, wrongName = 0, unsure = 0; const queue = show ? [] : [...jobs, ...jobs, ...jobs], t = Date.now(), said = [];
 await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) {
   const j = queue.shift();
-  const r = await (await real("http://127.0.0.1:1234/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model, messages: j.history, temperature: 0.7, max_tokens: 900, ...(model.includes("28b") ? { reasoning_effort: "low" } : {}) }) })).json();
+  const r = await (await real(`${process.env.FABLE_EVAL_LLM ?? "http://127.0.0.1:1234"}/v1/chat/completions`, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model, messages: withoutThinkingFirst(j.history, model), temperature: 0.7, max_tokens: 900, reasoning_effort: "none" }) })).json();
   const a = (r.choices?.[0]?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/g, "");
   const first = (a.toLowerCase().match(/don.?t remember|nora|you did|you told|june|marcus/) ?? ["?"])[0].replace(/^you.*/, "nora");
   if (first === j.want) right++; else if (/don|\?/.test(first)) unsure++; else wrongName++;

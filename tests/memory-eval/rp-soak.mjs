@@ -1,0 +1,107 @@
+// ─── Roleplay soak: the app's own reply engine on a real chat model ───────────
+// Plays a written story (rp-stories.mjs) through generateAssistantReply, the memory
+// routes and LM Studio, exactly as the app does, and measures what the engine does
+// with the model: seconds to the first word, thinking, tokens guessed against
+// tokens really read, what falls out of the window, answers to planted questions,
+// repetition, and whether it speaks for you.
+//
+//   node --import ./tests/unit/loader.mjs tests/memory-eval/rp-soak.mjs --story lantern --turns 34 --out run1
+//   options: --model <LM Studio id>  --base http://127.0.0.1:3987 (a server on a THROWAWAY database)
+//            --lm http://127.0.0.1:1234  --thinking on  --context 8192  --regen
+//
+// Needs a FableChat server: FABLE_DB_PATH=<temp>.db npx next start -p 3987. Never point it at your own.
+
+import fs from "node:fs";
+import path from "node:path";
+import { STORIES } from "./rp-stories.mjs";
+
+const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]?.startsWith("--") || !process.argv[i + 1] ? true : process.argv[i + 1]; };
+const BASE = arg("base", "http://127.0.0.1:3987"), MODEL = arg("model", "muse-glimmer-1.5-30b-uncensored");
+const story = STORIES[arg("story", "lantern")], turns = Math.min(Number(arg("turns", 99)), story.lines.length);
+const dir = path.resolve("tests/memory-eval/.eval-db"); fs.mkdirSync(dir, { recursive: true });
+const out = path.join(dir, `rp-${arg("out", "run")}.json`);
+if (/:3000\b/.test(BASE)) throw new Error("that is the real app; use a throwaway server");
+
+// Relative addresses go to the server; the chat request is watched on its way
+let call = null;
+const real = globalThis.fetch;
+globalThis.fetch = async (u, init = {}) => {
+  const url = String(u).startsWith("/") ? BASE + u : String(u);
+  if (!url.includes("v1/chat/completions")) return real(url, init);
+  const body = JSON.parse(init.body);
+  call = { started: Date.now(), body, usage: null, firstWord: null, thought: 0 };
+  const seen = call;
+  const res = await real(url, { ...init, body: JSON.stringify({ ...body, stream_options: { include_usage: true } }) });
+  if (!res.ok || !res.body) return res;
+  const dec = new TextDecoder(); let buf = "";
+  return new Response(res.body.pipeThrough(new TransformStream({ transform(chunk, c) {
+    buf += dec.decode(chunk, { stream: true }); const rows = buf.split("\n"); buf = rows.pop();
+    for (const r of rows) if (r.startsWith("data: {")) {
+      const j = JSON.parse(r.slice(6)); const d = j.choices?.[0]?.delta;
+      if (d?.reasoning_content) seen.thought++;
+      if (d?.content) seen.firstWord ??= Date.now();
+      if (j.usage) seen.usage = j.usage;
+    }
+    c.enqueue(chunk);
+  } })), { status: res.status, headers: res.headers });
+};
+
+// The browser cache does not exist here, and says so on every token
+const warn = console.warn; console.warn = (...a) => String(a[0]).includes("persist middleware") || warn(...a);
+const { useFableStore: store } = await import("../../lib/store/index.ts");
+const G = await import("../../lib/chat/generation.ts");
+const { estimateTokens } = await import("../../lib/chat/promptBuilder.ts");
+const id = `rp-${Date.now()}`;
+const s0 = store.getState();
+store.setState({
+  characters: story.characters.map((c) => ({ tags: [], createdAt: "2026-01-01", updatedAt: "2026-01-01", ...c })),
+  personas: [{ id: "you", createdAt: "2026-01-01", updatedAt: "2026-01-01", ...story.persona }], activePersonaId: "you", lorebooks: story.lorebooks ?? [], presets: [],
+  providerSettings: { ...s0.providerSettings, lmstudio: { ...s0.providerSettings.lmstudio, baseUrl: arg("lm", "http://127.0.0.1:1234"), enabled: true } },
+  chats: [{ id, name: "soak", characterId: story.characters[0].id, providerId: "lmstudio", modelId: MODEL, updatedAt: "2026-01-01", messages: [],
+    ...(story.characters.length > 1 ? { isGroup: true, memberIds: story.characters.map((c) => c.id) } : {}),
+    ...(arg("thinking") || arg("context") ? { settings: { ...(arg("thinking") ? { thinking: arg("thinking") === "on" } : {}), ...(arg("context") ? { contextSize: Number(arg("context")) } : {}) } } : {}) }],
+});
+const chat = () => store.getState().chats[0];
+// StateSync's part: memory refuses a turn whose lines the server has not been sent
+const save = async (upserts) => {
+  const r = await real(`${BASE}/api/state`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ upserts }) });
+  if (!r.ok) throw new Error(`could not save the chat: ${r.status} ${(await r.text()).slice(0, 200)}`);
+};
+{ const { characters, personas, lorebooks } = store.getState(); await save({ characters, personas, lorebooks, chats: [chat()] }); }
+const add = (m) => store.getState().addMessage(id, { chatId: id, ...m });
+if (story.opening) add({ role: "assistant", content: story.opening, characterId: story.characters[0].id });
+
+const rows = [];
+const words = (t) => t.toLowerCase().match(/[\p{L}']+/gu) ?? [];
+const grams = (t, n = 5) => { const w = words(t); return new Set(w.slice(0, -n + 1 || undefined).map((_, i) => w.slice(i, i + n).join(" "))); };
+for (let i = 0; i < turns; i++) {
+  const l = typeof story.lines[i] === "string" ? { say: story.lines[i] } : story.lines[i];
+  await save({ chats: [chat()] });
+  G.flushPendingExtraction();
+  add({ role: "user", content: l.say });
+  // As a person would: memory is read while they type their next line
+  if (i) for (let w = 0; w < 240 && store.getState().isExtracting; w++) await new Promise((r) => setTimeout(r, 250));
+  const t = Date.now(); call = null;
+  await G.replyToLine(id);
+  const m = chat().messages.at(-1), c = call;
+  const before = chat().messages.slice(0, -1).filter((x) => x.role === "assistant" && x.characterId === m.characterId).slice(-8).map((x) => grams(x.content));
+  const mine = grams(m.content), again = [...mine].filter((g) => before.some((b) => b.has(g)));
+  const cut = c?.body.messages.at(-1).content.split("[End of notes. The story goes on here]") ?? [""];
+  const sys = c ? c.body.messages[0].content + (cut.length > 1 ? "\n\n" + cut[0] : "") : "";
+  const row = {
+    i, who: story.characters.find((x) => x.id === m.characterId)?.name, say: l.say, reply: m.content, error: m.error, cutOff: m.cutOff,
+    secs: +((Date.now() - t) / 1000).toFixed(1), firstWord: c?.firstWord ? +((c.firstWord - c.started) / 1000).toFixed(1) : null, thought: c?.usage?.completion_tokens_details?.reasoning_tokens ?? c?.thought,
+    read: c?.usage?.prompt_tokens, guessed: c ? c.body.messages.reduce((n, x) => n + estimateTokens(x.content) + 4, 0) : null, wrote: c?.usage?.completion_tokens,
+    kept: c ? c.body.messages.length - 1 : 0, had: chat().messages.length - 1, sys: sys.length, repeated: mine.size ? +(again.length / mine.size).toFixed(2) : 0, again: again.slice(0, 4),
+    ...(l.ask ? { ask: l.ask.source, right: l.ask.test(m.content), inPrompt: l.ask.test(sys), inHistory: l.ask.test(c?.body.messages.slice(1, -1).map((x) => x.content).join("\n") ?? "") } : {}),
+    memoryError: store.getState().lastExtractionError,
+  };
+  rows.push({ ...row, prompt: sys });
+  fs.writeFileSync(out, JSON.stringify(rows, null, 1));
+  console.log(`${String(i).padStart(2)} ${row.who} ${row.secs}s first ${row.firstWord}s think ${row.thought} read ${row.read}/${row.guessed} kept ${row.kept}/${row.had} wrote ${row.wrote} rep ${row.repeated}` +
+    (l.ask ? `  ${row.right ? "KNEW" : "MISSED"} ${row.ask} (prompt ${row.inPrompt}, history ${row.inHistory})` : "") + (row.error || row.cutOff ? `  !! ${row.cutOff ?? row.reply.slice(0, 120)}` : "") + (row.memoryError ? `  mem: ${row.memoryError.slice(0, 80)}` : ""));
+}
+const mid = (k) => rows.map((r) => r[k]).filter((x) => x != null).sort((a, b) => a - b)[rows.length >> 1];
+const asked = rows.filter((r) => r.ask);
+console.log(`\nmedian: ${mid("secs")} s a reply, first word ${mid("firstWord")} s, thinking ${mid("thought")}, repeated ${mid("repeated")}; knew ${asked.filter((r) => r.right).length} of ${asked.length}; failed ${rows.filter((r) => r.error).length}, cut off ${rows.filter((r) => r.cutOff).length}\n${out}`);
+process.exit(0);

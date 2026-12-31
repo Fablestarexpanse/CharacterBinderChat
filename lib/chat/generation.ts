@@ -12,12 +12,13 @@ import { renderTemplate } from "@/lib/prompts/render";
 import { useFableStore } from "@/lib/store";
 import { getJson } from "@/lib/api/client";
 import { createChatProvider, resolveRouteCredentials } from "@/lib/providers/factory";
-import { buildSystemPrompt, estimateTokens, feelingsToShow } from "./promptBuilder";
+import { buildPromptParts, estimateTokens, feelingsToShow, withNotes, wornOut } from "./promptBuilder";
 import { matchLoreEntries, booksForChat } from "./lorebook";
 import { resolveGeneration } from "./settings";
 import { contextSizeFor, fitHistoryToBudget } from "./tokenBudget";
 import { expandMacros } from "@/lib/cards/tavern";
 import { DEFAULT_GENERATION_PARAMS } from "@/lib/providers/params";
+import { LMStudioProvider } from "@/lib/providers/lmstudio";
 import { OpenRouterProvider } from "@/lib/providers/openrouter";
 import { CutShort, THOUGHT_ONLY, withoutThinking } from "@/lib/providers/streamError";
 import { recordSentPrompt } from "./sentPrompts";
@@ -167,8 +168,9 @@ export function nextSpeakerId(chat: Chat, characters: Character[], requested?: s
 // from what is really sent, which defeats its purpose.
 
 export interface AssembledPrompt {
-  /** What goes to the provider: system prompt first, then the fitted history. */
+  /** What goes to the provider: who they are, the fitted history, and the notes in front of the newest line. */
   history:     Array<{ role: MessageRole; content: string }>;
+  /** Who they are and the notes, in one piece, to look through */
   systemPrompt: string;
   params:      ReturnType<typeof resolveGeneration>["params"];
   fit:         ReturnType<typeof fitHistoryToBudget>;
@@ -225,7 +227,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   const promptCharacter = character && chat.scenarioText
     ? { ...character, scenario: chat.scenarioText }
     : character;
-  let systemPrompt = buildSystemPrompt({
+  const parts = buildPromptParts({
     character: promptCharacter,
     coreMemory, recent: recentText, persona,
     knownFacts, episodes, insights, lore, sharedLanguage,
@@ -235,6 +237,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
     customPrompt:   resolved.customPrompt,
     forbiddenWords: resolved.forbiddenWords,
   });
+  let notes = parts.now;
 
   // ── Group scene block ───────────────────────────────────────────────────
   // The speaker needs to know who else is in the room, and that other
@@ -242,7 +245,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   // Photos: only for a character you allowed, while Contact & media is on.
   // Otherwise the model is never told it could send one.
   if (character && mayOfferPhotos(await contactSettings(), character)) {
-    systemPrompt += "\n\n" + renderTemplate(await clientPromptTemplate("chat.photo-offer"), {
+    notes += "\n\n" + renderTemplate(await clientPromptTemplate("chat.photo-offer"), {
       character_name: character.name, user_label: persona?.name ?? "User",
     });
   }
@@ -252,7 +255,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   const way = outreach ? outreach.channel ?? "text" : channel;
   if (way !== "scene" && character) {
     const how = { text: "chat.text-message", call: "chat.phone-call", whisper: "chat.whisper" } as const;
-    systemPrompt += "\n\n" + renderTemplate(await clientPromptTemplate(how[way]), {
+    notes += "\n\n" + renderTemplate(await clientPromptTemplate(how[way]), {
       character_name: character.name, user_label: persona?.name ?? "User",
     });
   }
@@ -265,7 +268,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
     const away = (chat.absentIds ?? [])
       .map((id) => store.characters.find((c) => c.id === id)?.name)
       .filter(Boolean);
-    systemPrompt +=
+    notes +=
       // On the phone with you alone, they are not in the room with the others
       (apart ? `\n\n[Scene]\nThis is between ${character.name} and ${persona?.name ?? "User"} alone. Nobody else can see or hear it.` +
         (way === "whisper" ? ` Also in the room, out of earshot: ${othersHere.map((c) => c.name).join(", ") || "nobody"}.` : "") :
@@ -276,6 +279,11 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
       `they still don't know it, unless a later line tells them. Unmarked lines were said in front of everyone here.` +
       `\nOther characters' lines appear in the conversation prefixed with their name. ` +
       `Speak and act ONLY as ${character.name} — never write dialogue or actions for anyone else.`;
+  }
+
+  const worn = wornOut(seen.filter((m) => m.role === "assistant" && !m.error && (!m.characterId || m.characterId === character?.id)).map((m) => m.content));
+  if (worn.length) {
+    notes += "\n\nLines you have already used more than once. Do not say or do them again, in these words or close to them:\n" + worn.map((w) => `  - ${w}`).join("\n");
   }
 
   // Failure notices (m.error) are UI artifacts, not dialogue — sending them
@@ -328,15 +336,18 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
 
   const { contextSize, maxTokens } = resolved.params;
   const known = providerId === "openrouter" && !contextSize
-    ? await new OpenRouterProvider(store.providerSettings.openrouter.apiKey).contextLength(modelId) : undefined;
+    ? await new OpenRouterProvider(store.providerSettings.openrouter.apiKey).contextLength(modelId)
+    : providerId === "lmstudio" ? await new LMStudioProvider(store.providerSettings.lmstudio.baseUrl).contextLength(modelId) : undefined;
+  const systemPrompt = [parts.card, notes].filter(Boolean).join("\n\n");
   const fit = fitHistoryToBudget(systemPrompt, fullHistory, contextSizeFor(providerId, modelId, contextSize, known),
     maxTokens ?? DEFAULT_GENERATION_PARAMS.maxTokens, prefill ? 2 : 1);
   if (fit.dropped > 0) {
     console.info(`[chat] context window: dropped ${fit.dropped} oldest message(s) to fit`);
   }
   const history: Array<{ role: MessageRole; content: string }> = [
-    { role: "system", content: systemPrompt },
-    ...fit.messages,
+    // With no line of yours to carry the notes, they stay up here
+    { role: "system", content: fit.messages.some((m) => m.role === "user") ? parts.card : systemPrompt },
+    ...withNotes(fit.messages, notes, character?.name ?? "you"),
   ];
 
   return {

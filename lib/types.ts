@@ -464,9 +464,12 @@ export interface GenerationParams {
   repetitionPenalty: number;
   frequencyPenalty: number;
   presencePenalty: number;
+  /** Let a model that can, think before it replies. Off unless chosen: a two-line reply took Muse 45 s, not 7 */
+  thinking?: boolean;
 }
 
-export type ParamKey = keyof GenerationParams;
+/** The number knobs */
+export type ParamKey = Exclude<keyof GenerationParams, "thinking">;
 
 /** Standing instructions that apply to every chat, set once in Presets. */
 export interface PromptInstructions {

@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { DEFAULT_GENERATION_PARAMS, paramSupport } from "@/lib/providers/params";
+import { ThinkingSwitch } from "@/components/chat/ThinkingSwitch";
 import { MAX_FORBIDDEN_WORDS } from "@/lib/utils";
 import type { GenerationParams, ParamKey, Preset } from "@/lib/types";
 import { Sliders, Plus, Trash2, Copy, Star, X, Globe, RotateCcw } from "lucide-react";
@@ -357,7 +358,7 @@ export function PresetsView() {
                       className="h-7 text-[11px]"
                       onClick={() => {
                         const params = { ...selected.params };
-                        delete params.temperature; delete params.maxTokens; delete params.contextSize;
+                        delete params.temperature; delete params.maxTokens; delete params.contextSize; delete params.thinking;
                         updatePreset(selected.id, { params });
                       }}
                     >
@@ -387,6 +388,12 @@ export function PresetsView() {
                         : "How much conversation is kept in the prompt. Trims old messages to fit; the model's own window is fixed and set by the provider."
                     }
                   />
+                  {providerId !== "openrouter" && (
+                    <ThinkingSwitch
+                      checked={selected.params.thinking ?? false}
+                      onChange={(v) => updatePreset(selected.id, { params: { ...selected.params, thinking: v } })}
+                    />
+                  )}
                 </SettingsSection>
 
                 <SettingsSection title="Advanced settings">

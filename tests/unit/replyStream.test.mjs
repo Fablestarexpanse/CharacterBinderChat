@@ -7,6 +7,7 @@ const { generateAssistantReply, assemblePrompt, refreshRequest, searchText, flus
 after(() => flushPendingExtraction()); // or its two-minute timer keeps the run open
 const { parseOpenAIStream } = await import("../../lib/providers/openaiStream.ts");
 const { CutShort, withoutThinking } = await import("../../lib/providers/streamError.ts");
+const { estimateTokens, wornOut } = await import("../../lib/chat/promptBuilder.ts");
 const { fitHistoryToBudget, contextSizeFor } = await import("../../lib/chat/tokenBudget.ts");
 const { OpenRouterProvider } = await import("../../lib/providers/openrouter.ts");
 
@@ -85,6 +86,48 @@ test("the size assumed is the size Ollama is told, and Max tokens is kept free",
   assert.equal(fitHistoryToBudget("x".repeat(9999), [{ content: "you" }, { content: "prefill" }], 1000, 500, 2).messages.length, 2);
   assert.equal(contextSizeFor("openrouter", "x/new", undefined, 200000), 200000);
   assert.equal(contextSizeFor("openrouter", "x/new", 4000, 200000), 4000);
+  // LM Studio's window is fixed when the model loads: a preset may ask for less, never more
+  assert.equal(contextSizeFor("lmstudio", "m", undefined, 4096), 4096);
+  assert.equal(contextSizeFor("lmstudio", "m", 32768, 4096), 4096);
+  assert.equal(contextSizeFor("lmstudio", "m", 2048, 4096), 2048);
+  assert.equal(contextSizeFor("lmstudio", "m"), 8192);
+});
+
+test("what changes each turn comes after the history, so the start of the prompt stays put", async () => {
+  open({ messages: [line("a", "Evening."), line("b", "*nods*", { role: "assistant", characterId: "june" }), line("c", "Any news?")] });
+  const first = (await assemblePrompt("c", "june")).history;
+  const real = globalThis.fetch;
+  globalThis.fetch = async (u, i) => String(u).includes("/api/chat/core-memory") ? Response.json({ coreMemory: null, knownFacts: ["Nora has a sister"], episodes: [], insights: [], sharedLanguage: [], feelings: [] }) : real(u, i);
+  const { history, systemPrompt } = await assemblePrompt("c", "june");
+  assert.deepEqual(history.slice(0, -1), first.slice(0, -1), "a new memory changes nothing before your newest line");
+  assert.match(history.at(-1).content, /^\[Notes for June alone[\s\S]*Nora has a sister[\s\S]*\[End of notes[^\n]*\n\nAny news\?$/);
+  assert.match(systemPrompt, /You are June[\s\S]*Nora has a sister/);
+});
+
+test("lines a character keeps repeating are named, so the next reply leaves them", async () => {
+  const mine = (id, content) => line(id, content, { role: "assistant", characterId: "june" });
+  open({ messages: [mine("a", '*She pulls the line taut.* "Forty crowns buys passage. Not lessons."'), line("b", "Forty crowns buys passage."), mine("c", '"Sit down." *She pulls the line taut.*'),
+    line("d", "ok"), mine("e", '"Forty crowns buys passage." She waits.'), line("f", "And now?")] });
+  const { history } = await assemblePrompt("c", "june");
+  const notes = history.at(-1).content.split("[End of notes")[0];
+  assert.match(notes, /Do not say or do them again[^\n]*\n  - She pulls the line taut\.\n  - Forty crowns buys passage\.\n/);
+  assert.doesNotMatch(notes, /Sit down|She waits|Not lessons/);
+  assert.deepEqual(wornOut(["彼女は縄を強く引いた。静かだ。", "彼女は縄を強く引いた。"]), ["彼女は縄を強く引いた。"]);
+  open({ messages: [mine("a", "Hello there, stranger."), line("b", "hi")] });
+  assert.doesNotMatch(JSON.stringify((await assemblePrompt("c", "june")).history), /already used more than once/);
+});
+
+test("a full window lets old lines go in steps, not one a turn", () => {
+  const h = Array.from({ length: 80 }, (_, i) => ({ content: `${i} ` + "x".repeat(200) }));
+  const starts = Array.from({ length: 30 }, (_, i) => fitHistoryToBudget("", h.slice(0, 50 + i), 2048, 512).messages[0].content);
+  assert.ok(new Set(starts).size <= 8, `the start moved ${new Set(starts).size} times in 30 turns`);
+  for (let i = 50; i < 80; i++) assert.ok(fitHistoryToBudget("", h.slice(0, i), 2048, 512).usedTokens > 1100, "and most of the room is still used");
+});
+
+test("other alphabets are counted as the models count them", () => {
+  assert.equal(estimateTokens("a".repeat(400)), 100);
+  assert.ok(estimateTokens("彼女は片手で舵綱を取り") >= 9);
+  assert.ok(estimateTokens("Она берёт канат одной рукой") >= 12);
 });
 
 test("OpenRouter's catalogue is asked once for a model's real size", async () => {

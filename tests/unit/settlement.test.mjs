@@ -47,7 +47,7 @@ test("retries coalesce, survive reopening, and write scheduled cards only once",
   closeStore();
   await settleTurn(task());
   assert.equal(trust(), 4);
-  assert.equal(stub.calls, 4);
+  assert.equal(stub.calls, 5); // one more: is the promise a promise?
   assert.equal(getStore().listMemoryCards("retry").length, 2);
   assert.equal(getStore().listAllCommitments("retry", "active").length, 1);
 });
@@ -118,7 +118,7 @@ test("a later accepted reply blocks old work that arrived late", async t => {
   const { task, trust, stub } = fixture(t, "late", 2);
   await settleTurn(task());
   await assert.rejects(settleTurn(task(1)), /stale/i);
-  assert.equal(stub.calls, 2);
+  assert.equal(stub.calls, 3);
   assert.equal(trust(), 4);
 });
 
@@ -169,7 +169,7 @@ test("a new take replaces the memory of the take before it instead of stacking o
   save();
   await settleTurn(task());
   assert.equal(trust(), 4);
-  assert.equal(stub.calls, 4);
+  assert.equal(stub.calls, 6);
   assert.equal(getStore().listAllCommitments("reroll", "active").length, 1);
 });
 
@@ -186,7 +186,7 @@ test("the actual group settlement checks speaker attribution before calling eith
   assert.equal(stub.calls, 0);
   group.messages[0].speaker = "June";
   await settleTurn(group);
-  assert.equal(stub.calls, 2);
+  assert.equal(stub.calls, 3);
 });
 
 test("removing the chat and purging memory also removes receipts", async t => {
@@ -207,7 +207,7 @@ test("the second extraction distinguishes prior context from new evidence", asyn
   await settleTurn(task(2));
   const calls = globalThis.fetch.mock.calls.filter(c => c.arguments[0].endsWith("/api/generate"));
   const prompts = calls.map(c => JSON.parse(c.arguments[1].body).prompt);
-  assert.equal(prompts.filter(p => !p.startsWith("A scene from a story")).length, 4);
+  assert.equal(prompts.filter(p => !/^(A scene from|In) a story/.test(p)).length, 4);
   assert.ok(prompts.some(p => /Reply 0[\s\S]*New evidence begins here[\s\S]*Reply 1/.test(p)));
 });
 
@@ -247,4 +247,17 @@ test("a promise marked by hand while a turn is read keeps both, and taking the t
   assert.deepEqual(listed(), []);
   assert.equal(setPromiseStatus("promise-hand", 9999, "active"), false);
   assert.equal(setPromiseStatus("another-chat", id, "active"), false);
+});
+
+test("an order or a price is not kept as a promise; an unanswered question keeps it", async t => {
+  for (const [id, kind, kept] of [["real-order", "order", 0], ["real-price", "remark", 0], ["real-yes", "promise", 1], ["real-silent", undefined, 1]]) {
+    const { task } = fixture(t, id, 2);
+    t.mock.method(globalThis, "fetch", async (url, init) => {
+      if (/embed|api\/v0\/models/.test(url)) return new Response(null, { status: 503 });
+      return Response.json({ response: JSON.stringify(JSON.parse(init.body).prompt.includes("Which is it?") ? { kind }
+        : { happened: "", commitments: [{ promisor: "june", description: "Keep your purse dry" }] }) });
+    });
+    await settleTurn(task());
+    assert.equal(getStore().listAllCommitments(id, "active").length, kept, id);
+  }
 });

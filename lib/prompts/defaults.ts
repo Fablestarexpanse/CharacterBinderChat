@@ -15,7 +15,7 @@
 
 export type PromptId =
   | "memory.extraction"
-  | "memory.core-rewrite" | "memory.promise-check" | "memory.promise-done"
+  | "memory.shorten" | "memory.core-rewrite" | "memory.promise-check" | "memory.promise-done" | "memory.promise-real"
   | "memory.episode"
   | "memory.reflection"
   | "image.scene-director"
@@ -481,45 +481,88 @@ Most promises are still open. Answer in JSON: {"state": "kept" | "broken" | "ope
     ],
   },
   {
+    id: "memory.promise-real",
+    title: "Is it a promise?",
+    group: "Memory",
+    usedFor: "Before a new promise is written down: orders, threats, prices and remarks are often taken for one.",
+    warning: MEMORY_WARNING,
+    template: `In a story, this was written down as a promise made by {{promisor}}:
+"{{promise}}"
+
+Which is it?
+- "promise": {{promisor}} takes on something to do, or never to do, for somebody
+- "order": {{promisor}} tells somebody else what to do
+- "threat": what {{promisor}} will do to somebody if they misbehave
+- "remark": anything else, such as a price, a rule, an opinion or a warning
+
+Answer in JSON: {"kind": "promise" | "order" | "threat" | "remark"}`,
+    variables: [
+      { name: "promisor", required: true, description: "Who is said to have made it.", sample: "Ronan" },
+      { name: "promise", required: true, description: "What was written down.", sample: "Get Kira onto the shuttle" },
+    ],
+  },
+  {
+    id: "memory.shorten",
+    title: "Shorten a memory",
+    group: "Memory",
+    usedFor: "When the story so far, or how a character sees themselves, has grown long: makes it shorter without losing what matters.",
+    warning: MEMORY_WARNING,
+    template: `These are notes about {{character_name}} in a story, oldest first:
+
+{{notes}}
+
+Write them again in at most {{words}} words, oldest first, in short plain sentences. Keep every name, number, injury, promise, gift, debt and secret. Leave out what was only said in passing, moods and scenery. Add nothing.
+
+Answer in JSON: {"notes": "..."}`,
+    variables: [
+      characterNameVar,
+      { name: "notes", required: true, description: "The notes to shorten.", sample: "Kira paid 40 crowns. They reached the station. Kira hurt her left hand." },
+      { name: "words", description: "How long the answer may be.", sample: "150" },
+    ],
+  },
+  {
     id: "memory.core-rewrite",
     title: "Core memory rewrite",
     group: "Memory",
-    usedFor: "After replies: rewrites the character's mood, self-image, unspoken thoughts and the story so far.",
+    usedFor: "After replies: reads the character's mood and unspoken thoughts, what just happened, and whether it changed how they see themselves.",
     warning: MEMORY_WARNING,
-    template: `You are helping maintain a character's "Core Memory Block" — their conscious internal state for a roleplay story.
+    template: `You keep notes on a character's state of mind in a roleplay story. The notes are plain and exact. Leave the poetry to the story.
 
 Character: {{character_name}}
 {{character_anchor}}
 
-CURRENT STATE:
-Persona: {{persona}}
+NOTES SO FAR:
+How they see themselves: {{persona}}
 Mood: valence={{mood_valence}}, arousal={{mood_arousal}}, dominance={{mood_dominance}}
-Narrative: {{narrative_summary}}
+Story: {{narrative_summary}}
 
-RECENT CONVERSATION:
+EARLIER LINES, for context:
+{{earlier}}
+
+NEW LINES:
 {{conversation}}
 
-Based on the conversation above, update the Core Memory Block. Return ONLY valid JSON with these exact keys:
+Return ONLY valid JSON with these exact keys:
 
 {
-  "persona": "Updated one-paragraph first-person self-description reflecting any growth/change",
+  "happened": "The one thing from the NEW LINES the story must remember, in one plain sentence of at most 20 words, with names and numbers. Otherwise empty.",
   "mood": {
     "valence": <number -1 to 1>,
     "arousal": <number 0 to 1>,
     "dominance": <number 0 to 1>
   },
-  "internal_thoughts": ["thought 1", "thought 2", "thought 3"],
-  "narrative_summary": "2-3 sentence summary of what has happened in the story so far",
-  "persona_changed": <true|false>
+  "internal_thoughts": ["thought 1", "thought 2"],
+  "persona_changed": <true|false>,
+  "persona": "Only if persona_changed is true: one short first-person sentence saying what is different now. Otherwise empty."
 }
 
 Rules:
-- Only change persona if something significant happened that would alter the character's sense of self
+- "happened" is something new learned, given, decided, arrived at or hurt. Not gestures, small talk, moods or how something was said: then it is empty
+- persona_changed is true only for a turning point, when they see themselves differently from before. Most lines change nothing: false
 - Mood should reflect the emotional arc of the recent conversation. Values near
   the extremes (±1.0 valence, 1.0 arousal) represent once-in-a-story peaks —
   ordinary good or bad scenes belong in the middle of the range.
-- Internal thoughts are unspoken — feelings, suspicions, desires the character wouldn't say aloud
-- Narrative summary accumulates; include prior events AND what just happened
+- Internal thoughts are unspoken: what they now suspect, want or feel about a person or thing in the NEW LINES, one short plain sentence each
 - Return ONLY the JSON. No explanation.`,
     variables: [
       characterNameVar,
@@ -529,6 +572,7 @@ Rules:
       { name: "mood_arousal", description: "Current mood, calm to excited (0 to 1).", sample: "0.3" },
       { name: "mood_dominance", description: "Current mood, yielding to in control (0 to 1).", sample: "0.5" },
       { name: "narrative_summary", description: "The story so far, as currently remembered.", sample: "The story is just beginning." },
+      { name: "earlier", description: "Lines read before, for context; the new ones are in conversation.", sample: "(none)" },
       conversationVar("Kira: Sorry I'm late.\n\nRonan: Anyone follow you?"),
     ],
   },

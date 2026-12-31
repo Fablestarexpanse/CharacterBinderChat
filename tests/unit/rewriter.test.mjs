@@ -142,3 +142,59 @@ test("persona_changed rides back out on the result", async () => {
 
   assert.equal((await rewriteCoreMemory(backend)).changed, true);
 });
+
+const calm = { valence: 0, arousal: 0.5, dominance: 0.5 };
+const core = () => getStore().getCoreMemory(CHAT, CHAR).data;
+const seedNotes = (narrative_summary, persona = "Ash is a character in this story. Their personality and backstory will emerge through conversation.") => {
+  seedMemory(calm);
+  getStore().patchCoreMemory(CHAT, CHAR, { narrative_summary, persona });
+};
+
+test("the story grows by what happened, and is not told over again", async () => {
+  seedNotes("The story is just beginning.");
+  stubModel({ happened: "Corin paid Ash forty crowns", mood: calm });
+  await rewriteCoreMemory(backend);
+  assert.equal(core().narrative_summary, "Corin paid Ash forty crowns.");
+  stubModel({ happened: "Corin broke his right wrist. Corin paid Ash forty crowns.", mood: calm });
+  await rewriteCoreMemory(backend);
+  assert.equal(core().narrative_summary, "Corin paid Ash forty crowns. Corin broke his right wrist.");
+  stubModel({ happened: "", mood: calm });
+  await rewriteCoreMemory(backend);
+  assert.equal(core().narrative_summary, "Corin paid Ash forty crowns. Corin broke his right wrist.");
+});
+
+test("how they see themselves moves only at a turning point, and only when asked", async () => {
+  seedNotes("s", "I trust nobody.");
+  stubModel({ persona: "I am wind and silence.", persona_changed: false, mood: calm });
+  await rewriteCoreMemory(backend);
+  assert.equal(core().persona, "I trust nobody.");
+  stubModel({ persona: "Corin earned a place aboard my boat.", persona_changed: true, mood: calm });
+  assert.equal((await rewriteCoreMemory({ ...backend, selfToo: false })).changed, false);
+  assert.equal(core().persona, "I trust nobody.");
+  await rewriteCoreMemory(backend);
+  assert.equal(core().persona, "I trust nobody. Corin earned a place aboard my boat.");
+});
+
+test("a long story has its older part shortened and its newest lines left alone", async () => {
+  const long = Array.from({ length: 40 }, (_, i) => `Event${i} happened at harbour${i} with captain${i} watching.`).join(" ");
+  seedNotes(long);
+  const asked = [];
+  const answer = (body) => new Response(JSON.stringify({ response: JSON.stringify(body) }), { status: 200, headers: { "Content-Type": "application/json" } });
+  let shorter = "Early things happened. ".repeat(20).trim();
+  globalThis.fetch = async (_, i) => { const p = JSON.parse(i.body).prompt; asked.push(p); return answer(p.startsWith("These are notes") ? { notes: shorter } : { happened: "Ilse was found alive.", mood: calm }); };
+  await rewriteCoreMemory(backend);
+  assert.equal(asked.length, 2);
+  assert.doesNotMatch(asked[1], /Ilse was found/, "the newest line is not in what is shortened");
+  assert.match(core().narrative_summary, /^Early things happened[\s\S]*captain39 watching\. Ilse was found alive\.$/);
+  // A useless answer loses nothing, until the notes are far too long
+  seedNotes(long); shorter = "x";
+  await rewriteCoreMemory(backend);
+  assert.match(core().narrative_summary, /^Event0 [\s\S]*Ilse was found alive\.$/);
+});
+
+test("a prompt you edited before still rewrites the whole story", async () => {
+  seedNotes("Old story.");
+  stubModel({ narrative_summary: "The new telling.", mood: calm });
+  await rewriteCoreMemory(backend);
+  assert.equal(core().narrative_summary, "The new telling.");
+});

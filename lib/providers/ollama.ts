@@ -52,6 +52,8 @@ export class OllamaProvider implements ChatProvider {
       messages,
       stream: true,
       options,
+      // Models that cannot think accept false, and refuse true
+      ...(params?.thinking ? {} : { think: false }),
     };
 
     const res = await fetch(`${this.baseUrl}/api/chat`, {
