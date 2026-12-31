@@ -29,7 +29,9 @@ export function buildExtractionPrompt({
   knownEntities, openPromises = [], participants,
 }: ExtractionPromptInput, template = promptDef("memory.extraction").template): string {
   // Group messages carry an explicit speaker label; 1:1 falls back to role
-  const start = Math.max(0, messages.length - 12);
+  // The last 12 lines, and further back when more than that is unread: the receipt
+  // marks every new line as read, so every one of them has to be here.
+  const start = Math.max(0, Math.min(messages.length - 12, contextCount));
   const lines = messages.slice(start)
     .map((m) => `${m.speaker ?? (m.role === "user" ? userLabel : characterName)}: ${m.content}`);
   if (contextCount > start) {

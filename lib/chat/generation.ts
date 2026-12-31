@@ -616,6 +616,29 @@ export async function regenerateLastReply(chatId: string): Promise<void> {
   schedulePendingExtraction(chatId, old.characterId, old.id);
 }
 
+/**
+ * Clear chat: the lines go, and so does everything remembered from them. Without the
+ * second half the first reply of the new story was written from all of the old memory,
+ * and only the newest 20 turns were ever taken back.
+ */
+export async function clearChatAndMemory(chatId: string): Promise<void> {
+  const { clearChat, setLastExtractionError, bumpExtraction } = useFableStore.getState();
+  if (pending?.chatId === chatId) cancelPendingExtraction();
+  clearChat(chatId);
+  try {
+    await getJson("/api/drawer/settle", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chatId }),
+      signal: AbortSignal.timeout(15000),
+    });
+    setLastExtractionError(null);
+    bumpExtraction();
+  } catch (err) {
+    setLastExtractionError(`the chat was cleared but its memory was not: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
 async function forgetReply(chatId: string, messageId: string): Promise<void> {
   const { setLastExtractionError, bumpExtraction } = useFableStore.getState();
   try {

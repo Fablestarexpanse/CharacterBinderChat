@@ -7,6 +7,7 @@ Three complementary tests:
 | `run.mjs` | Do the mechanics work on a single exchange? Supersession, entity identity, stat direction, grounding. Deterministic assertions, pass/fail. |
 | `longitudinal.mjs` | **Does a character actually still know things many exchanges later, without the player restating them?** Plants facts early, buries them under filler, and tracks whether they still reach the prompt. |
 | `long-chat.mjs` | **Does a relationship actually form over a 200-exchange story?** A player agent follows a scripted emotional arc (`--scenario <name>` loads `scenario-<name>.mjs`) through the real pipeline; probes compare full-history recall against memory-only recall, and metrics track the stat dynamics turn by turn. Costs real OpenRouter tokens (~$1.50 per 200-exchange DeepSeek run). |
+| `far-recall.mjs` | **Once a line has left the window, how far does its detail get: stored, in the prompt, answered?** Four scripted 60-exchange stories (`far-recall/`), the real memory model, then questions put to any chat models. Tell once, ask with `--resume --models <one>`. |
 
 The longitudinal test exists because the first one can pass completely while
 memory is still useless. **Storage is not memory.** A fact can sit in SQLite

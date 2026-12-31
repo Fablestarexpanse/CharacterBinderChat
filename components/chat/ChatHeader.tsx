@@ -12,7 +12,7 @@ import { CustomModelDialog } from "./CustomModelDialog";
 import { PeekPromptDialog } from "./PeekPromptDialog";
 import { PresenceDialog } from "./PresenceDialog";
 import { MEMORY_MODEL } from "@/lib/llm/memoryModel";
-import { regenerateLastReply } from "@/lib/chat/generation";
+import { clearChatAndMemory, regenerateLastReply } from "@/lib/chat/generation";
 import type { ModelInfo } from "@/lib/types";
 import {
   PanelRightOpen,
@@ -42,7 +42,7 @@ const PROVIDER_LABELS: Record<string, string> = {
 
 export function ChatHeader() {
   const {
-    activeChatId, chats, characters, setChatModel, clearChat, isGenerating,
+    activeChatId, chats, characters, setChatModel, isGenerating,
     customModels, toggleMemberPresence, setActiveChatId,
   } = useFableStore();
   const { inspectorOpen: wideOpen, setInspectorOpen, inspectorSheetOpen, setInspectorSheetOpen } = useUiStore();
@@ -284,11 +284,11 @@ export function ChatHeader() {
           variant="ghost"
           size="icon"
           className={confirmClear ? "text-red-500 hover:bg-red-50" : ""}
-          title={confirmClear ? "Click again to clear all messages" : "Clear chat"}
+          title={confirmClear ? "Click again to clear all messages and what was remembered from them" : "Clear chat"}
           disabled={isGenerating || chat.messages.length === 0}
           onClick={() => {
             if (confirmClear) {
-              clearChat(chat.id);
+              void clearChatAndMemory(chat.id);
               setConfirmClear(false);
             } else {
               setConfirmClear(true);

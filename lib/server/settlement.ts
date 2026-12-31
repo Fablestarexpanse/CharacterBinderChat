@@ -108,7 +108,11 @@ async function run(task: Turn, signal?: AbortSignal) {
   const contextCount = source.lines.findLastIndex(([id]) => store.memoryReceipt(chatId, id)) + 1;
   const evidence = settledWindow(store.memoryChat(chatId)!, messageId)!.messages.slice(contextCount);
   // A whisper read on its own is not one more exchange, or its scene would be written twice
-  const every = (n: number) => evidence.at(-1)?.role === "assistant" && exchanges % n === 0;
+  // Due when this turn reaches or passes a multiple of n: a turn that failed on the 8th
+  // exchange leaves its lines to the next one, and the card with them.
+  const replies = evidence.filter(m => m.role === "assistant").length;
+  const every = (n: number) => evidence.at(-1)?.role === "assistant" &&
+    Math.floor(exchanges / n) > Math.floor((exchanges - Math.max(1, replies)) / n);
   const plans = await Promise.all([
     prepareExtraction(backend, contextCount),
     prepareRewrite({ ...backend, characterName, recentMessages: task.messages, newLines: evidence.length, selfToo: every(8) }),
@@ -123,6 +127,16 @@ async function run(task: Turn, signal?: AbortSignal) {
     check();
     if (store.getCoreMemory(chatId, characterId)?.version !== core.version) throw new StaleTurn();
     for (const write of writes) write();
+  });
+}
+
+/** A cleared chat starts again from nothing. Queued, so a turn already being read cannot write after it. */
+export function forgetChat(chatId: string): Promise<void> {
+  const previous = queues.get(chatId) ?? Promise.resolve();
+  const next = previous.catch(() => {}).then(() => getStore().purgeChatMemory(chatId));
+  queues.set(chatId, next);
+  return next.finally(() => {
+    if (queues.get(chatId) === next) queues.delete(chatId);
   });
 }
 

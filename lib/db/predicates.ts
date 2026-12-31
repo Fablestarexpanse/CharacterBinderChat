@@ -41,8 +41,11 @@ const PREDICATE_FAMILIES: Record<string, string> = {
   ...Object.fromEntries(["promised", "promises", "has_promised"].map((p) => [p, "promise"])),
 };
 
-/** Families where a subject can have only ONE current value. */
-const SINGLE_VALUED_FAMILIES = new Set(["location", "workplace", "status", "identity"]);
+/**
+ * Families where a subject can have only ONE current value. Not `is`: a small model
+ * writes it for a trade, an age and a mood alike, and "is tired" replaced "is a doctor".
+ */
+const SINGLE_VALUED_FAMILIES = new Set(["location", "workplace", "status"]);
 
 /**
  * Canonical form of a predicate — what gets stored.
@@ -112,7 +115,7 @@ const DURABLE = hints([KINSHIP, FEAR, OBLIGATION, SELF_DEFINITION, RELATION].joi
  * Single-valued predicates (identity, location, workplace, status) always count.
  */
 export function isDurableFact(predicate: string): boolean {
-  if (isSingleValued(predicate)) return true;
+  if (isSingleValued(predicate) || predicateFamily(predicate) === "identity") return true;
   return DURABLE.test(normPredicate(predicate));
 }
 

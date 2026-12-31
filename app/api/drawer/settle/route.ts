@@ -1,5 +1,5 @@
 import { parseMemoryTaskRequest, routeError, badRequest } from "@/lib/api/server";
-import { discardTurn, settleTurn, StaleTurn, MemoryModelError } from "@/lib/server/settlement";
+import { discardTurn, forgetChat, settleTurn, StaleTurn, MemoryModelError } from "@/lib/server/settlement";
 import type { MemorySource } from "@/lib/types";
 
 export async function POST(req: Request) {
@@ -28,12 +28,16 @@ export async function POST(req: Request) {
   }
 }
 
-/** Body: { chatId, messageId }. A thrown-away reply: forget what was read from it. */
+/** Body: { chatId, messageId }. A thrown-away reply: forget what was read from it. Without a messageId the chat was cleared: forget all of it. */
 export async function DELETE(req: Request) {
   try {
     const body = await req.json();
-    if (typeof body?.chatId !== "string" || !body.chatId || typeof body.messageId !== "string" || !body.messageId) {
-      return badRequest("chatId and messageId are required");
+    if (typeof body?.chatId !== "string" || !body.chatId || (body.messageId !== undefined && (typeof body.messageId !== "string" || !body.messageId))) {
+      return badRequest("chatId is required, and messageId must be a line's id");
+    }
+    if (body.messageId === undefined) {
+      await forgetChat(body.chatId);
+      return Response.json({ ok: true, cleared: true });
     }
     return Response.json({ ok: true, undone: discardTurn(body.chatId, body.messageId) });
   } catch (err) {
