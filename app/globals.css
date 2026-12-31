@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
-/* The CharacterBinder website's look (github.com/Fablestarexpanse/characterbinderwebsite):
-   Tailwind's slate greys, violet-600 as the accent, a slate-50 page with white
-   cards, sidebar and bars, soft shadows. --nav-fg / --icon-fg are its slate-600 /
+/* The look: Tailwind's slate greys, violet-600 as the accent, a slate-50 page with white
+   cards, sidebar and bars, soft shadows. --nav-fg / --icon-fg are slate-600 /
    slate-400 for navigation text and resting icons. */
 :root {
   --background: #f8fafc;

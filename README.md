@@ -99,7 +99,7 @@ npm run dev
 | **Pictures you send** | Attach, paste or drop a picture into a message. A **picture reader** (any model that can see images, on LM Studio, Ollama or OpenRouter) describes it once, so every chat model understands it and memory keeps it. |
 | **Photos and clips** | A character's photo can become a ~5 s clip with sound through **MiniMax H3**: everyone in the scene (the character, your persona, others present) is given as a reference so faces hold. Cancel stops the ComfyUI job. Chat photos and clips can also be copied to a folder you choose. |
 | **Model selector** | Every model each provider reports, plus any ID typed by hand (see [Choosing a model](#choosing-a-model)). Per-chat temperature, top-p and max tokens behind the gear icon. |
-| **Appearance** | The look of the [CharacterBinder website](https://github.com/Fablestarexpanse/characterbinderwebsite): slate greys, violet, Geist type. Light, dark or match system; nine accent colours or any custom one. Settings is split into tabs (Appearance, Chat models, Memory, Media, Contact, Prompts, Data & backup). |
+| **Appearance** | Slate greys, violet, Geist type. Light, dark or match system; nine accent colours or any custom one. Settings is split into tabs (Appearance, Chat models, Memory, Media, Contact, Prompts, Data & backup). |
 | **Phones and narrow windows** | Below 768 px the sidebar becomes a drawer and the inspector a sheet over the chat. |
 | **Local access control** | Listens on `127.0.0.1` only. Other devices are refused unless you set `FABLE_PASSWORD`; cross-site writes are refused. |
 

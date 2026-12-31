@@ -24,7 +24,7 @@ export interface AccentPreset {
 }
 
 export const ACCENT_PRESETS: readonly AccentPreset[] = [
-  { id: "violet",  label: "Violet",  hex: "#7c3aed" },   // the CharacterBinder website's violet-600
+  { id: "violet",  label: "Violet",  hex: "#7c3aed" },   // Tailwind's violet-600
   { id: "indigo",  label: "Indigo",  hex: "#4f5bd5" },
   { id: "ocean",   label: "Ocean",   hex: "#2b7fc2" },
   { id: "teal",    label: "Teal",    hex: "#13857f" },
