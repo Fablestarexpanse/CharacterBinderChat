@@ -14,7 +14,7 @@ import { getStore } from "@/lib/db";
 import type { FableStore } from "@/lib/db/store";
 import { callLLM, parseLLMJson } from "@/lib/llm/callers";
 import { embedTexts, vecToBuffer } from "@/lib/llm/embeddings";
-import { familyWasSaid, kinBelongsTo } from "@/lib/db/kinship";
+import { familyWasSaid, kinBelongsTo, placeAsSaid } from "@/lib/db/kinship";
 import { factText } from "@/lib/server/embedMissing";
 import { promisorOf, type PromiseLine } from "@/lib/server/promisor";
 import { syncToCore } from "@/lib/server/coreMemory";
@@ -242,11 +242,12 @@ function writeFacts(
   for (const raw of extracted.facts ?? []) {
     if (!raw.subject || !raw.predicate || !raw.object) continue;
     if (/^(null|none|undefined|unknown|n\/a)$/i.test(String(raw.object).trim())) continue; // no answer, not a fact
-    if (!familyWasSaid(String(raw.predicate), String(raw.object), newLines)) continue; // a relative nobody mentioned
+    if (!familyWasSaid(String(raw.predicate), String(raw.object), newLines, allLines)) continue; // a relative nobody mentioned
 
     // Route the fact onto canonical entities before anything is written
     const f = {
       ...raw,
+      predicate: placeAsSaid(String(raw.predicate), newLines, allLines),
       subject: resolver.resolve(raw.subject),
       object:  resolver.resolve(raw.object),
     };

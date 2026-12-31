@@ -165,7 +165,7 @@ the provider names it:
 | Ollama | `name:tag` | `llama3.2:latest` |
 | LM Studio | whatever `/v1/models` reports | `local-model` |
 
-Replies crawling in LM Studio? It may have put part of the model in ordinary memory. In the model's load settings turn **GPU offload** all the way up, if the model fits on your graphics card: one 30B model went from 3 to 45 tokens a second. That can leave no room for ComfyUI at the same time.
+Replies crawling in LM Studio? It may have put most of the model in ordinary memory. In the model's load settings raise **GPU offload**, but leave a gigabyte or two of the graphics card free: the memory model works there after every reply. One 30B model on a 24 GB card wrote 3 tokens a second as LM Studio had loaded it, about 20 at 90%, and 4 at 100% as soon as the memory model joined in.
 
 Custom IDs are remembered. OpenRouter slugs are listed at [openrouter.ai/models](https://openrouter.ai/models).
 

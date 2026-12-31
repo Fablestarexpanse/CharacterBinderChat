@@ -36,6 +36,11 @@ test("phone calls: lines said on a call and the call's start, end and misses rea
   assert.equal(callNote({ kind: "declined" }), "[phone call declined]");
   assert.ok(hasHistoryContent({ content: "", callEvent: { kind: "missed" } }), "a missed call is part of the story even with no words");
   assert.equal(replyChannel([{ role: "user", channel: "call", content: "" }]), "call", "a call you started is answered on the call");
+  const event = (kind) => ({ role: "user", channel: "call", callEvent: { kind } });
+  const text = { role: "user", channel: "text" }, said = { role: "user", channel: "call" };
+  assert.equal(replyChannel([text, event("started")]), "call", "they pick up: their first words are not a text because you texted before");
+  assert.equal(replyChannel([{ role: "user" }, event("started"), said, event("ended")]), "scene", "after hanging up nobody is on the phone");
+  assert.equal(replyChannel([text, event("started"), said, event("ended"), event("missed")]), "text", "a missed call after it changes nothing");
   assert.deepEqual([callLength(0), callLength(42), callLength(151), callLength(725)], ["0:00", "0:42", "2:31", "12:05"]);
 });
 

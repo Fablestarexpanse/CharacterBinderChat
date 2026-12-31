@@ -4,8 +4,39 @@
 const person = (id, name, description, personality) => ({ id, name, description, personality });
 
 export const STORIES = {
+  // One evening in person, by text and on the phone, with replies written again
+  nightline: {
+    persona: { id: "you", name: "Theo", description: "A bus mechanic, thirty, grease under his nails, sends short texts and regrets them." },
+    characters: [person("ada", "Ada", "Ada, 32, repairs clocks in a basement shop in the old town. Tall, short-sighted, always cold, wears two cardigans.", "Precise, teasing, slow to say what she feels. Hates being late.")],
+    opening: "*Ada looks up from the insides of a wall clock, a screwdriver between her teeth.* \"You're early. Nobody's early. Sit down before I start to suspect you.\"",
+    lines: [
+      "*I put a paper bag on the bench.* \"Pears. From my aunt Rosa's tree. She says you're too thin.\"",
+      { say: "\"What's wrong with this one?\" *I nod at the clock.*", again: 2 },
+      "\"My van failed its inspection. The brakes. I've got until the ninth to fix it or they take the plates.\"",
+      { say: "\"I should go, last bus. I'll text you when I'm home.\" *I stop at the door.* \"I promise I'll bring your grandfather's watch back on Friday.\"", late: 1 },
+      { say: "home. bus smelled of fish", text: "ada" },
+      { say: "are you still at the shop?? its midnight", text: "ada" },
+      { say: "ok go to bed", text: "ada", again: 1 },
+      { say: "cant sleep. my dad rang, first time in four years. he's in hospital in Marlow", text: "ada" },
+      { dial: "ada" },
+      { say: "Hi. Sorry. I didn't want to type it. It's his heart.", onCall: true },
+      { say: "He asked if I still have the red toolbox. That's all he said. A toolbox.", onCall: true, again: 1 },
+      { say: "Will you come with me? Tomorrow, the seven forty train. I don't want to go alone.", onCall: true },
+      { say: "Okay. Okay. Goodnight, Ada.", onCall: true, hang: true },
+      "*The next morning I'm on the platform with two coffees when I see you.* \"You came.\"",
+      { say: "\"What time does it go again? My head's empty.\"", ask: /7[:. ]?40|seven[- ]forty/i },
+      "*I hand you the coffee and say nothing for a while.*",
+      { say: "\"Remind me what he asked me about, on the phone. I want to hear it from somebody else.\"", ask: /toolbox/i },
+      { say: "*The train pulls out.* \"Distract me. What did I bring you yesterday?\"", ask: /pear/i, late: 1 },
+      { say: "sitting two seats away from you and texting because that man is asleep on my shoulder", text: "ada" },
+      { say: "*I finally get free and drop into the seat beside you.* \"Which hospital town are we even going to? Tell me I got us on the right train.\"", ask: /marlow/i },
+      { say: "\"And the van. When's that due? I've lost track of everything.\"", ask: /ninth|9th/i },
+      { say: "\"What did I say I'd do on Friday?\"", ask: /watch/i },
+    ],
+  },
   // Three people in one room, a secret whispered to one of them, and somebody left out of it
   tavern: {
+    chimeIn: process.argv.includes("--chime"),
     persona: { id: "you", name: "Wren", description: "A courier, twenty-six, quick hands, a limp from an old fall." },
     characters: [
       person("dorian", "Dorian", "Dorian, 51, keeps the Split Oar tavern. Heavy, bald, a gambler who quit. Counts everything twice.", "Genial, nosy, bad at secrets."),

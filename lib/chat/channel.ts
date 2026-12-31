@@ -7,12 +7,16 @@ import type { Attachment, CallEvent, Message, MessageChannel } from "@/lib/types
 
 export const channelOf = (m: Pick<Message, "channel">): MessageChannel => m.channel ?? "scene";
 
-/** A reply goes out the way the last thing you sent came in. */
+/** A reply goes out the way the last thing you sent came in, or on the phone while a call is open. */
 export function replyChannel(messages: Array<Pick<Message, "role" | "channel" | "error" | "callEvent">>): MessageChannel {
+  let over = false; // reading back through a call that has ended
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i];
-    // A call starting or ending is not something you said: after hanging up, the reply is not "on the phone"
-    if (m.role === "user" && !m.error && !m.callEvent) return channelOf(m);
+    if (m.callEvent) {
+      // Just picked up: nothing has been said yet, and what you sent before it was not on the phone
+      if (m.callEvent.kind === "started" && !over) return "call";
+      over = m.callEvent.kind !== "started";
+    } else if (m.role === "user" && !m.error && !(over && channelOf(m) === "call")) return channelOf(m);
   }
   return "scene";
 }

@@ -26,15 +26,27 @@ const relationOf = (predicate: string) => RELATION.exec(normPredicate(predicate)
 /** Enough everyday English to look for English words in it; a story in another language is left alone */
 const isEnglish = (text: string) => new Set(text.toLowerCase().match(/\b(?:the|and|you|is|my|was|that|with|have|for)\b/g)).size >= 3;
 
-/** False for a family fact whose relation nobody mentioned in the lines it came from, or that names no one ("has_father father"). */
-export function familyWasSaid(predicate: string, object: string, lines: string): boolean {
+/**
+ * False for a family fact whose relation nobody mentioned in the lines it came from, or that names no one
+ * ("has_father father"). `context` only settles the language: a text of five words is too short to tell by,
+ * and once let an aunt in as a sister.
+ */
+export function familyWasSaid(predicate: string, object: string, lines: string, context = lines): boolean {
   const relation = relationOf(predicate);
   if (!relation) return true;
   if (normPredicate(object.trim().replace(/^(?:an?|the|my|his|her|their)[ _]/i, "")) === relation) return false;
-  if (!isEnglish(lines)) return true;
+  if (!isEnglish(context)) return true;
   const said = SAID.find(([re]) => re.test(relation))?.[1];
   return !said || new RegExp(`(?<!\\w)(?:${said})(?!\\w)`, "i").test(lines.replace(/['’]s\b/g, ""));
 }
+
+const LIVING = /\b(?:liv(?:e|es|ed|ing)|home|house|flat|apartment|cottage|cabin|lodg\w*|rent\w*|stay\w*|resid\w*|mov(?:e|ed|ing)|settled|born|grew up|raised|neighbou?rs?|address|from)\b/i;
+/**
+ * Being somewhere is not living there: small models write "Ada lives_at bench", then "lives_at Marlow"
+ * for a train ride. Unless the lines speak of living, the place is only where somebody is now.
+ */
+export const placeAsSaid = (predicate: string, lines: string, context = lines): string =>
+  normPredicate(predicate) === "lives_at" && isEnglish(context) && !LIVING.test(lines) ? "located_at" : predicate;
 
 const OWN: Record<string, string> = {
   sister: "sister|sis", brother: "brother|bro", mother: "mother|mum|mom|mam|mama", mum: "mother|mum|mom", mom: "mother|mum|mom",
