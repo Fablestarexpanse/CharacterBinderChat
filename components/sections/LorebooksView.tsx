@@ -1,5 +1,6 @@
 "use client";
 
+import { KeywordsInput } from "@/components/ui/KeywordsInput";
 import { splitKeys } from "@/lib/cards/loreKeys";
 import { useEffect, useState } from "react";
 import { useUiStore } from "@/lib/store/ui";
@@ -221,7 +222,8 @@ export function LorebooksView() {
                           : "border-[var(--border)] opacity-55"
                       }`}
                     >
-                      <div className="flex items-center gap-2">
+                      {/* Wraps on a phone, where the keywords would be squeezed to nothing */}
+                      <div className="flex flex-wrap items-center gap-2">
                         {/* Enabled toggle */}
                         <button
                           onClick={() => updateLoreEntry(book.id, entry.id, { enabled: !entry.enabled })}
@@ -240,7 +242,7 @@ export function LorebooksView() {
                           value={entry.key}
                           onChange={(e) => updateLoreEntry(book.id, entry.id, { key: e.target.value })}
                           placeholder={entry.constant ? "Label (always injected)" : "Keywords, comma, separated"}
-                          className="h-8 text-xs flex-1"
+                          className="h-8 text-xs flex-1 min-w-[11rem]"
                         />
                         <Button
                           variant="ghost"
@@ -297,11 +299,9 @@ export function LorebooksView() {
                             <span>Also require a secondary keyword</span>
                           </label>
                           {entry.selective && (
-                            <Input
-                              value={(entry.secondaryKeys ?? []).join(", ")}
-                              onChange={(e) => updateLoreEntry(book.id, entry.id, {
-                                secondaryKeys: e.target.value.split(",").map((k) => k.trim()).filter(Boolean),
-                              })}
+                            <KeywordsInput
+                              value={entry.secondaryKeys ?? []}
+                              onChange={(secondaryKeys) => updateLoreEntry(book.id, entry.id, { secondaryKeys })}
                               placeholder="Secondary keywords, comma, separated — one must also appear"
                               className="h-8 text-xs"
                             />

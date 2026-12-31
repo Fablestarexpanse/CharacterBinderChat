@@ -5,6 +5,7 @@
 // (cleaned by vocal isolation once) and every later line reuses it.
 
 import { getStore } from "@/lib/db";
+import { patientFetch } from "@/lib/server/patientFetch";
 import { cleanVoice, DEMO_VOICES, type CharacterVoice } from "@/lib/media/voice";
 import { ensureRunning, getRuntime, voiceHeaders } from "@/lib/server/voiceRuntime";
 
@@ -38,7 +39,7 @@ export async function speak(lines: SpeakLine[]): Promise<{ wav: Buffer; seconds:
   const resolved = [];
   for (const l of lines) resolved.push({ text: l.text, voice: await voiceIdFor(l.voice) });
   const single = resolved.length === 1;
-  const res = await fetch(`${base()}/v1/${single ? "audio/speech" : "dialogue"}`, {
+  const res = await patientFetch(`${base()}/v1/${single ? "audio/speech" : "dialogue"}`, {
     method: "POST", headers: voiceHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(single ? { input: resolved[0].text, voice: resolved[0].voice, response_format: "wav" } : { lines: resolved, response_format: "wav" }),
     signal: AbortSignal.timeout(1_800_000),

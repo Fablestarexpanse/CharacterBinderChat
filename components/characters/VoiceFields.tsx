@@ -32,6 +32,9 @@ export function VoiceFields({ value, onChange, who, previewLine, open, purpose }
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
   const [line, setLine] = useState(previewLine ?? `Hi. It's ${who === "them" ? "me" : who}. Did you miss me?`);
 
+  // An upload or a fill takes a while and you may type meanwhile: its answer goes on top of what is there then
+  const latest = useRef(value);
+  useEffect(() => { latest.current = value; });
   const pick = async (file: File | undefined) => {
     if (!file) return;
     setError(null);
@@ -40,7 +43,7 @@ export function VoiceFields({ value, onChange, who, previewLine, open, purpose }
     setBusy("upload");
     try {
       const url = await uploadSample(file);
-      onChange({ ...v, sample: url, sampleName: file.name, consent: true });
+      onChange({ ...latest.current, sample: url, sampleName: file.name, consent: true });
       setPreviewUrl(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

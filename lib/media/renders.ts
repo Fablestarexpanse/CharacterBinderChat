@@ -114,3 +114,12 @@ export function lookFromRenderPrompt(prompt: string | undefined): ImageLook | un
   const tags = (prompt ?? "").replace(/\s+/g, " ").trim().slice(0, 1000).trim();
   return tags ? { tags } : undefined;
 }
+
+/** The file type when this output is a clip, else null. An <img> cannot show one. */
+export function clipExt(url: string, kind?: ImageJob["kind"]): "mp4" | "webm" | null {
+  const ext = /\.(mp4|webm)(?=$|[?&#])/i.exec(url)?.[1].toLowerCase();
+  return ext === "webm" ? "webm" : ext || kind === "video" ? "mp4" : null;
+}
+
+/** What a downloaded render is called */
+export const renderFilename = (url: string, jobId: string, kind?: ImageJob["kind"]) => `fablechat-${jobId.slice(0, 8)}.${clipExt(url, kind) ?? "png"}`;

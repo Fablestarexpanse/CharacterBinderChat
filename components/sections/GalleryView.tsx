@@ -9,6 +9,8 @@
 // job with several outputs, and removing "one image" of it would leave the
 // job half-real. Batch tiles say so with a +N badge.
 
+import { RenderPicture } from "@/components/image/RenderPicture";
+import { renderFilename } from "@/lib/media/renders";
 import { useState } from "react";
 import { useFableStore } from "@/lib/store";
 import { ImageLightbox } from "@/components/ui/ImageLightbox";
@@ -32,7 +34,7 @@ export function GalleryView() {
 
   const [openAlbum, setOpenAlbum]   = useState<string | null>(null);
   const [query, setQuery]           = useState("");
-  const [viewer, setViewer]         = useState<{ url: string; id: string } | null>(null);
+  const [viewer, setViewer]         = useState<{ url: string; name: string } | null>(null);
   const [selecting, setSelecting]   = useState(false);
   const [selected, setSelected]     = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState(false);
@@ -67,8 +69,6 @@ export function GalleryView() {
     setSelected(new Set());
   };
 
-  const download = (url: string, id: string) =>
-    downloadFromUrl(url, `fablechat-${id.slice(0, 8)}.png`);
 
   // ── Album grid ────────────────────────────────────────────────────────────
   if (!album) {
@@ -101,8 +101,7 @@ export function GalleryView() {
                   >
                     <div className="relative aspect-[4/3] bg-[var(--muted)]">
                       {cover ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- local ComfyUI output
-                        <img src={cover} alt="" className="w-full h-full object-cover" />
+                        <RenderPicture url={cover} kind={a.jobs[0].kind} alt="" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <ImageIcon className="h-6 w-6 text-[var(--muted-fg)]" />
@@ -272,12 +271,10 @@ export function GalleryView() {
                 }`}
               >
                 <div className="relative aspect-square bg-[var(--muted)]">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- local ComfyUI output */}
-                  <img
-                    src={url}
+                  <RenderPicture
+                    url={url} kind={job.kind}
                     alt={job.prompt.slice(0, 60)}
-                    className="w-full h-full object-cover cursor-pointer"
-                    onClick={() => (selecting ? toggle(job.id) : setViewer({ url, id: job.id }))}
+                    onClick={() => (selecting ? toggle(job.id) : setViewer({ url, name: renderFilename(url, job.id, job.kind) }))}
                     title={selecting ? "Select" : "View full size"}
                   />
 
@@ -306,7 +303,7 @@ export function GalleryView() {
                         size="icon"
                         className="h-7 w-7 bg-[var(--card)]/90"
                         title="Download"
-                        onClick={() => download(url, job.id)}
+                        onClick={() => downloadFromUrl(url, renderFilename(url, job.id, job.kind))}
                       >
                         <Download className="h-3.5 w-3.5" />
                       </Button>
@@ -419,7 +416,7 @@ export function GalleryView() {
 
       <ImageLightbox
         url={viewer?.url ?? null}
-        filename={`fablechat-${(viewer?.id ?? "image").slice(0, 8)}.png`}
+        filename={viewer?.name ?? "image.png"}
         onClose={() => setViewer(null)}
       />
     </div>

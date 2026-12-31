@@ -244,13 +244,14 @@ function WorkflowForm({ editing, installed, onClose, onSaved, closeRef }: {
   const initial = useMemo(() => (reading?.ok ? { ...reading.mapping, ...(stored?.fablechat ?? {}) } : {}), [reading, stored]);
   const [mapping, setMapping] = useState<WorkflowMapping | null>(null);
   const m = mapping ?? initial;
-  const [title, setTitle] = useState(editing.mode === "edit" ? editing.title : "");
+  // null = not typed in yet, so the name in the file shows; an emptied box stays empty
+  const [title, setTitle] = useState<string | null>(editing.mode === "edit" ? editing.title : null);
   const [description, setDescription] = useState(editing.mode === "edit" ? editing.description ?? "" : "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const dirty = editing.mode === "import" ? !!workflow : mapping !== null || title !== editing.title || description !== (editing.description ?? "");
   const guard = useDiscardGuard(dirty, onClose, closeRef);
-  const shownTitle = title || (reading?.ok ? reading.title ?? stored?.title ?? "" : "");
+  const shownTitle = title ?? (reading?.ok ? reading.title ?? stored?.title ?? "" : "");
 
   const loadPasted = () => {
     try { setWorkflow(JSON.parse(pasted) as ApiWorkflow); setError(null); }

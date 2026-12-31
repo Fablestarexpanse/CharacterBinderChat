@@ -9,6 +9,7 @@
 // said first, and an Undo bar follows) or used for a character
 // (UseRenderDialog). Delete works on the whole job, as the Gallery does.
 
+import { RenderPicture } from "@/components/image/RenderPicture";
 import { useState } from "react";
 import { useFableStore } from "@/lib/store";
 import { ImageStudioTab } from "@/components/image/ImageStudioTab";
@@ -19,7 +20,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { UseRenderDialog, type RenderTarget } from "@/components/image/UseRenderDialog";
 import { ImageIcon, Download, X, Trash2, UserRound, Undo2 } from "lucide-react";
 import { downloadFromUrl } from "@/lib/utils";
-import { renderUsage, renderIsUsed, type RemovedRenders, type RenderUsage } from "@/lib/media/renders";
+import { clipExt, renderFilename, renderUsage, renderIsUsed, type RemovedRenders, type RenderUsage } from "@/lib/media/renders";
 import { plural } from "@/lib/chat/references";
 
 /** What deleting did to chats, for the Undo bar */
@@ -30,7 +31,7 @@ const cardsNote = (u: RenderUsage) => {
 
 export function ImageStudioView() {
   const { imageJobs, chats, characters, personas, deleteRenders, restoreRenders } = useFableStore();
-  const [viewer, setViewer] = useState<{ url: string; id: string } | null>(null);
+  const [viewer, setViewer] = useState<{ url: string; name: string } | null>(null);
   const [useFor, setUseFor] = useState<RenderTarget | null>(null);
   // Asked first when something uses the render, or it is a batch of several pictures
   const [confirm, setConfirm] = useState<{ jobId: string; usage: RenderUsage; pictures: number } | null>(null);
@@ -53,12 +54,10 @@ export function ImageStudioView() {
   };
 
   const outputs = imageJobs.flatMap((job) =>
-    job.outputUrls.map((url, i) => ({ url, index: i, id: `${job.id}-${i}`, jobId: job.id, prompt: job.prompt }))
+    job.outputUrls.map((url, i) => ({ url, index: i, id: `${job.id}-${i}`, jobId: job.id, kind: job.kind, prompt: job.prompt }))
   );
   const pending = imageJobs.filter((j) => j.status === "queued" || j.status === "generating");
 
-  const download = (url: string, id: string) =>
-    downloadFromUrl(url, `fablechat-${id.slice(0, 8)}.png`);
 
   return (
     // Below md the settings stack above the renders (a 320px column left a phone
@@ -102,12 +101,10 @@ export function ImageStudioView() {
                   className="group rounded-xl border border-[var(--border)] overflow-hidden hover:border-[var(--purple)] transition-colors"
                 >
                   <div className="relative aspect-square bg-[var(--muted)]">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- local ComfyUI output */}
-                    <img
-                      src={out.url}
+                    <RenderPicture
+                      url={out.url} kind={out.kind}
                       alt={out.prompt.slice(0, 60)}
-                      className="w-full h-full object-cover cursor-pointer"
-                      onClick={() => setViewer({ url: out.url, id: out.jobId })}
+                      onClick={() => setViewer({ url: out.url, name: renderFilename(out.url, out.jobId, out.kind) })}
                       title="View full size"
                     />
                     <Button
@@ -115,7 +112,7 @@ export function ImageStudioView() {
                       size="icon"
                       className="h-7 w-7 absolute top-2 right-2 bg-[var(--card)]/90 opacity-0 group-hover:opacity-100 transition-opacity"
                       title="Download"
-                      onClick={() => download(out.url, out.jobId)}
+                      onClick={() => downloadFromUrl(out.url, renderFilename(out.url, out.jobId, out.kind))}
                     >
                       <Download className="h-3.5 w-3.5" />
                     </Button>
@@ -124,10 +121,11 @@ export function ImageStudioView() {
                     <p className="text-[11px] text-[var(--muted-fg)] line-clamp-2">{out.prompt}</p>
                     {/* Always visible, not on hover: a touch screen has no hover */}
                     <div className="flex items-center justify-between gap-1">
+                      {/* A clip cannot be a portrait */}
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-xs"
+                        className={`h-7 px-2 text-xs ${clipExt(out.url, out.kind) ? "invisible" : ""}`}
                         title="Set as someone's portrait, or start a new character from it"
                         onClick={() => setUseFor({ jobId: out.jobId, index: out.index, url: out.url, prompt: out.prompt })}
                       >
@@ -212,7 +210,7 @@ export function ImageStudioView() {
 
       <ImageLightbox
         url={viewer?.url ?? null}
-        filename={`fablechat-${(viewer?.id ?? "image").slice(0, 8)}.png`}
+        filename={viewer?.name ?? "image.png"}
         onClose={() => setViewer(null)}
       />
     </div>

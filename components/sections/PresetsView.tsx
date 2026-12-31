@@ -263,9 +263,10 @@ export function PresetsView() {
                     onClick={() => setSelectedId(p.id)}
                   >
                     <div className="flex items-center gap-1">
-                      <span className={`flex-1 min-w-0 truncate text-xs font-medium ${isSel ? "text-[var(--purple-fg)]" : "text-[var(--foreground)]"}`}>
+                      {/* The whole row is clickable; the name is the button the keyboard finds */}
+                      <button type="button" aria-pressed={isSel} className={`flex-1 min-w-0 truncate text-left text-xs font-medium cursor-pointer ${isSel ? "text-[var(--purple-fg)]" : "text-[var(--foreground)]"}`}>
                         {p.name}
-                      </span>
+                      </button>
                       {p.id === defaultPresetId && <Badge variant="green">default</Badge>}
                     </div>
                     <div className="flex items-center gap-0.5 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">

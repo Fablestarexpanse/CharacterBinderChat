@@ -78,6 +78,7 @@ export function ChatInput() {
   const [staged, setPicture] = useState<{ chatId: string; file: File; preview: string } | null>(null);
   const picture = staged && staged.chatId === activeChatId ? staged : null;
   const [pictureError, setPictureError] = useState<string | null>(null);
+  const [pictureNote, setPictureNote] = useState<string | null>(null);
 
   // Part of a line for one person: "[whisper June: …]" (lib/chat/channel.ts)
   const whisper = !inGroup || !hasWhisperMark(inputValue) ? null
@@ -94,7 +95,7 @@ export function ChatInput() {
     if (!inputValue.trim() || !activeChatId || isGenerating || !activePersona) return;
 
     const userContent = inputValue.trim();
-    setPictureError(null);
+    setPictureError(null); setPictureNote(null);
     if (whisper && "error" in whisper) return; // said above the box; nothing is sent
     setInputValue("");
     if (textareaRef.current) textareaRef.current.style.height = "auto";
@@ -186,7 +187,7 @@ export function ChatInput() {
   const comicIt = async () => {
     if (!activeChatId || comicBusy) return;
     setComicBusy(true);
-    setPictureError(null);
+    setPictureError(null); setPictureNote(null);
     try {
       const r = await makeComicPage(activeChatId);
       if (!r.ok) setPictureError(`No comic page: ${r.error ?? "it could not be made"}`);
@@ -195,7 +196,7 @@ export function ChatInput() {
           r.left ? `${r.left} newer message${r.left === 1 ? " is" : "s are"} left for the next page.` : "",
           r.untagged?.length ? `${r.untagged.join(" and ")} ${r.untagged.length === 1 ? "has" : "have"} no image tags, so they may look different from page to page (add them under How images draw them).` : "",
         ].filter(Boolean);
-        if (notes.length) setPictureError(`Comic page started. ${notes.join(" ")}`);
+        if (notes.length) setPictureNote(`Comic page started. ${notes.join(" ")}`);
       }
     } finally {
       setComicBusy(false);
@@ -204,7 +205,7 @@ export function ChatInput() {
   const takePicture = (file: File | undefined | null) => {
     if (!file || !file.type.startsWith("image/") || !activeChatId) return;
     setPicture({ chatId: activeChatId, file, preview: URL.createObjectURL(file) });
-    setPictureError(null);
+    setPictureError(null); setPictureNote(null);
   };
   const dropPicture = () => setPicture(null);
   const sendWithPicture = async () => {
@@ -216,7 +217,7 @@ export function ChatInput() {
     try {
       await sendPicture(activeChatId, file, text, textMode ? "text" : "scene", nextSpeaker ?? undefined, textTo ?? undefined);
     } catch (e) {
-      setPictureError(e instanceof Error ? e.message : String(e));
+      setPictureError(`The picture was not sent: ${e instanceof Error ? e.message : String(e)}`);
     }
   };
 
@@ -399,7 +400,8 @@ export function ChatInput() {
             <span className="text-[11px] text-[var(--muted-fg)]">Add words if you like, then send. {activeCharacterName ?? "They"} will see it.</span>
           </div>
         )}
-        {pictureError && <div role="alert" className="px-1 text-[11px] text-red-600">The picture was not sent: {pictureError}</div>}
+        {pictureError && <div role="alert" className="px-1 text-[11px] text-red-600">{pictureError}</div>}
+        {pictureNote && <div role="status" className="px-1 text-[11px] text-[var(--muted-fg)]">{pictureNote}</div>}
         <textarea
           ref={textareaRef}
           value={inputValue}

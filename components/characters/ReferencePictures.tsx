@@ -5,7 +5,7 @@
 // identity workflow, or a video's first frame) so pictures of them look like
 // them. The first is the primary. Stored as assets, never inline.
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Star, X } from "lucide-react";
 import { isAssetUrl, sizedSrc, uploadImage } from "@/lib/chat/assets";
 import { MAX_REFERENCES } from "@/lib/media/imageLook";
@@ -19,12 +19,15 @@ export function ReferencePictures({ value, onChange, avatar, who }: {
   const [error, setError] = useState<string | null>(null);
   const avatarAsset = isAssetUrl(avatar) ? avatar.split("?")[0] : undefined;
 
+  // An upload or a fill takes a while and you may type meanwhile: its answer goes on top of what is there then
+  const latest = useRef(value);
+  useEffect(() => { latest.current = value; });
   const add = async (files: FileList) => {
     setBusy(true); setError(null);
     try {
       const urls: string[] = [];
       for (const f of Array.from(files)) urls.push(await uploadImage(f));
-      onChange([...new Set([...value, ...urls])]);
+      onChange([...new Set([...latest.current, ...urls])]);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

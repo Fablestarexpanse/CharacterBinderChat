@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { downloadFromUrl } from "@/lib/utils";
+import { clipExt } from "@/lib/media/renders";
 
 export function ImageLightbox({
   url,
@@ -29,7 +30,10 @@ export function ImageLightbox({
     <Dialog open={url !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-[92vw] w-auto p-3" aria-describedby={undefined}>
         <DialogTitle className="sr-only">Generated image</DialogTitle>
-        {url && (
+        {url && clipExt(filename) && (
+          <video src={url} controls autoPlay playsInline aria-label="Clip, full size" className="max-h-[80vh] max-w-full rounded-lg" />
+        )}
+        {url && !clipExt(filename) && (
           // eslint-disable-next-line @next/next/no-img-element -- local ComfyUI output
           <img
             src={url}

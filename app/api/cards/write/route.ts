@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { badRequest, guard, routeError } from "@/lib/api/server";
 import { readJsonCapped } from "@/lib/server/assets";
+import { patientFetch } from "@/lib/server/patientFetch";
 import { callLLM, parseLLMJson } from "@/lib/llm/callers";
 import { writerModel } from "@/lib/server/writerModel";
 import { promptTemplate } from "@/lib/server/prompts";
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
     try {
       const backend = await writerModel(body);
       model = backend.modelId;
-      raw = await callLLM(backend, prompt, { ...(backend.providerType === "lmstudio" ? LIMITS.lmstudio : LIMITS.local), signal: req.signal, schema });
+      raw = await callLLM(backend, prompt, { ...(backend.providerType === "lmstudio" ? LIMITS.lmstudio : LIMITS.local), signal: req.signal, schema, fetcher: patientFetch });
     } catch (e) {
       const slow = e instanceof Error && e.name === "TimeoutError";
       return Response.json({ ok: false, error: slow ? "The model took too long and was stopped. Try again (it may have been loading), or pick a smaller one." : `The model could not run: ${e instanceof Error ? e.message : String(e)}` }, { status: 502 });

@@ -11,6 +11,7 @@
 // Extracted from the old Characters screen so the Library and anything else can
 // start a chat the same way.
 
+import { DiscardBar, useDiscardGuard } from "@/components/ui/discardGuard";
 import { useState } from "react";
 import { Check, History, Sparkles } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
@@ -46,6 +47,9 @@ export function useStartChat(onError: (message: string) => void) {
   const { createChatFromBuilder, setActiveChatId, personas, activePersonaId, scenarios, lorebooks, openers, characters, addOpener } = useFableStore();
   const { setActiveSection } = useUiStore();
   const [chooser, setChooser] = useState<Chooser | null>(null);
+
+  // A first message written here is only kept when the chat starts, so closing asks first
+  const guard = useDiscardGuard(chooser?.opener === "new" && !!(chooser.newText.trim() || chooser.newName.trim()), () => setChooser(null));
 
   const begin = (c: Chooser, fromChatId?: string) => {
     const scenario = scenarios.find((s) => s.id === c.scenarioId);
@@ -97,10 +101,11 @@ export function useStartChat(onError: (message: string) => void) {
   });
 
   const dialog = (
-    <Dialog open={!!chooser} onOpenChange={(o) => { if (!o) setChooser(null); }}>
+    <Dialog open={!!chooser} onOpenChange={(o) => { if (!o) guard.attemptClose(); }}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto" aria-describedby={undefined}>
         <div className="border-b border-[var(--border)] px-5 py-4">
           <DialogTitle>Start a new story?</DialogTitle>
+          {guard.confirming && <div className="mt-2"><DiscardBar onDiscard={guard.discard} onKeep={guard.keepEditing} /></div>}
         </div>
         {chooser && (
         <div className="space-y-4 px-5 py-4">

@@ -226,7 +226,19 @@ class Engine:
             p = self.ctx.Process(target=worker_mod.isolate, args=(q, audio, sr), daemon=True)
             p.start()
             try:
-                kind, value = q.get(timeout=600)
+                deadline = time.time() + 600
+                while True:
+                    # Before reading: an answer put just before the process ended is still there
+                    ended = not p.is_alive()
+                    try:
+                        kind, value = q.get(timeout=POLL)
+                        break
+                    except queue.Empty:
+                        if ended:
+                            raise RuntimeError("cleaning up the voice sample stopped part-way (see server.log)")
+                        if time.time() > deadline:
+                            p.kill()
+                            raise RuntimeError("cleaning up the voice sample took too long and was stopped")
             finally:
                 p.join(timeout=30)
                 if p.is_alive():

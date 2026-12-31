@@ -5,6 +5,7 @@
 // that turn speech into text. Requests go through the FableChat server, so a
 // key typed here is stored encrypted there and never comes back to the browser.
 
+import { DiscardBar, useDiscardGuard } from "@/components/ui/discardGuard";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Image as ImageIcon, Mic, Plus, Trash2, Video, Volume2, XCircle } from "lucide-react";
 import { getJson, sendJson } from "@/lib/api/client";
@@ -37,11 +38,22 @@ function draftFor(kind: MediaKind, provider?: MediaProviderId, baseUrl?: string)
   };
 }
 
+/** A half-filled connection outlives leaving Settings, in this tab's memory only (it may hold a key) */
+let kept: { draft: Draft; opened: string } | null = null;
+
 export function MediaConnectionsCard() {
   const comfyUrl = useFableStore((s) => s.providerSettings.comfyui.baseUrl);
   const reloadKey = 0; // mutations return the fresh list, so there is nothing to reload
   const [result, setResult] = useState<{ key: number; data?: ListData; error?: string }>({ key: -1 });
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(kept?.draft ?? null);
+  const [opened, setOpened] = useState(kept?.opened ?? "");
+  // The form to open next, waiting for "discard this one?"
+  const [next, setNext] = useState<Draft | null>(null);
+  const open = (d: Draft | null) => { setDraft(d); setOpened(JSON.stringify(d)); };
+  const guard = useDiscardGuard(!!draft && JSON.stringify(draft) !== opened, () => open(next));
+  const switchTo = (d: Draft | null) => { setNext(d); if (!draft) open(d); else if (JSON.stringify(draft) === opened) open(d); else guard.attemptClose(); };
+  useEffect(() => { kept = draft && { draft, opened }; }, [draft, opened]);
+  const discarding = guard.confirming ? <DiscardBar onDiscard={guard.discard} onKeep={guard.keepEditing} /> : null;
   const [tests, setTests] = useState<Record<string, TestOutcome | "running">>({});
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,7 +94,7 @@ export function MediaConnectionsCard() {
         connection: v.value, ...(draft.key.trim() ? { key: draft.key } : {}),
       });
       apply(d);
-      setDraft(null);
+      open(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -104,7 +116,7 @@ export function MediaConnectionsCard() {
   };
 
   const edit = (c: MediaConnectionView) =>
-    setDraft({ id: c.id, isNew: false, name: c.name, kind: c.kind, provider: c.provider, baseUrl: c.baseUrl, model: c.model ?? "", voice: c.voice ?? "", key: "", hasKey: c.hasKey });
+    switchTo({ id: c.id, isNew: false, name: c.name, kind: c.kind, provider: c.provider, baseUrl: c.baseUrl, model: c.model ?? "", voice: c.voice ?? "", key: "", hasKey: c.hasKey });
 
   return (
     <Card>
@@ -129,11 +141,11 @@ export function MediaConnectionsCard() {
                 <Icon className="h-3.5 w-3.5 text-[var(--purple-fg)]" />
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-fg)] flex-1">{KIND_LABEL[kind]}</div>
                 {comfyQuick && (
-                  <Button variant="outline" size="sm" onClick={() => setDraft(draftFor(kind, "comfyui", comfyUrl))} title={`Use ComfyUI at ${comfyUrl}`}>
+                  <Button variant="outline" size="sm" onClick={() => switchTo(draftFor(kind, "comfyui", comfyUrl))} title={`Use ComfyUI at ${comfyUrl}`}>
                     Use my ComfyUI
                   </Button>
                 )}
-                <Button variant="outline" size="sm" onClick={() => setDraft(draftFor(kind))}><Plus className="h-3.5 w-3.5 mr-1" />Add</Button>
+                <Button variant="outline" size="sm" onClick={() => switchTo(draftFor(kind))}><Plus className="h-3.5 w-3.5 mr-1" />Add</Button>
               </div>
               {list.length === 0 && !(draft?.isNew && draft.kind === kind) && (
                 <div className="text-[11px] text-[var(--muted-fg)] rounded-lg border border-dashed border-[var(--border)] px-3 py-2">
@@ -144,7 +156,7 @@ export function MediaConnectionsCard() {
                 {list.map((c) => {
                   const t = tests[c.id];
                   const info = providerInfo(c.provider);
-                  if (draft && !draft.isNew && draft.id === c.id) return <DraftForm key={c.id} draft={draft} setDraft={setDraft} onSave={save} onTest={() => runTest(c.id, { connection: draftConnection(draft), ...(draft.key.trim() ? { key: draft.key } : {}) })} test={t} />;
+                  if (draft && !draft.isNew && draft.id === c.id) return <DraftForm key={c.id} draft={draft} setDraft={setDraft} discarding={discarding} onCancel={() => switchTo(null)} onSave={save} onTest={() => runTest(c.id, { connection: draftConnection(draft), ...(draft.key.trim() ? { key: draft.key } : {}) })} test={t} />;
                   return (
                     <div key={c.id} role="group" aria-label={c.name} className="rounded-lg border border-[var(--border)] px-3 py-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -171,7 +183,7 @@ export function MediaConnectionsCard() {
                   );
                 })}
                 {draft?.isNew && draft.kind === kind && (
-                  <DraftForm draft={draft} setDraft={setDraft} onSave={save} onTest={() => runTest(draft.id, { connection: draftConnection(draft), ...(draft.key.trim() ? { key: draft.key } : {}) })} test={tests[draft.id]} />
+                  <DraftForm draft={draft} setDraft={setDraft} discarding={discarding} onCancel={() => switchTo(null)} onSave={save} onTest={() => runTest(draft.id, { connection: draftConnection(draft), ...(draft.key.trim() ? { key: draft.key } : {}) })} test={tests[draft.id]} />
                 )}
               </div>
             </section>
@@ -224,8 +236,8 @@ function TestResult({ t }: { t: TestOutcome | "running" | undefined }) {
   );
 }
 
-function DraftForm({ draft, setDraft, onSave, onTest, test }: {
-  draft: Draft; setDraft: (d: Draft | null) => void; onSave: () => void; onTest: () => void; test: TestOutcome | "running" | undefined;
+function DraftForm({ draft, setDraft, onSave, onCancel, onTest, test, discarding }: {
+  draft: Draft; setDraft: (d: Draft | null) => void; onSave: () => void; onCancel: () => void; discarding: React.ReactNode; onTest: () => void; test: TestOutcome | "running" | undefined;
 }) {
   const info = providerInfo(draft.provider)!;
   const choices = MEDIA_PROVIDERS.filter((p) => p.kinds.includes(draft.kind));
@@ -261,9 +273,11 @@ function DraftForm({ draft, setDraft, onSave, onTest, test }: {
       </div>
       <TestResult t={test} />
       <div className="flex flex-wrap gap-2 justify-end">
+        {discarding ?? <>
         <Button variant="outline" size="sm" onClick={onTest} disabled={test === "running"}>{test === "running" ? (draft.kind === "video" ? "Making a test clip… (a few minutes)" : "Testing…") : "Test"}</Button>
-        <Button variant="outline" size="sm" onClick={() => setDraft(null)}>Cancel</Button>
+        <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
         <Button variant="purple" size="sm" onClick={onSave}>Save</Button>
+        </>}
       </div>
     </div>
   );

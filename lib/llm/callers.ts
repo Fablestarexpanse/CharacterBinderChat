@@ -42,7 +42,9 @@ export interface LlmBackend {
  * can get prose with the JSON embedded in it, which is why every caller goes
  * through parseLLMJson rather than JSON.parse.
  */
-export function callLLM(backend: LlmBackend, prompt: string, opts: { maxTokens?: number; keepAlive?: number; timeoutMs?: number; signal?: AbortSignal; schema?: object } = {}): Promise<string> {
+type Fetcher = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal }) => Promise<Response>;
+
+export function callLLM(backend: LlmBackend, prompt: string, opts: { maxTokens?: number; keepAlive?: number; timeoutMs?: number; signal?: AbortSignal; schema?: object; fetcher?: Fetcher } = {}): Promise<string> {
   const { providerType, providerBaseUrl, modelId, apiKey } = backend;
   if (providerType === "ollama") return callOllama(providerBaseUrl, modelId, prompt, opts.timeoutMs, { keepAlive: opts.keepAlive, signal: opts.signal, schema: opts.schema });
   if (providerType === "openrouter") {
@@ -51,7 +53,7 @@ export function callLLM(backend: LlmBackend, prompt: string, opts: { maxTokens?:
     return callOpenAICompat(OPENROUTER_API_BASE, modelId, prompt, apiKey, opts.timeoutMs, opts.maxTokens, opts.signal);
   }
   // Local models can run on the CPU, which is slower than any cloud model
-  return callOpenAICompat(providerBaseUrl, modelId, prompt, apiKey, opts.timeoutMs ?? 180_000, opts.maxTokens, opts.signal, opts.schema);
+  return callOpenAICompat(providerBaseUrl, modelId, prompt, apiKey, opts.timeoutMs ?? 180_000, opts.maxTokens, opts.signal, opts.schema, opts.fetcher);
 }
 
 /**
@@ -88,6 +90,17 @@ export function parseProviderBase(raw: string): string | null {
  */
 export const OLLAMA_NUM_CTX = 8192;
 
+/** ": why", from the body of a refusal ({ error }, { error: { message } } or plain text), or "" */
+async function saidWhy(res: Response): Promise<string> {
+  const text = (await res.text().catch(() => "")).trim();
+  let said = text;
+  try {
+    const { error } = JSON.parse(text) as { error?: { message?: string } | string };
+    said = (typeof error === "string" ? error : error?.message) || text;
+  } catch { /* not JSON */ }
+  return said ? `: ${said.slice(0, 300)}` : "";
+}
+
 /** The time limit, and the caller giving up (a Stop button), whichever comes first */
 const withTimeout = (ms: number, signal?: AbortSignal) => (signal ? AbortSignal.any([AbortSignal.timeout(ms), signal]) : AbortSignal.timeout(ms));
 
@@ -110,7 +123,7 @@ export async function callOllama(
     }),
     signal:  withTimeout(timeoutMs, opts.signal),
   });
-  if (!res.ok) throw new Error(`Ollama HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`Ollama HTTP ${res.status}${await saidWhy(res)}`);
   const data = (await res.json()) as { response?: string; error?: string };
   // Ollama can 200 with an error body (e.g. model failed to load) — surface
   // it instead of returning undefined into JSON parsing.
@@ -130,11 +143,13 @@ export async function callOpenAICompat(
   signal?:   AbortSignal,
   /** The JSON shape to hold the answer to; a server that does not know the option is asked again without it */
   schema?:   object,
+  /** For a limit over five minutes: `patientFetch` (lib/server), because Node's fetch stops there */
+  fetcher:   Fetcher = fetch,
 ): Promise<string> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
   const limit = withTimeout(timeoutMs, signal);
-  const send = (shape?: object) => fetch(`${baseUrl}/v1/chat/completions`, {
+  const send = (shape?: object) => fetcher(`${baseUrl}/v1/chat/completions`, {
     method:  "POST",
     headers,
     body:    JSON.stringify({
@@ -154,7 +169,7 @@ export async function callOpenAICompat(
   if (res.status === 402) {
     throw new Error("the provider wants more credit for this request (HTTP 402): top up, or choose a cheaper model for this chat");
   }
-  if (!res.ok) throw new Error(`LLM HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`LLM HTTP ${res.status}${await saidWhy(res)}`);
   const data = (await res.json()) as {
     choices?: Array<{ message?: { content?: string } }>;
     error?:   { message?: string } | string;

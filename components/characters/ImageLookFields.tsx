@@ -6,7 +6,7 @@
 // "Fill from description" asks the local memory model (/api/image/look-from-text)
 // to write both tag sets from what the editor holds; Undo puts the old ones back.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dice5, Loader2, Undo2, Wand2 } from "lucide-react";
 import { useFableStore } from "@/lib/store";
 import { sendJson } from "@/lib/api/client";
@@ -49,6 +49,9 @@ export function ImageLookFields({ value, onChange, who, open, children, describe
   const [filling, setFilling] = useState(false);
   const [fillError, setFillError] = useState<string | null>(null);
   const [before, setBefore] = useState<{ tags: string; undressedTags: string } | null>(null);
+  // An upload or a fill takes a while and you may type meanwhile: its answer goes on top of what is there then
+  const latest = useRef(value);
+  useEffect(() => { latest.current = value; });
   const fill = async () => {
     const text = describe?.().trim() ?? "";
     if (!text) { setFillError(`Write ${who === "you" ? "your" : "their"} description first: the tags are made from it.`); return; }
@@ -57,8 +60,9 @@ export function ImageLookFields({ value, onChange, who, open, children, describe
       const r = await sendJson<{ ok: boolean; tags?: string; undressedTags?: string; error?: string }>("POST", "/api/image/look-from-text", {
         name: who, text, ollamaBaseUrl: ollama.baseUrl, utilityModel: ollama.utilityModel,
       });
-      setBefore({ tags: value.tags, undressedTags: value.undressedTags });
-      onChange({ ...value, tags: r.tags || value.tags, undressedTags: r.undressedTags || value.undressedTags });
+      const now = latest.current;
+      setBefore({ tags: now.tags, undressedTags: now.undressedTags });
+      onChange({ ...now, tags: r.tags || now.tags, undressedTags: r.undressedTags || now.undressedTags });
     } catch (e) {
       setFillError(e instanceof Error ? e.message : String(e));
     } finally {
