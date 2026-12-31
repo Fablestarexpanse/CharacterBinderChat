@@ -7,7 +7,7 @@ import { Brain, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Section } from "./Section";
 import type { CoreMemoryGetResponse } from "@/lib/api/dto";
-import { resolveRouteCredentials } from "@/lib/providers/factory";
+import { refreshRequest } from "@/lib/chat/generation";
 import { sendJson } from "@/lib/api/client";
 import { useDrawerRead } from "@/lib/hooks/useDrawerRead";
 import { formatAgeFromUnixSeconds } from "./memory/utils";
@@ -55,7 +55,7 @@ function Bar({
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function CoreMemoryTab() {
-  const { extractionVersion, providerSettings } = useFableStore();
+  const { extractionVersion } = useFableStore();
   const { chat, character, deleted } = useInspectedCharacter();
 
   // `refreshTick` is part of the fetch key, so an LLM rewrite re-reads.
@@ -86,23 +86,11 @@ export function CoreMemoryTab() {
     setRefreshing(true);
     setRefreshError(null);
 
-    const { providerType, providerBaseUrl, apiKey } =
-      resolveRouteCredentials(chat.providerId, providerSettings);
-
     try {
       // sendJson throws on a non-2xx or an error envelope — an unchecked
       // failure here used to spin, silently re-fetch the unchanged memory,
       // and report nothing.
-      await sendJson("POST", "/api/chat/core-memory/refresh", {
-        chatId:          chat.id,
-        characterId:     character.id,
-        characterName:   character.name,
-        messages:        chat.messages.slice(-16).map((m) => ({ role: m.role, content: m.content })),
-        providerType,
-        providerBaseUrl,
-        modelId:         chat.modelId ?? "llama3.2:latest",
-        apiKey,
-      });
+      await sendJson("POST", "/api/chat/core-memory/refresh", refreshRequest(chat, character));
       setRefreshTick((t) => t + 1); // re-fetch the rewritten memory
     } catch (e) {
       setRefreshError(e instanceof Error ? e.message : String(e));

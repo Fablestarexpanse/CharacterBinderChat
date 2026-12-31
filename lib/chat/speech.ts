@@ -138,6 +138,8 @@ export const forgetNarrator = () => { narratorCache = null; };
 // ── Playing ──────────────────────────────────────────────────────────────────
 
 let audio: HTMLAudioElement | null = null;
+/** Goes up each time something stops or starts, so a voice still being made knows it is no longer wanted */
+let turn = 0;
 /** Told how the message being spoken ended: heard out (true), or stopped (false) */
 let onOver: ((heardOut: boolean) => void) | null = null;
 
@@ -149,6 +151,7 @@ export function stopSpeaking(): void {
 function over(heardOut: boolean): void {
   const tell = onOver;
   onOver = null;
+  turn++;
   if (audio) { audio.pause(); audio.src = ""; audio = null; }
   useUiStore.getState().setSpeaking(null);
   tell?.(heardOut);
@@ -176,6 +179,7 @@ export async function playMessage(chatId: string, messageId: string, whenOver?: 
   if (!hasVoice(who.voice)) throw new Error(`${who.name} has no voice yet: choose one in their editor (Voice).`);
 
   stopSpeaking();
+  const mine = turn;
   onOver = whenOver ?? null;
   const ui = useUiStore.getState();
   const key = partsKey(parts, who.voice, narrator.voice);
@@ -188,11 +192,11 @@ export async function playMessage(chatId: string, messageId: string, whenOver?: 
       : { lines: parts.map((p) => ({ text: p.text, voice: p.by === "narrator" ? narrator.voice : who.voice })) };
     const r = await sendJson<{ ok?: boolean; url?: string; error?: string }>("POST", "/api/voice/speak?store=1", body)
       .catch((e: unknown) => ({ ok: false, error: e instanceof Error ? e.message : String(e) }) as { ok?: boolean; url?: string; error?: string });
-    if (!r.url) { useUiStore.getState().setSpeaking(null); throw new Error(r.error ?? "The voice server gave no audio."); }
+    if (!r.url) { if (turn === mine) useUiStore.getState().setSpeaking(null); throw new Error(r.error ?? "The voice server gave no audio."); }
     url = r.url;
     useFableStore.getState().setMessageSpeech(chatId, messageId, { url, key });
-    // Stopped, or another message started, while this one was being made
-    if (useUiStore.getState().speaking?.messageId !== messageId) return;
+    // Stopped, or something else (this same message again, too) started, while it was being made
+    if (turn !== mine) return;
   }
   const a = new Audio(url);
   audio = a;

@@ -50,6 +50,27 @@ interface RawExtraction {
  */
 export const EXAMPLE_NAMES = ["safehouse", "kaelen", "kaspar", "sector 7"];
 
+/**
+ * The model's answer with every field the type it should be: text trimmed, a number
+ * given as text ("age", 30) turned into it, anything else empty, and rows that are not
+ * objects gone. One stray number used to throw, which lost the whole turn's memory.
+ */
+function cleaned(x: RawExtraction): RawExtraction {
+  const word = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? String(v) : text(v));
+  const rows = (list: unknown, fields: string[]) => (Array.isArray(list) ? list : [])
+    .filter((r): r is Record<string, unknown> => !!r && typeof r === "object" && !Array.isArray(r))
+    .map((r) => ({ ...r, ...Object.fromEntries(fields.map((f) => [f, word(r[f])])) }));
+  return {
+    ...x,
+    entities: rows(x.entities, ["id", "type", "name", "description"]),
+    facts: rows(x.facts, ["subject", "predicate", "object"]),
+    stat_changes: rows(x.stat_changes, ["observer", "target", "stat"]),
+    commitments: rows(x.commitments, ["promisor", "promisee", "description"]),
+    resolved_commitments: rows(x.resolved_commitments, ["match", "status", "quote"]),
+    shared_language: rows(x.shared_language, ["kind", "text"]),
+  } as RawExtraction;
+}
+
 /** Drops whatever holds an example's name, unless the story or someone in it has that name too. */
 function dropExamples(x: RawExtraction, shown: string): void {
   const holds = (s: string, name: string) => ` ${normalizeText(s.replace(/_/g, " "))} `.includes(` ${name} `);
@@ -68,7 +89,7 @@ function dropExamples(x: RawExtraction, shown: string): void {
 // reads an empty graph. Resolve incoming ids onto existing entities by name
 // before anything is written, so drift can't fragment the graph.
 
-const normKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const normKey = (s: string) => normalizeText(s).replace(/ /g, "");
 
 /** A field the model was asked to fill with text: the text, or "" when it sent anything else (model output is untrusted) */
 const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
@@ -97,8 +118,7 @@ class EntityResolver {
     for (const a of anchors) {
       if (!a.name) continue;
       const key = normKey(a.name);
-      if (key) this.byName.set(key, a.id);
-      this.byName.set(normKey(a.id), a.id);
+      for (const k of [key, normKey(a.id)]) if (k) this.byName.set(k, a.id);
     }
   }
 
@@ -108,13 +128,15 @@ class EntityResolver {
    * non-null result means the caller must NOT create an entity.
    */
   aliasIfKnown(id: string, name: string): string | null {
-    const canonical = this.byName.get(normKey(name));
+    const key = normKey(name);
+    if (!key) return null; // a name of nothing but signs is nobody else's name
+    const canonical = this.byName.get(key);
     if (canonical && canonical !== id) {
       this.alias.set(id, canonical);
       return canonical;
     }
     // New entity: register its name so later references resolve to it
-    if (!canonical) this.byName.set(normKey(name), id);
+    if (!canonical) this.byName.set(key, id);
     return null;
   }
 
@@ -317,8 +339,7 @@ function applyEmbeddings(
           const dup = store.findSimilarLiveFact(chatId, f.subjectId, f.predicate, vec, newIds, f.knownTo);
           if (dup !== null) {
             store.replaceFactFor(chatId, dup, id);
-            store.raiseFactImportance(chatId, id, dup.importance);
-            store.keepTellers(chatId, id, dup);
+            store.carryOver(chatId, id, dup);
             foldedFacts.push(dup.id);
           }
         }
@@ -540,8 +561,8 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
   // Parse failure must be distinguishable from "nothing to extract" — an
   // empty-object fallback here would make a model that can't emit JSON look
   // identical to a quiet conversation, and nothing would ever reach the DB.
-  const extracted = parseLLMJson<RawExtraction | null>(rawText, null);
-  if (!extracted || typeof extracted !== "object" || Array.isArray(extracted)) {
+  const answer = parseLLMJson<RawExtraction | null>(rawText, null);
+  if (!answer || typeof answer !== "object" || Array.isArray(answer)) {
     console.warn("[drawer/extract] unparseable LLM output:", rawText.slice(0, 300));
     return {
       ok:       false as const,
@@ -550,6 +571,7 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
     };
   }
 
+  const extracted = cleaned(answer);
   dropExamples(extracted, [...messages.map((m) => m.content), characterName, personaName, ...present.map((p) => p.name)].join(" "));
 
   // ── Resolve model-minted ids onto existing entities ───────────────────

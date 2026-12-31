@@ -41,6 +41,12 @@ export function callNote(e: CallEvent): string {
   }
 }
 
+/** A line as memory reads it: a picture you sent counts as what it shows. (Theirs is remembered as its own fact.) */
+export function memoryContent(m: Pick<Message, "role" | "content" | "attachments">): string {
+  const notes = m.role === "user" ? (m.attachments ?? []).map(attachmentNote).filter((n): n is string => !!n) : [];
+  return notes.length ? [m.content, ...notes].filter(Boolean).join("\n") : m.content;
+}
+
 /** A message as the model reads it: marked when it was a text or said on a call, with its attachments described. */
 export function historyContent(m: Pick<Message, "content" | "channel" | "attachments" | "callEvent">): string {
   const notes = (m.attachments ?? []).map(attachmentNote).filter((n): n is string => !!n);
@@ -51,7 +57,7 @@ export function historyContent(m: Pick<Message, "content" | "channel" | "attachm
   return ch === "text" ? `(by text) ${body}` : ch === "call" ? `(on the phone) ${body}` : ch === "whisper" ? `(whispered) ${body}` : body;
 }
 
-const words = (s: string) => s.toLowerCase().match(/[a-z0-9']+/g) ?? [];
+const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{M}\p{N}']+/gu) ?? [];
 
 /**
  * A text or phone reply as it should be kept. History marks those lines

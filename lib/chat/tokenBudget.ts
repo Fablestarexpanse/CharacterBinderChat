@@ -3,6 +3,7 @@
 // components (system prompt + core memory + chat history) are allocated.
 
 import { estimateTokens } from "./promptBuilder";
+import type { ProviderId } from "@/lib/types";
 
 /** Approximate model context sizes by ID patterns */
 const MODEL_CONTEXT_MAP: Array<{ pattern: RegExp; tokens: number }> = [
@@ -16,11 +17,19 @@ const MODEL_CONTEXT_MAP: Array<{ pattern: RegExp; tokens: number }> = [
   { pattern: /gemini-flash/i,         tokens:  32_000 },
 ];
 
-function estimateContextSize(modelId: string): number {
-  for (const entry of MODEL_CONTEXT_MAP) {
-    if (entry.pattern.test(modelId)) return entry.tokens;
-  }
-  return 8_192; // conservative default
+const CONTEXT_DEFAULT = 8_192; // conservative
+
+/**
+ * The context size to fit a chat into: the preset's own, else what the provider says
+ * the model takes, else a guess from its name. Ollama is told the size with every request
+ * (num_ctx) and sets the memory aside for it, so there it is the default unless you
+ * choose more. Untold, Ollama used its own smaller size and dropped the start of the prompt.
+ */
+export function contextSizeFor(providerId: ProviderId, modelId: string, chosen?: number, known?: number): number {
+  if (chosen && chosen > 0) return chosen;
+  if (known) return known;
+  if (providerId === "ollama") return CONTEXT_DEFAULT;
+  return MODEL_CONTEXT_MAP.find((e) => e.pattern.test(modelId))?.tokens ?? CONTEXT_DEFAULT;
 }
 
 export interface FittedHistory<M> {
@@ -36,28 +45,25 @@ export interface FittedHistory<M> {
 
 /**
  * Trim the oldest messages until system prompt + history + reserved output
- * fit the model's context window. The newest message is always kept, even
- * if it alone exceeds the budget.
+ * fit the model's context window. The newest `keep` messages always stay, even
+ * if they alone exceed the budget: two when a prefill follows your line.
  */
 export function fitHistoryToBudget<M extends { content: string }>(
   systemPrompt:   string,
   messages:       M[],
-  modelId:        string,
-  reservedOutput  = 1_500,
-  /** Preset "context size", when set. Otherwise inferred from the model id. */
-  contextOverride?: number
+  contextMax:     number,
+  /** The reply's Max tokens. Never more than half the window, or there is no room to say what it answers. */
+  maxTokens:      number,
+  keep            = 1,
 ): FittedHistory<M> {
-  const contextMax       = contextOverride && contextOverride > 0
-    ? contextOverride
-    : estimateContextSize(modelId);
   const systemTokens     = estimateTokens(systemPrompt);
-  const budgetForHistory = contextMax - systemTokens - reservedOutput;
+  const budgetForHistory = contextMax - systemTokens - Math.min(maxTokens, contextMax / 2);
 
   const kept: M[] = [];
   let historyTokens = 0;
   for (let i = messages.length - 1; i >= 0; i--) {
     const t = estimateTokens(messages[i].content) + 4; // +4 ≈ role/format overhead
-    if (kept.length > 0 && historyTokens + t > budgetForHistory) break;
+    if (kept.length >= keep && historyTokens + t > budgetForHistory) break;
     kept.unshift(messages[i]);
     historyTokens += t;
   }

@@ -99,11 +99,11 @@ export function transferMemory(
       .map(rowToStat);
     const insStat = db.prepare(
       `INSERT OR IGNORE INTO relationship_stats
-         (chat_id, observer_id, target_id, stat_name, value, decay_rate, last_updated)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
+         (chat_id, observer_id, target_id, stat_name, value, decay_rate, rupture_recovery, last_updated)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     );
     for (const s of srcStats) {
-      const r = insStat.run(toChatId, s.observerId, s.targetId, s.statName, s.value, s.decayRate, s.lastUpdated);
+      const r = insStat.run(toChatId, s.observerId, s.targetId, s.statName, s.value, s.decayRate, s.ruptureRecovery, s.lastUpdated);
       if (r.changes > 0) stats++;
     }
 

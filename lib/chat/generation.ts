@@ -4,7 +4,7 @@
 // a time; isGenerating lives in the store so every component sees it, while
 // the AbortController stays module-local (not serialisable).
 
-import { cleanChannelReply, dropOwnName, hasHistoryContent, historyContent } from "@/lib/chat/channel";
+import { cleanChannelReply, dropOwnName, hasHistoryContent, historyContent, memoryContent } from "@/lib/chat/channel";
 import { clientPromptTemplate } from "@/lib/chat/promptOverrides";
 import { contactSettings, startPhoto, takePhotoMarkers } from "@/lib/chat/photos";
 import { mayOfferPhotos } from "@/lib/media/contact";
@@ -15,7 +15,11 @@ import { createChatProvider, resolveRouteCredentials } from "@/lib/providers/fac
 import { buildSystemPrompt, estimateTokens, feelingsToShow } from "./promptBuilder";
 import { matchLoreEntries, booksForChat } from "./lorebook";
 import { resolveGeneration } from "./settings";
-import { fitHistoryToBudget } from "./tokenBudget";
+import { contextSizeFor, fitHistoryToBudget } from "./tokenBudget";
+import { expandMacros } from "@/lib/cards/tavern";
+import { DEFAULT_GENERATION_PARAMS } from "@/lib/providers/params";
+import { OpenRouterProvider } from "@/lib/providers/openrouter";
+import { CutShort, THOUGHT_ONLY, withoutThinking } from "@/lib/providers/streamError";
 import { recordSentPrompt } from "./sentPrompts";
 import { heard, isGroupChat, isPrivateLine, presentMemberIds, privateLine, privateTo, replyMode, settledWindow, visibleTo, whispersBefore } from "./attendance";
 import { notThere } from "@/lib/db/audience";
@@ -47,6 +51,8 @@ export function stopGeneration(): void {
 // ─── Core Memory fetcher ──────────────────────────────────────────────────────
 
 /** What the route returns when there is nothing to return. */
+const EMPTY_REPLY = "The model sent back an empty reply.";
+
 const NO_MEMORY: CoreMemoryGetResponse = {
   coreMemory: null, version: 0, updatedAt: 0,
   knownFacts: [], episodes: [], insights: [], sharedLanguage: [], feelings: [],
@@ -60,8 +66,8 @@ async function fetchCoreMemory(
 ): Promise<CoreMemoryGetResponse> {
   try {
     // Context lets retrieval rank facts by relevance to what's being discussed.
-    // Capped so the query string stays a sane length.
-    const ctxParam = context ? `&context=${encodeURIComponent(context.slice(0, 600))}` : "";
+    // Capped so the query string stays a sane length, from the end: the newest line is what matters.
+    const ctxParam = context ? `&context=${encodeURIComponent(context.slice(-600))}` : "";
     const data = await getJson<CoreMemoryGetResponse>(
       `/api/chat/core-memory?chatId=${encodeURIComponent(chatId)}&characterId=${encodeURIComponent(characterId)}&name=${encodeURIComponent(characterName)}${ctxParam}`
     );
@@ -244,7 +250,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
       (apart ? `\n\n[Scene]\nThis is between ${character.name} and ${persona?.name ?? "User"} alone. Nobody else can see or hear it.` +
         (way === "whisper" ? ` Also in the room, out of earshot: ${othersHere.map((c) => c.name).join(", ") || "nobody"}.` : "") :
       `\n\n[Scene]\nThis is a group scene. Also present:\n` +
-      othersHere.map((c) => `  - ${c.name}: ${c.description.slice(0, 160)}`).join("\n") +
+      othersHere.map((c) => `  - ${c.name}: ${expandMacros(c.description, { char: c.name, user: persona?.name ?? "User" }).slice(0, 160)}`).join("\n") +
       (away.length ? `\nNot currently present (do not have them act): ${away.join(", ")}` : "")) +
       `\nA line or memory marked as "(… was not there)" is something that person did not hear. As far as ${character.name} knows, ` +
       `they still don't know it, unless a later line tells them. Unmarked lines were said in front of everyone here.` +
@@ -297,10 +303,14 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
       user_note: outreach.userNote ? ` (they said: ${outreach.userNote})` : "",
     }) });
   }
-  const prefill = resolved.prefill;
+  const prefill = expandMacros(resolved.prefill, { char: character?.name ?? "Assistant", user: persona?.name ?? "User" });
   if (prefill) fullHistory.push({ role: "assistant", content: prefill });
 
-  const fit = fitHistoryToBudget(systemPrompt, fullHistory, modelId, undefined, resolved.params.contextSize);
+  const { contextSize, maxTokens } = resolved.params;
+  const known = providerId === "openrouter" && !contextSize
+    ? await new OpenRouterProvider(store.providerSettings.openrouter.apiKey).contextLength(modelId) : undefined;
+  const fit = fitHistoryToBudget(systemPrompt, fullHistory, contextSizeFor(providerId, modelId, contextSize, known),
+    maxTokens ?? DEFAULT_GENERATION_PARAMS.maxTokens, prefill ? 2 : 1);
   if (fit.dropped > 0) {
     console.info(`[chat] context window: dropped ${fit.dropped} oldest message(s) to fit`);
   }
@@ -310,7 +320,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   ];
 
   return {
-    history, systemPrompt, params: resolved.params, fit, prefill, providerId, modelId,
+    history, systemPrompt, params: { ...resolved.params, contextSize: fit.contextMax }, fit, prefill, providerId, modelId,
     speakerName: character?.name ?? null,
     coreMemory, knownFacts, episodes, insights, sharedLanguage, lore,
   };
@@ -374,6 +384,8 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
   abortController = controller;
   let assistantMsgId: string | null = null;
   let accumulated = "";
+  let raw = "";
+  let cutOff: string | undefined;
   let failed = false;
   /** Did the model emit anything? Distinct from `accumulated` being non-empty,
    *  which a prefill alone would satisfy — saving a bare prefill as a reply
@@ -413,20 +425,29 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
 
     try {
       for await (const token of provider.streamChat(history, modelId, assembled.params, controller.signal)) {
+        raw += token;
+        // Thinking is never shown, spoken or remembered
+        const said = withoutThinking(raw);
+        if (!said) continue;
         produced = true;
-        accumulated += token;
+        accumulated = prefill + said;
         store.updateMessageContent(chatId, assistantMsgId, accumulated);
       }
-    } catch (err) {
+      if (!produced) throw new Error(raw.trim() ? THOUGHT_ONLY : EMPTY_REPLY);
+    } catch (thrown) {
+      const err = thrown instanceof CutShort && !produced && raw.trim() ? new Error(THOUGHT_ONLY) : thrown;
       // User pressed Stop — keep whatever was generated, no error message
-      const aborted = err instanceof Error && err.name === "AbortError";
-      if (!aborted) {
+      const aborted = controller.signal.aborted || (err instanceof Error && err.name === "AbortError");
+      if (!aborted && produced) {
+        // What was written stands; say why it ends there
+        cutOff = err instanceof Error ? err.message : String(err);
+      } else if (!aborted) {
         failed = true;
         const detail = err instanceof Error ? err.message : String(err);
         store.updateMessageContent(
           chatId,
           assistantMsgId,
-          `⚠️ **Response failed** — ${detail}\n\nMake sure **${providerId}** is running and the model \`${modelId}\` is available.`
+          detail === THOUGHT_ONLY || detail === EMPTY_REPLY ? `⚠️ ${detail}` : `⚠️ **Response failed** — ${detail}\n\nMake sure **${providerId}** is running and the model \`${modelId}\` is available.`
         );
         store.markMessageError(chatId, assistantMsgId);
       }
@@ -448,6 +469,7 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
       }
       if (character && isGroupChat(now)) accumulated = dropOwnName(accumulated, character.name);
       if (accumulated !== written) store.updateMessageContent(chatId, assistantMsgId, accumulated);
+      if (cutOff) store.markCutOff(chatId, assistantMsgId, cutOff);
       // A "[photo: …]" from a character allowed to send photos becomes a photo
       // on this message. From anyone else it stays as text and nothing is made.
       if (character && mayOfferPhotos(await contactSettings(), character)) {
@@ -647,11 +669,56 @@ function cancelPendingExtraction(messageId?: string): boolean {
 /** Per-chat skip bookkeeping for the extraction gate. */
 const gates = new Map<string, ReturnType<typeof createGate>>();
 
+/** What a memory job is sent: these lines, who said them, and who it is about. */
+function memoryRequest(chat: Chat, character: Character, lines: Message[], roster?: Message["attendance"]): MemoryTaskRequest {
+  const { characters, personas, activePersonaId, providerSettings } = useFableStore.getState();
+  const persona = personas.find((p) => p.id === (roster ? roster.personaId : activePersonaId));
+  const user = persona?.name ?? "User";
+  // A single remaining group member still needs a restricted witness list.
+  const participants = roster && [
+    ...roster.memberIds.map((id) => ({ id, name: characters.find((c) => c.id === id)?.name ?? id })),
+    { id: "player", name: user },
+  ];
+  return {
+    // Keep speaker labels even when only one group member attended.
+    messages: lines.map((m) => ({
+      role: m.role,
+      content: memoryContent(m),
+      ...(participants
+        ? { speaker: m.role === "user" ? user : participants.find((p) => p.id === m.characterId)?.name ?? character.name }
+        : {}),
+    })),
+    chatId:        chat.id,
+    characterId:   character.id,
+    characterName: character.name,
+    personaName:   persona?.name,
+    // Drift anchor for the persona rewrite. Character sheet ONLY — never fold
+    // in the global or preset prompt. Extraction runs format:"json" on backend
+    // defaults, and a roleplay instruction here would poison the anchor and
+    // break structured output. Same reason no generation params are sent.
+    characterAnchor: expandMacros([character.description, character.personality].filter(Boolean).join(" "), { char: character.name, user }),
+    participants,
+    ...resolveRouteCredentials(chat.providerId, providerSettings),
+    modelId: chat.modelId ?? "llama3.2:latest",
+    // Memory runs on the local background model; the chat's model above is only
+    // a fallback, used when allowed in Settings → Memory
+    background: { ollamaBaseUrl: providerSettings.ollama.baseUrl, utilityModel: providerSettings.ollama.utilityModel },
+  };
+}
+
+/** The request behind the inspector's Refresh: the newest lines this character was there for, private ones between you two included. */
+export function refreshRequest(chat: Chat, character: Character): MemoryTaskRequest {
+  const lines = visibleTo(chat, character.id).filter((m) => !m.error && !m.imageJobId).slice(-16);
+  const members = chat.memberIds ?? [];
+  return memoryRequest(chat, character, lines, isGroupChat(chat)
+    ? { memberIds: members, personaId: lines.findLast((m) => m.attendance)?.attendance?.personaId ?? useFableStore.getState().activePersonaId } : undefined);
+}
+
 function runExtraction(chatId: string, speakerId: string | undefined, messageId: string, edited = false): void {
   // Read current store state directly rather than a stale snapshot — the
   // assistant's completed reply is only present in the live store state.
   const {
-    chats, characters, personas, activePersonaId, providerSettings,
+    chats, characters,
     setIsExtracting, setLastExtractionError, bumpExtraction,
   } = useFableStore.getState();
 
@@ -661,8 +728,6 @@ function runExtraction(chatId: string, speakerId: string | undefined, messageId:
   const batch = settledWindow(chat, messageId);
   if (!batch) return;
   const { roster, messages: real, exchanges } = batch;
-  const personaId = roster ? roster.personaId : activePersonaId;
-  const persona = personas.find(p => p.id === personaId);
 
   // Apply the optional gate only to the exchange being settled. Never to an edit:
   // skipping it would leave the old wording remembered.
@@ -677,57 +742,10 @@ function runExtraction(chatId: string, speakerId: string | undefined, messageId:
     }
   }
 
-  // A single remaining group member still needs a restricted witness list.
-  const participants = roster
-    ? [
-        ...roster.memberIds.map((id) => ({
-          id, name: characters.find((c) => c.id === id)?.name ?? id,
-        })),
-        { id: "player", name: persona?.name ?? "User" },
-      ]
-    : undefined;
-
-  const { providerType, providerBaseUrl, apiKey } =
-    resolveRouteCredentials(chat.providerId, providerSettings);
-  const modelId = chat.modelId ?? "llama3.2:latest";
-
   extractionsInFlight++;
   setIsExtracting(true);
 
-  // Keep speaker labels even when only one group member attended.
-  const recentMessages = real
-    .map((m) => ({
-      role: m.role,
-      content: m.content,
-      ...(participants
-        ? {
-            speaker: m.role === "user"
-              ? persona?.name ?? "User"
-              : participants.find(p => p.id === m.characterId)?.name ?? character.name,
-          }
-        : {}),
-    }));
-
-  const extractionBody: MemoryTaskRequest = {
-    messages:        recentMessages,
-    chatId,
-    characterId:     character.id,
-    characterName:   character.name,
-    personaName:     persona?.name,
-    // Drift anchor for the persona rewrite. Character sheet ONLY — never fold
-    // in the global or preset prompt. Extraction runs format:"json" on backend
-    // defaults, and a roleplay instruction here would poison the anchor and
-    // break structured output. Same reason no generation params are sent.
-    characterAnchor: [character.description, character.personality].filter(Boolean).join(" "),
-    participants,
-    providerType,
-    providerBaseUrl,
-    modelId,
-    apiKey,
-    // Memory runs on the local background model; the chat's model above is only
-    // a fallback, used when allowed in Settings → Memory
-    background: { ollamaBaseUrl: providerSettings.ollama.baseUrl, utilityModel: providerSettings.ollama.utilityModel },
-  };
+  const extractionBody = memoryRequest(chat, character, real, roster);
 
   const source: MemorySource = {
     messageId, exchanges, personaId: roster?.personaId,

@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
       factCount:   store.queryFacts(chatId, e.id).length,
     }));
 
-    const possibleDuplicates = findDuplicateClusters(entities);
+    const possibleDuplicates = findDuplicateClusters(entities, store.castIds(chatId));
 
     return Response.json({ entities: enriched, possibleDuplicates });
   } catch (err) {

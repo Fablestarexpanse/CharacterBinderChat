@@ -35,3 +35,12 @@ test("they reach out in their most recent one-to-one chat, never a group", () =>
   assert.equal(chatFor(chats, { id: "r" }).id, "new");
   assert.equal(chatFor(chats, { id: "nobody" }), undefined);
 });
+
+test("an answered call is one time they reached out, and archived chats are left alone", () => {
+  const o = { characterId: "a", channel: "call", outreach: { trigger: "random", reason: "x" } };
+  const call = [msg("user", "bye", 8), msg("assistant", "", 9, { ...o, callEvent: { kind: "started" } }), msg("assistant", "Hey, it's me.", 10, o)];
+  assert.deepEqual(sentToday([{ messages: call }], new Date(2026, 10, 5, 15), "a"), { all: 1, mine: 1 });
+  assert.equal(chatSignals({ messages: call }).sinceLastUser, 1);
+  const chats = [{ id: "old", characterId: "a", updatedAt: "2026-01-01" }, { id: "put away", characterId: "a", updatedAt: "2026-02-01", archived: true }];
+  assert.equal(chatFor(chats, { id: "a" }).id, "old");
+});

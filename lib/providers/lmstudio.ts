@@ -74,7 +74,7 @@ export class LMStudioProvider implements ChatProvider {
       throw await streamStartError("LM Studio", res);
     }
 
-    yield* parseOpenAIStream(res.body);
+    yield* parseOpenAIStream(res.body, "LM Studio");
   }
 }
 

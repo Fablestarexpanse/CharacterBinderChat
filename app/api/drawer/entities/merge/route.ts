@@ -30,6 +30,11 @@ export async function POST(req: NextRequest) {
       return Response.json({ ok: false, error: `Entity not found: ${toId}` }, { status: 404 });
     }
 
+    // The app looks these up by id, so merged away they would lose their whole memory
+    if (store.castIds(chatId).includes(fromId)) {
+      return badRequest("You and the characters in this chat can be merged into, but not away. Swap the two.");
+    }
+
     store.mergeEntity(chatId, fromId, toId);
 
     return Response.json({ ok: true, merged: { from: fromId, into: toId } });

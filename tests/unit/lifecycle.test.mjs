@@ -120,7 +120,7 @@ test("id-keyed writes are scoped to their chat", () => {
     subjectId: "ash", predicate: "fears", objectLiteral: "heights", importance: 0.2,
   });
 
-  store.raiseFactImportance(CHAT, theirs.factId, 0.99);          // wrong chat
+  store.carryOver(CHAT, theirs.factId, { toldBy: {}, pinned: false, importance: 0.99 });          // wrong chat
   const untouched = store.queryFacts(other, "ash").find((f) => f.id === theirs.factId);
   assert.equal(untouched.importance, 0.2, "another chat's fact must not be reachable by id alone");
 

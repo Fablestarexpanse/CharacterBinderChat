@@ -62,6 +62,16 @@ export function turnChanges(was: Image, is: Image): TurnChange[] {
   }));
 }
 
+/** Remove the live copies, made after `factId`, of the facts `factId` replaced. For when those are about to be revived. */
+export function dropCopiesOfClosed(db: DB, chatId: string, factId: number): void {
+  db.prepare(`DELETE FROM facts WHERE id IN (SELECT c.id FROM facts o JOIN facts c ON c.chat_id = o.chat_id AND c.id > @id
+      AND c.superseded_by IS NULL AND c.subject_id = o.subject_id AND c.predicate = o.predicate AND c.object_id IS o.object_id
+      AND c.object_literal IS o.object_literal AND c.known_to != '[]'
+      AND (o.known_to = '[]' OR NOT EXISTS (SELECT 1 FROM json_each(c.known_to) k
+        WHERE k.value != 'player' AND k.value NOT IN (SELECT value FROM json_each(o.known_to))))
+    WHERE o.chat_id = @chat AND o.superseded_by = @id)`).run({ id: factId, chat: chatId });
+}
+
 /** Reverse a turn's changes. Call inside a transaction. */
 export function undoChanges(db: DB, chatId: string, changes: TurnChange[]): void {
   const where = (t: Table) => ["chat_id", ...SHAPE[t].key].map((k) => `${k} = ?`).join(" AND ");
@@ -76,13 +86,19 @@ export function undoChanges(db: DB, chatId: string, changes: TurnChange[]): void
   });
   const keptFacts = new Set(live.filter((c) => c.t === "facts" && !c.before && !c.untouched).map((c) => c.after.id));
 
+  // What a fact of this turn replaced is about to be true again for everyone who knew it, so
+  // copies a later "Who was there" made for those who missed the change have no more to say
+  for (const c of live) if (c.t === "facts" && !c.before && c.untouched) dropCopiesOfClosed(db, chatId, Number(c.after.id));
+
   // Rows the turn changed go back first, so nothing still points at a row it added
   for (const c of live) {
     if (c.t === "relationship_stats") {
       if (c.untouched) { if (c.before) write(c, c.before); else remove(c); }
       else {
         const value = Number(c.now.value) - (Number(c.after.value) - Number(c.before?.value ?? 0));
-        write(c, { value: Math.max(-100, Math.min(100, value)) }, ["value"]);
+        // A wound this turn opened closes with it, however much of it has healed since
+        const recovery = Number(c.now.rupture_recovery) - (Number(c.after.rupture_recovery) - Number(c.before?.rupture_recovery ?? 0));
+        write(c, { value: Math.max(-100, Math.min(100, value)), rupture_recovery: Math.max(0, recovery) }, ["value", "rupture_recovery"]);
       }
     } else if (c.t === "core_memory") {
       undoCore(c, (row) => write(c, row), () => remove(c));

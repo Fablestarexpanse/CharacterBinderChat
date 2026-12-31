@@ -40,6 +40,12 @@ test("trivial mode skips, but never more than the cap in a row", () => {
     "after the cap it extracts once, then the count restarts");
 });
 
+test("a line in another alphabet is weighed like any other", () => {
+  assert.equal(isTrivialExchange("Моя сестра живёт в большом городе возле старой гавани", "Понимаю, расскажи подробнее пожалуйста"), false);
+  assert.equal(isTrivialExchange("вчера приехал Борис", "да"), false, "a name");
+  assert.equal(isTrivialExchange("да", "ага"), true);
+});
+
 test("a substantive exchange resets the skip count", () => {
   const g = createGate();
   g.shouldExtract("trivial", "ok", "ok");

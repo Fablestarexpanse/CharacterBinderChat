@@ -168,6 +168,8 @@ export interface Message {
   /** True when this is a provider-failure notice, not real dialogue — such
    *  messages are excluded from prompts, extraction, and cadence counts */
   error?: boolean;
+  /** Why this reply ends before the model was done ("it reached Max tokens"), when it does */
+  cutOff?: string;
 }
 
 /** What memory shaped a given assistant reply — for the "why did you say

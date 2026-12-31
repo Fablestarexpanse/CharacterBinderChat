@@ -109,6 +109,18 @@ export function branchMemory(db: DB, input: BranchMemoryInput): BranchMemoryResu
     // ── Facts: ingested by the cutoff, supersession restored when the superseder is dropped
     const facts = existing("facts", "t_ingested", marks?.fact) as Array<Record<string, unknown> & { id: number; superseded_by: number | null; t_valid_end: number | null }>;
     const kept = new Set(facts.map((f) => f.id));
+    // "Who was there" gives someone who missed a change their own copy of the old fact, written
+    // now but true since then. It belongs in the branch when the change it is about does.
+    if (cutoff !== null) {
+      const copies = db.prepare(`SELECT DISTINCT c.* FROM facts o JOIN facts c ON c.chat_id = o.chat_id AND c.id > o.id AND c.known_to != '[]'
+          AND c.subject_id = o.subject_id AND c.predicate = o.predicate AND c.object_id IS o.object_id
+          AND c.object_literal IS o.object_literal AND c.t_valid_start = o.t_valid_start
+        WHERE o.chat_id = ? AND o.superseded_by IS NOT NULL AND o.id = ? ORDER BY c.id`);
+      for (const o of [...facts]) {
+        if (o.superseded_by === null || !kept.has(o.superseded_by)) continue;
+        for (const c of copies.all(fromChatId, o.id) as typeof facts) if (!kept.has(c.id)) { kept.add(c.id); facts.push(c); }
+      }
+    }
 
     // ── Entities: those by the cutoff, plus any a copied fact points at (FK)
     const needed = new Set<string>();

@@ -14,6 +14,9 @@ import { ringIn } from "@/lib/chat/calls";
 import { playTextChime } from "@/lib/chat/sounds";
 import type { Character, Chat, Message } from "@/lib/types";
 
+/** One time they reached out. An answered call is its "started" line; what they then say on it is the same call. */
+const reached = (m: Message) => !!m.outreach && (m.channel !== "call" || !!m.callEvent);
+
 const real = (m: Message) => !m.error && !m.imageJobId;
 
 /** How the memory block marks a promise the character made (liveCore) */
@@ -25,7 +28,7 @@ export function chatSignals(chat: Pick<Chat, "messages">): Omit<ChatSignals, "op
   let lastUser = -1;
   for (let i = msgs.length - 1; i >= 0; i--) if (msgs[i].role === "user") { lastUser = i; break; }
   const after = lastUser === -1 ? [] : msgs.slice(lastUser + 1);
-  const outreach = after.filter((m) => m.role === "assistant" && m.outreach);
+  const outreach = after.filter((m) => m.role === "assistant" && reached(m));
   const last = msgs.at(-1);
   return {
     lastUserAt: lastUser === -1 ? null : Date.parse(msgs[lastUser].timestamp),
@@ -40,7 +43,7 @@ export function sentToday(chats: Chat[], now: Date, characterId: string): { all:
   const midnight = new Date(now); midnight.setHours(0, 0, 0, 0);
   let all = 0, mine = 0;
   for (const c of chats) for (const m of c.messages) {
-    if (m.outreach && Date.parse(m.timestamp) >= midnight.getTime()) { all++; if (m.characterId === characterId) mine++; }
+    if (reached(m) && Date.parse(m.timestamp) >= midnight.getTime()) { all++; if (m.characterId === characterId) mine++; }
   }
   return { all, mine };
 }
@@ -62,7 +65,7 @@ export function theirCalls(chats: Chat[], now: Date, characterId: string): { tod
 /** The chat a character reaches out in: their most recent one-to-one chat. */
 export function chatFor(chats: Chat[], character: Character): Chat | undefined {
   return chats
-    .filter((c) => c.characterId === character.id && !(c.memberIds && c.memberIds.length > 1))
+    .filter((c) => c.characterId === character.id && !c.archived && !(c.memberIds && c.memberIds.length > 1))
     .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0];
 }
 

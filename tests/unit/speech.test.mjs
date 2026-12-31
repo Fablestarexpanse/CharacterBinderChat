@@ -108,3 +108,24 @@ test("read aloud: a second character waits for the first, and stopping the first
     assert.deepEqual(urls().at(-1), "9");
   } finally { stopSpeaking(); globalThis.fetch = real; delete globalThis.Audio; }
 });
+
+test("play, stop and play again while the voice is being made speaks once", async () => {
+  globalThis.window ??= { localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
+  const { useFableStore: store } = await import("../../lib/store/index.ts");
+  const { playMessage, stopSpeaking } = await import("../../lib/chat/speech.ts");
+  const making = []; let played = 0;
+  globalThis.Audio = class { play() { played++; return Promise.resolve(); } pause() {} };
+  globalThis.fetch = async (u) => String(u).includes("/speak") ? new Promise((r) => making.push(() => r(Response.json({ ok: true, url: "/api/assets/x" })))) : Response.json({});
+  store.setState({
+    characters: [{ id: "june", name: "June", voice: { demo: "demo:en-Carter_man" } }],
+    chats: [{ id: "c", messages: [{ id: "m", role: "assistant", characterId: "june", channel: "text", content: "Hello." }] }],
+  });
+  const until = async (n) => { while (making.length < n) await new Promise((r) => setTimeout(r, 1)); };
+  const first = playMessage("c", "m"); await until(1);
+  stopSpeaking();
+  const second = playMessage("c", "m"); await until(2);
+  making.forEach((go) => go());
+  await Promise.all([first, second]);
+  assert.equal(played, 1);
+  stopSpeaking();
+});

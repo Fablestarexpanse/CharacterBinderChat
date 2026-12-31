@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { settledWindow } from "@/lib/chat/attendance";
+import { memoryContent } from "@/lib/chat/channel";
 import { getStore } from "@/lib/db";
 import type { FableStore, MemoryTurn } from "@/lib/db/store";
 import type { MemoryTaskRequest, MemorySource, Message } from "@/lib/types";
@@ -40,7 +41,7 @@ function matches(store: FableStore, task: Turn) {
       ? participants?.find(p => p.id === (m.role === "user" ? "player" : m.characterId))?.name
       : undefined;
     return messages[i].speaker === speaker && id === m.id && actor === (m.characterId ?? null) && channel === (m.channel ?? "scene") &&
-      messages[i].role === m.role && messages[i].content === m.content;
+      messages[i].role === m.role && messages[i].content === memoryContent(m);
   });
 }
 

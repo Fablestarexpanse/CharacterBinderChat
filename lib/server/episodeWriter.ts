@@ -68,19 +68,22 @@ export async function prepareEpisode(task: MemoryTaskRequest) {
   type Card = { title?: string; content?: string; importance?: number; entities?: string[] };
   const parsed = parseLLMJson<(Card & { insights?: Card[] }) | null>(rawText, null);
   const reflection = mode === "reflect";
-  if (!parsed || (reflection ? !Array.isArray(parsed.insights) : !parsed.content?.trim())) {
+  // Model output: any field can be any type
+  const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  if (!parsed || (reflection ? !Array.isArray(parsed.insights) : !text(parsed.content))) {
     return { ok: false as const, mode, cards: [], error: reflection ? "unparseable reflection output" : "unparseable episode output" };
   }
 
   const cards: Array<{ title: string; content: string; tags: string[]; entityIds: string[]; importance: number; vec: Float32Array | null }> = [];
   for (const item of reflection ? parsed.insights ?? [] : [parsed]) {
-    if (!item.content?.trim()) continue;
-    const vec = await embedText(`${item.title ?? ""} ${item.content}`);
+    const content = text(item?.content), title = text(item?.title);
+    if (!content) continue;
+    const vec = await embedText(`${title} ${content}`);
     cards.push({
-      title: item.title?.trim() || (reflection ? "An understanding" : "A scene on the road"),
-      content: item.content.trim(),
+      title: title || (reflection ? "An understanding" : "A scene on the road"),
+      content,
       tags: [reflection ? "reflection" : "episode"],
-      entityIds: reflection ? [characterId, "player"] : item.entities ?? [],
+      entityIds: reflection ? [characterId, "player"] : Array.isArray(item.entities) ? item.entities.filter((e) => typeof e === "string") : [],
       importance: typeof item.importance === "number" ? item.importance : reflection ? 0.7 : 0.5,
       vec,
     });

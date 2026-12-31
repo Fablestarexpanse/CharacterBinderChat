@@ -11,6 +11,8 @@ import { streamStartError } from "./streamError";
 
 const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
 
+const contextLengths = new Map<string, number>();
+
 export class OpenRouterProvider implements ChatProvider {
   id = "openrouter" as const;
   name = "OpenRouter";
@@ -33,6 +35,12 @@ export class OpenRouterProvider implements ChatProvider {
     }
   }
 
+  /** How much this model really takes in, from the catalogue (asked for once per tab); undefined when it cannot say. */
+  async contextLength(modelId: string): Promise<number | undefined> {
+    if (!contextLengths.size) await this.listModels();
+    return contextLengths.get(modelId);
+  }
+
   async listModels(): Promise<ModelInfo[]> {
     if (!this.apiKey) return [];
     try {
@@ -45,6 +53,7 @@ export class OpenRouterProvider implements ChatProvider {
       // Return the full catalogue (OpenRouter lists hundreds) sorted by id, so
       // the selector's type-ahead can find any vendor. Previously capped at 50,
       // which silently hid most models.
+      for (const m of data.data ?? []) if (m.context_length > 0) contextLengths.set(m.id, m.context_length);
       return (data.data ?? [])
         .map((m: { id: string; name: string; context_length?: number; supported_parameters?: string[] }) => ({
           id: m.id,
@@ -93,6 +102,6 @@ export class OpenRouterProvider implements ChatProvider {
       throw await streamStartError("OpenRouter", res);
     }
 
-    yield* parseOpenAIStream(res.body);
+    yield* parseOpenAIStream(res.body, "OpenRouter");
   }
 }

@@ -141,8 +141,11 @@ async function clipNow(chatId: string, messageId: string, attachmentId: string, 
     update({ status: "failed", jobId: undefined, error: e instanceof Error ? e.message : String(e) });
     return;
   }
+  const seenBy = useFableStore.getState().chats.find((c) => c.id === chatId)?.messages.find((m) => m.id === messageId)?.attendance;
   await sendJson("POST", "/api/drawer/facts", {
     chatId, subjectId: character.id, predicate: "sent_video", objectLiteral: what.slice(0, 300), importance: 0.5,
+    // Only those who were there when it was sent
+    ...(seenBy ? { knownTo: [...seenBy.memberIds, "player"] } : {}),
   }).catch((e: Error) => console.warn("[clip] could not record it in memory:", e.message));
 }
 

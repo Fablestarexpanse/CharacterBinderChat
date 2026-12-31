@@ -5,7 +5,7 @@
 
 import type { ChatProvider, GenerationParams, MessageRole, ModelInfo } from "@/lib/types";
 import { buildRequestParams } from "./params";
-import { streamStartError } from "./streamError";
+import { CutShort, DROPPED, OUT_OF_ROOM, streamLines, streamStartError, streamedError, THOUGHT_ONLY } from "./streamError";
 
 export class OllamaProvider implements ChatProvider {
   id = "ollama" as const;
@@ -65,40 +65,17 @@ export class OllamaProvider implements ChatProvider {
       throw await streamStartError("Ollama", res);
     }
 
-    // Ollama streams NDJSON. Network chunks can split a JSON line (or even a
-    // multi-byte UTF-8 character) anywhere, so buffer the trailing partial
-    // line and use a streaming decoder — same approach as parseOpenAIStream.
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed) continue;
-        try {
-          const json = JSON.parse(trimmed);
-          if (json.message?.content) yield json.message.content;
-        } catch {
-          // skip malformed chunks
-        }
-      }
+    let done: string | null = null, thought = false, wrote = false;
+    for await (const line of streamLines(res.body)) {
+      let json;
+      try { json = JSON.parse(line); } catch { continue; } // malformed chunk
+      if (json?.error) throw streamedError("Ollama", json.error);
+      if (json?.message?.thinking) thought = true;
+      if (json?.message?.content) { wrote = true; yield json.message.content; }
+      if (json?.done) done = json.done_reason ?? "stop";
     }
-
-    // Flush the final line (streams don't always end with a newline)
-    const tail = (buffer + decoder.decode()).trim();
-    if (tail) {
-      try {
-        const json = JSON.parse(tail);
-        if (json.message?.content) yield json.message.content;
-      } catch {
-        // ignore trailing partial
-      }
-    }
+    if (!wrote && thought) throw new Error(THOUGHT_ONLY);
+    if (done === "length") throw new CutShort(OUT_OF_ROOM);
+    if (!done) throw new CutShort(DROPPED);
   }
 }

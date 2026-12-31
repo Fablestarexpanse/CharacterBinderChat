@@ -30,6 +30,8 @@ export interface ChatsSlice {
   setMessageMemoryTrace: (chatId: string, messageId: string, trace: MemoryTrace) => void;
   /** Flag a message as a provider-failure notice (excluded from prompts) */
   markMessageError: (chatId: string, messageId: string) => void;
+  /** Say on a reply why it ends early. Gone again once its words change */
+  markCutOff: (chatId: string, messageId: string, why: string) => void;
   /** Keep a reply's spoken audio (an asset) with the words and voice it was made from */
   setMessageSpeech: (chatId: string, messageId: string, speech: { url: string; key: string }) => void;
   /** Read replies aloud in this chat as they finish */
@@ -229,7 +231,7 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
     })),
 
   updateMessageContent: (chatId, messageId, content) =>
-    set((s) => patchMessage(s, chatId, messageId, (m) => ({ ...m, content }))),
+    set((s) => patchMessage(s, chatId, messageId, (m) => ({ ...m, content, ...(m.cutOff ? { cutOff: undefined } : {}) }))),
 
   setMessageMemoryTrace: (chatId, messageId, trace) => {
     set((state) => patchChat(state, chatId, (c) => {
@@ -258,6 +260,8 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
 
   markMessageError: (chatId, messageId) =>
     set((s) => patchMessage(s, chatId, messageId, (m) => ({ ...m, error: true }))),
+  markCutOff: (chatId, messageId, why) =>
+    set((s) => patchMessage(s, chatId, messageId, (m) => ({ ...m, cutOff: why }))),
   setMessageSpeech: (chatId, messageId, speech) =>
     set((s) => patchMessage(s, chatId, messageId, (m) => ({ ...m, speech }))),
   setChatReadAloud: (chatId, on) =>

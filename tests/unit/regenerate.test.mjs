@@ -1,11 +1,12 @@
 // Regenerate removed the old reply first; with the model down it was simply gone.
-import { test, beforeEach } from "node:test";
+import { test, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 
 globalThis.window = { localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
 const { useFableStore: store } = await import("../../lib/store/index.ts");
 const { useUiStore: ui } = await import("../../lib/store/ui.ts");
-const { regenerateLastReply, stopGeneration } = await import("../../lib/chat/generation.ts");
+const { regenerateLastReply, stopGeneration, flushPendingExtraction } = await import("../../lib/chat/generation.ts");
+after(() => flushPendingExtraction()); // or its two-minute timer keeps the run open
 const { changedFields } = await import("../../lib/store/changedFields.ts");
 
 const m = (id, role, content, x = {}) => ({ id, chatId: "c", role, content, timestamp: "2026-01-01T10:00:00Z", ...(role === "assistant" ? { characterId: "june" } : {}), ...x });

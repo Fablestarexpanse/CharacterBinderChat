@@ -20,7 +20,7 @@ import {
   type AppStatePatchInput,
 } from "./appState";
 import { listMemorySources, transferMemory } from "./transfer";
-import { memoryImage, turnChanges, undoChanges, type TurnChange } from "./turnUndo";
+import { dropCopiesOfClosed, memoryImage, turnChanges, undoChanges, type TurnChange } from "./turnUndo";
 import { correctPresence, type PresenceChange } from "./presence";
 import { saveMemorySnapshot, branchMemory, type BranchMemoryInput } from "./branch";
 import type {
@@ -382,14 +382,6 @@ export class FableStore {
     return null;
   }
 
-  /** Raise (never lower) a fact's importance — used when a restatement folds
-   *  into it so the survivor keeps the highest score either version earned. */
-  raiseFactImportance(chatId: string, factId: number, importance: number): void {
-    this.db
-      .prepare("UPDATE facts SET importance = MAX(importance, ?) WHERE id = ? AND chat_id = ?")
-      .run(Math.max(0, Math.min(1, importance)), factId, chatId);
-  }
-
   /**
    * Write a fact while keeping the single-valued-predicate invariant: at most
    * one live fact per (subject, predicate family) unless the family is
@@ -507,10 +499,10 @@ export class FableStore {
     return name ? ` (${name} told you)` : "";
   }
 
-  /** The same thing said another way: those who knew the old wording keep who told them. */
-  keepTellers(chatId: string, factId: number, old: DbFact): void {
-    this.db.prepare("UPDATE facts SET told_by = json_patch(told_by, ?) WHERE id = ? AND chat_id = ?")
-      .run(JSON.stringify(old.toldBy), factId, chatId);
+  /** The same thing said another way: it keeps its pin, its weight, and who told whom. */
+  carryOver(chatId: string, factId: number, old: DbFact): void {
+    this.db.prepare("UPDATE facts SET told_by = json_patch(told_by, ?), pinned = MAX(pinned, ?), importance = MAX(importance, ?) WHERE id = ? AND chat_id = ?")
+      .run(JSON.stringify(old.toldBy), old.pinned ? 1 : 0, old.importance, factId, chatId);
   }
 
   /** Of those who know something, the ones who were not among `audience` (null when nobody). */
@@ -609,15 +601,7 @@ export class FableStore {
     if (!exists) return { deleted: false, revived: 0 };
 
     const tx = this.db.transaction(() => {
-      // A revived fact takes back the copies made for those the rejected one never reached
-      const closed = this.db.prepare("SELECT * FROM facts WHERE superseded_by = ? AND chat_id = ?").all(factId, chatId).map(rowToFact);
-      const drop = this.db.prepare("DELETE FROM facts WHERE id = ? AND id > ?");
-      for (const old of closed) {
-        for (const f of this.queryFacts(chatId, old.subjectId)) {
-          if (f.id !== factId && f.knownTo.length && f.predicate === old.predicate && f.objectId === old.objectId &&
-              f.objectLiteral === old.objectLiteral && covers(old.knownTo, f.knownTo)) drop.run(f.id, factId);
-        }
-      }
+      dropCopiesOfClosed(this.db, chatId, factId);
       const revived = this.db
         .prepare(
           "UPDATE facts SET t_valid_end = NULL, superseded_by = NULL WHERE superseded_by = ? AND chat_id = ?"
@@ -1037,6 +1021,32 @@ export class FableStore {
     }
   }
 
+  /** People the app itself looks up by id: you, and the characters in the chat. They are merged into, never away. */
+  castIds(chatId: string): string[] {
+    const data = this.db.prepare("SELECT data FROM app_chats WHERE id = ?").pluck().get(chatId) as string | undefined;
+    const c = data ? JSON.parse(data) as { characterId?: string; memberIds?: string[] } : {};
+    return ["player", ...(c.characterId ? [c.characterId] : []), ...(c.memberIds ?? [])];
+  }
+
+  /**
+   * After a merge one person can hold the same fact twice, or two homes at once.
+   * Of each such pair the newer stands, unless only the older is locked.
+   */
+  private settleTwins(chatId: string, id: string): void {
+    const seen: DbFact[] = [];
+    for (const f of this.queryAllLiveFacts(chatId).filter((x) => x.subjectId === id || x.objectId === id).sort((a, b) => a.id - b.id)) {
+      const key = (x: DbFact) => objectKey(x.objectId ?? x.objectLiteral ?? "");
+      const at = seen.findIndex((o) => o.subjectId === f.subjectId && predicateFamily(o.predicate) === predicateFamily(f.predicate)
+        && overlaps(o.knownTo, f.knownTo) && (key(o) === key(f) || isSingleValued(f.predicate)));
+      if (at === -1) { seen.push(f); continue; }
+      const old = seen[at], [keep, drop] = old.locked && !f.locked ? [old, f] : [f, old];
+      if (drop.locked) { seen.push(f); continue; } // both are your word
+      this.replaceFactFor(chatId, drop, keep.id);
+      if (key(old) === key(f)) this.carryOver(chatId, keep.id, drop);
+      seen[at] = keep;
+    }
+  }
+
   mergeEntity(chatId: string, fromId: string, toId: string): void {
     const doMerge = this.db.transaction(() => {
       // Whoever had heard of either has now heard of the one that is left
@@ -1061,6 +1071,7 @@ export class FableStore {
 
       // ── Remove the now-orphaned entity ────────────────────────────────────
       this.db.prepare("DELETE FROM entities WHERE chat_id = ? AND id = ?").run(chatId, fromId);
+      this.settleTwins(chatId, toId);
     });
     doMerge();
   }
@@ -1081,6 +1092,11 @@ export class FableStore {
       // prompt build for this character.
       console.error("[FableStore] core_memory JSON is unreadable", { chatId, characterId });
       return null;
+    }
+    // Documents saved before the rewriter checked its fields can hold any shape here
+    for (const k of ["persona", "narrative_summary"] as const) if (typeof data[k] !== "string") data[k] = "";
+    for (const k of ["internal_thoughts", "active_commitments"] as const) {
+      data[k] = Array.isArray(data[k]) ? data[k].filter((t) => typeof t === "string") : [];
     }
     return {
       characterId: row.character_id,

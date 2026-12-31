@@ -30,7 +30,7 @@ const STOP = new Set(
 
 /** Words that carry content: letters only, 3+ long, not a stopword. */
 export function contentWords(text: string): string[] {
-  return (text.toLowerCase().match(/[a-z']+/g) ?? []).filter((w) => w.length > 2 && !STOP.has(w));
+  return (text.toLowerCase().match(/[\p{L}\p{M}']+/gu) ?? []).filter((w) => w.length > 2 && !STOP.has(w));
 }
 
 /**
@@ -41,7 +41,7 @@ export function contentWords(text: string): string[] {
 export function isTrivialExchange(userText: string, assistantText: string): boolean {
   const text = `${userText} ${assistantText}`;
   if (/\d/.test(text)) return false;
-  if (/(?<=[a-z,;:]\s)[A-Z][a-z]+/.test(text)) return false;
+  if (/(?<=[\p{Ll},;:]\s)\p{Lu}\p{Ll}+/u.test(text)) return false;
   return contentWords(text).length < TRIVIAL_WORD_LIMIT;
 }
 

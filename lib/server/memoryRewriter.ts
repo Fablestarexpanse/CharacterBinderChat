@@ -53,7 +53,7 @@ export function buildRewritePrompt(
 interface RewriteResult {
   persona?:          string;
   mood?:             { valence?: number; arousal?: number; dominance?: number };
-  internal_thoughts?:string[];
+  internal_thoughts?:string[] | string;
   narrative_summary?:string;
   persona_changed?:  boolean;
 }
@@ -107,6 +107,12 @@ export async function prepareRewrite(opts: RewriteOptions) {
     return { ok: false as const, changed: false, error: "LLM returned unparseable JSON" };
   }
 
+  // Model output: a field can be any shape. An object stored as the persona once
+  // stopped every later prompt for that character from being built at all.
+  const said = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const raw: unknown = result.internal_thoughts;
+  const thoughts = (Array.isArray(raw) ? raw : [raw]).map(said).filter(Boolean);
+
   return { ok: true as const, apply() {
     // Mood homeostasis: blend the LLM's reading with the prior instead of
     // replacing it wholesale. Wholesale replacement pinned valence at ±1.0 under
@@ -132,10 +138,10 @@ export async function prepareRewrite(opts: RewriteOptions) {
     }
 
     store.patchCoreMemory(opts.chatId, opts.characterId, {
-      persona:           result.persona ?? current.data.persona,
+      persona:           said(result.persona) || current.data.persona,
       mood,
-      internal_thoughts: result.internal_thoughts ?? current.data.internal_thoughts,
-      narrative_summary: result.narrative_summary ?? current.data.narrative_summary,
+      internal_thoughts: thoughts.length ? thoughts : current.data.internal_thoughts,
+      narrative_summary: said(result.narrative_summary) || current.data.narrative_summary,
     });
 
     return { ok: true, changed: result.persona_changed ?? false };

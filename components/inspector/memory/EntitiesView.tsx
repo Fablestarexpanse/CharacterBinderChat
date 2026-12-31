@@ -49,7 +49,7 @@ export function EntitiesView({ chatId, extractionVersion }: Props) {
   const error = mergeError ?? readError;
 
   const handleMergeClick = (clusterId: string, cluster: string[]) => {
-    // Default: merge smaller-id into larger-id (first alpha → second)
+    // The last one is who to keep (findDuplicateClusters)
     const [fromId, toId] = [cluster[0], cluster[cluster.length - 1]];
     setMergeState((prev) => ({
       ...prev,

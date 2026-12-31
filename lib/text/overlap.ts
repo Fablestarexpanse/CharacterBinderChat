@@ -7,11 +7,17 @@
 // resolved-commitment rule below scores coverage of the incoming phrase, not
 // symmetric similarity — look like another accident.
 
+/**
+ * Lowercased, accents off ("José" meets "Jose"), and everything that is not a letter,
+ * mark or digit of ANY script made a space. Latin only, it once turned every Cyrillic
+ * name into nothing, and so into the same person.
+ */
+const plain = (text: string) => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").toLowerCase()
+  .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+
 /** Words of four characters or more, lowercased, punctuation stripped. */
 export function contentWords(text: string): Set<string> {
-  return new Set(
-    text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length > 3)
-  );
+  return new Set(plain(text).split(" ").filter((w) => w.length > 3));
 }
 
 // Common words that say nothing about what a line is about
@@ -30,7 +36,7 @@ export function topicWords(text: string): Set<string> {
 
 /** Whole text, lowercased and punctuation-flattened — for comparing short strings whole. */
 export function normalizeText(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  return plain(text);
 }
 
 /** Symmetric similarity: shared words over total distinct words. 0 when either side is empty. */

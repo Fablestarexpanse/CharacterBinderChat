@@ -219,6 +219,10 @@ export function MessageItem({ message }: MessageItemProps) {
         </>
         )}
 
+        {message.cutOff && (
+          <div className="text-[10px] text-[var(--muted-fg)]">Cut off here: {message.cutOff}.</div>
+        )}
+
         {message.outreach && (
           <div className="text-[10px] text-[var(--muted-fg)]">
             {displayName} reached out because {message.outreach.reason}.{" "}
