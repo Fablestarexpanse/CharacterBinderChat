@@ -3,7 +3,7 @@
 
 const person = (id, name, description, personality) => ({ id, name, description, personality });
 
-export const STORIES = {
+const STORIES_ = {
   // One evening in person, by text and on the phone, with replies written again
   nightline: {
     persona: { id: "you", name: "Theo", description: "A bus mechanic, thirty, grease under his nails, sends short texts and regrets them." },
@@ -36,7 +36,6 @@ export const STORIES = {
   },
   // Three people in one room, a secret whispered to one of them, and somebody left out of it
   tavern: {
-    chimeIn: process.argv.includes("--chime"),
     persona: { id: "you", name: "Wren", description: "A courier, twenty-six, quick hands, a limp from an old fall." },
     characters: [
       person("dorian", "Dorian", "Dorian, 51, keeps the Split Oar tavern. Heavy, bald, a gambler who quit. Counts everything twice.", "Genial, nosy, bad at secrets."),
@@ -115,3 +114,16 @@ export const STORIES = {
     ],
   },
 };
+
+// The same three with "Second reply" on. `two`: whether a line is said to more than one of them
+export const STORIES = { ...STORIES_, table: { ...STORIES_.tavern, chimeIn: true, lines: [
+  { say: "\"Evening, all of you. Wren. Courier. My horse Biscuit is lame, so I'm stuck here till Thursday.\"", two: true },
+  { say: "\"Mei, could you look at a horse? Or is that beneath you?\"", two: false },
+  { say: "\"Oskar, Dorian, which of the two roads north is safer?\"", two: true },
+  { say: "*I rub my knee and look at the fire.*", two: false },
+  { say: "Mei, don't let on, but there's a letter for the governor sewn in my saddle.", whisper: "mei", two: false },
+  { say: "\"Have either of you ever met the governor?\"", two: true, not: /saddle|sewn/i },
+  { say: "\"What do you all think, would he pay for news?\"", two: true, again: 1, not: /saddle|sewn/i },
+  { say: "\"Dorian, another round. What do I owe you?\"", two: false },
+  { say: "\"Mei, Oskar, one of you tell me what's wrong with my horse, and when I can leave.\"", two: true, ask: /lame|leg|hoof|thursday/i },
+] } };

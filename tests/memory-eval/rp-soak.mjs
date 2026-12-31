@@ -71,6 +71,8 @@ const save = async (upserts) => {
   if (!r.ok) throw new Error(`could not save the chat: ${r.status} ${(await r.text()).slice(0, 200)}`);
 };
 { const { characters, personas, lorebooks } = store.getState(); await save({ characters, personas, lorebooks, chats: [chat()] }); }
+// Saved as it changes, as the app does: a second reply settles the first while it is still being written
+let saver; store.subscribe((n, p) => { if (n.chats !== p.chats) saver ??= setTimeout(() => { saver = undefined; void save({ chats: [chat()] }); }, 800); });
 const add = (m) => store.getState().addMessage(id, { chatId: id, ...m });
 if (story.lines.some((l) => l.dial)) await real(`${BASE}/api/contact-settings`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: true }) });
 if (story.opening) add({ role: "assistant", content: story.opening, characterId: story.characters[0].id });
@@ -102,6 +104,7 @@ for (let i = 0; i < turns; i++) {
   if (l.hang) C.hangUp();
   const replies = chat().messages.slice(from).filter((m) => m.role === "assistant" && !m.callEvent);
   if (!replies.length) console.log(`${i} !! no reply`);
+  if (l.two !== undefined && l.two !== replies.length > 1) console.log(`${i} !! ${replies.length} answered, expected ${l.two ? "two" : "one"}: ${l.say}`);
   for (const [k, m] of replies.entries()) {
   const c = calls.at(k - replies.length), at = chat().messages.indexOf(m);
   const before = chat().messages.slice(0, at).filter((x) => x.role === "assistant" && x.characterId === m.characterId).slice(-8).map((x) => grams(x.content));

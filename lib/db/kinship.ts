@@ -40,7 +40,7 @@ export function familyWasSaid(predicate: string, object: string, lines: string, 
   return !said || new RegExp(`(?<!\\w)(?:${said})(?!\\w)`, "i").test(lines.replace(/['’]s\b/g, ""));
 }
 
-const LIVING = /\b(?:liv(?:e|es|ed|ing)|home|house|flat|apartment|cottage|cabin|lodg\w*|rent\w*|stay\w*|resid\w*|mov(?:e|ed|ing)|settled|born|grew up|raised|neighbou?rs?|address|from)\b/i;
+const LIVING = /\b(?:liv(?:e|es|ed|ing)|home|house|flat|apartment|cottage|cabin|lodg\w*|rent(?:s|ed|ing)?|resid\w*|stay(?:s|ed|ing)? (?:at|with)|mov(?:e|ed|ing) (?:to|in|into|here|back)|settled|born|grew up|raised|neighbou?rs?|address|(?:i am|i'm|he's|she's|you're|come|comes|came) from)\b/i;
 /**
  * Being somewhere is not living there: small models write "Ada lives_at bench", then "lives_at Marlow"
  * for a train ride. Unless the lines speak of living, the place is only where somebody is now.

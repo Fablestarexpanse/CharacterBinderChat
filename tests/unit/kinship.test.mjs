@@ -43,6 +43,8 @@ test("being somewhere is not living there", () => {
   const talk = "The train is late, and you have the tickets for Marlow with you.";
   assert.equal(placeAsSaid("lives_at", talk), "located_at");
   assert.equal(placeAsSaid("lives_in", "I have a house in Marlow, and the roof is bad."), "lives_in");
+  assert.equal(placeAsSaid("lives_at", "Is he staying, or just in for the night? The coffee is from the kiosk, and you have the tickets."), "located_at");
+  assert.equal(placeAsSaid("lives_at", "I'm from Marlow, and my dad is there with the dog."), "lives_at");
   assert.equal(placeAsSaid("works_at", talk), "works_at");
   assert.equal(placeAsSaid("lives_at", "Der Zug nach Marlow kommt, und du hast die Karten."), "lives_at", "other languages are left alone");
 });

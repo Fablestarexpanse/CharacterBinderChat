@@ -285,7 +285,9 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
         (way === "whisper" ? ` Also in the room, out of earshot: ${othersHere.map((c) => c.name).join(", ") || "nobody"}.` : "") :
       `\n\n[Scene]\nThis is a group scene. Also present:\n` +
       othersHere.map((c) => `  - ${c.name}: ${expandMacros(c.description, { char: c.name, user: persona?.name ?? "User" }).slice(0, 160)}`).join("\n") +
-      (away.length ? `\nNot currently present (do not have them act): ${away.join(", ")}` : "")) +
+      (away.length ? `\nNot currently present (do not have them act): ${away.join(", ")}` : "") +
+      // Without this a whispered secret is said across the table two times in five
+      (seen.some(isPrivateLine) && othersHere.length ? `\nEveryone here hears what ${character.name} says now. What passed only between ${character.name} and ${persona?.name ?? "User"} is still a secret from ${othersHere.map((c) => c.name).join(" and ")}: naming it, or hinting at it, gives it away.` : "")) +
       `\nA line or memory marked as "(… was not there)" is something that person did not hear. As far as ${character.name} knows, ` +
       `they still don't know it, unless a later line tells them. Unmarked lines were said in front of everyone here.` +
       `\nOther characters' lines appear in the conversation prefixed with their name. ` +

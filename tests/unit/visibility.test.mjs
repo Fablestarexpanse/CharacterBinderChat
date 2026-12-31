@@ -253,6 +253,7 @@ test("a text to one person is theirs alone, answered by them even when they are 
   assert.ok(await generateAssistantReply("text", "june"));
   assert.equal(chat("text").messages.at(-1).channel, undefined, "June, asked to speak, speaks in the room");
   assert.doesNotMatch(seen.chat[1], /PIER-9|by text/);
+  assert.doesNotMatch(seen.chat[1], /still a secret/, "she is not told there is one");
   // Back in the room after others have talked, he is no longer on the phone
   state().addMessage("text", { chatId: "text", role: "user", content: "June, shall we?" });
   store.setState({ chats: [{ ...chat("text"), absentIds: [] }] });
@@ -262,6 +263,7 @@ test("a text to one person is theirs alone, answered by them even when they are 
   assert.deepEqual(back.attendance.memberIds, ["june", "elias"]);
   assert.match(seen.chat[2], /Also present/); assert.match(seen.chat[2], /PIER-9/);
   assert.match(seen.chat[2], /by text, only between you two\) Meet me/, "or he mentions it in front of the others");
+  assert.match(seen.chat[2], /Everyone here hears what Elias says now/);
   assert.match(seen.chat[2], /did not hear/); assert.doesNotMatch(seen.chat[2], /shall we/);
 });
 
