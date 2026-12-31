@@ -280,6 +280,19 @@ function writeFacts(
   return writtenFacts;
 }
 
+type StatChange = NonNullable<RawExtraction["stat_changes"]>[number];
+
+/** Trust and affection toward you as the lone question judged it; the extraction may only make the same move bigger. */
+function feltToward(changes: StatChange[], was: "kind" | "wrong" | "ordinary", isPair: (c: StatChange) => boolean, pair: { observer: string; target: string }): StatChange[] {
+  const judged = (["trust", "affection"] as const);
+  const ours = (c: StatChange) => isPair(c) && (judged as readonly string[]).includes(c.stat);
+  const rest = changes.filter((c) => !ours(c));
+  if (was === "ordinary") return rest;
+  const sign = was === "kind" ? 1 : -1;
+  return [...rest, ...judged.map((stat) => ({ ...pair, stat,
+    delta: sign * Math.max(6, ...changes.filter((c) => ours(c) && c.stat === stat).map((c) => sign * Number(c.delta) || 0)) }))];
+}
+
 function writeStatChanges(
   store: FableStore, chatId: string, extracted: RawExtraction, resolver: EntityResolver, witnessIds: string[]
 ): string[] {
@@ -650,6 +663,18 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
   const real = [];
   for (const c of extracted.commitments ?? []) if (text(c?.promisor) && text(c?.description) && await isPromise(c)) real.push(c);
   extracted.commitments = real;
+
+  // As a side job of the long extraction prompt, trust went from -56 to +52 over runs of one
+  // story and affection never moved. Asked alone, what you did is seen far more often, and the
+  // same way each time. No answer: what the extraction said stands.
+  if (messages.slice(contextCount).some((m) => m.role === "user")) {
+    const was = parseLLMJson<Record<string, unknown> | null>(await callLLM({ providerType, providerBaseUrl, modelId, apiKey },
+      renderTemplate(promptTemplate("memory.feeling"), { character: characterName ?? characterId, user_label: personaName ?? "User",
+        before: scene(contextCount - 4, contextCount) || "(the story begins)", conversation: fresh })).catch(() => ""), null)?.was;
+    if (was === "kind" || was === "wrong" || was === "ordinary") extracted.stat_changes = feltToward(extracted.stat_changes ?? [], was,
+      (c) => resolver.resolve(text(c.observer)) === characterId && resolver.resolve(text(c.target)) === "player",
+      { observer: characterId, target: "player" });
+  }
 
   return { ok: true as const, apply(): ExtractionResult {
     // Keep the "player" entity named after the active persona so the graph

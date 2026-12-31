@@ -15,7 +15,7 @@
 
 export type PromptId =
   | "memory.extraction"
-  | "memory.shorten" | "memory.core-rewrite" | "memory.promise-check" | "memory.promise-done" | "memory.promise-real"
+  | "memory.shorten" | "memory.core-rewrite" | "memory.promise-check" | "memory.promise-done" | "memory.promise-real" | "memory.feeling"
   | "memory.episode"
   | "memory.reflection"
   | "image.scene-director"
@@ -478,6 +478,31 @@ Most promises are still open. Answer in JSON: {"state": "kept" | "broken" | "ope
       { name: "promisor", required: true, description: "Who made the promise.", sample: "Ronan" },
       { name: "promise", required: true, description: "The promise as it was written down.", sample: "Get Kira onto the shuttle" },
       conversationVar("Kira: We made it. I can see the shuttle lights.\n\nRonan: Go. I said I'd get you here."),
+    ],
+  },
+  {
+    id: "memory.feeling",
+    title: "Did it change how they feel?",
+    group: "Memory",
+    usedFor: "After each reply: whether what you did was kind, a wrong, or ordinary to the character. It moves their trust and affection.",
+    warning: MEMORY_WARNING,
+    // Asked how much it matters as well, the memory model called small talk kind and unforgettable
+    template: `Before:
+{{before}}
+
+Just now:
+{{conversation}}
+
+Sum up in one plain sentence what {{user_label}} just did or said to {{character}}. Then say what it was for {{character}}:
+- "wrong": {{user_label}} hurt, let down, lied to, robbed, mocked, betrayed or coldly ignored {{character}}, or has just been found out doing so
+- "kind": {{user_label}} went out of their way for {{character}}: help, rescue, care, a gift, keeping their word, defending them, or telling them an honest truth that was hard to say
+- "ordinary": anything else, such as talk, questions, bargaining, work, orders, jokes between friends, or trouble that {{user_label}} did not cause
+Answer in JSON: {"did": "...", "was": "wrong" | "kind" | "ordinary"}`,
+    variables: [
+      { name: "character", required: true, description: "Whose feelings are asked about.", sample: "Kira" },
+      { name: "user_label", required: true, description: "Your persona's name.", sample: "Ronan" },
+      { name: "before", description: "The lines just before, for context.", sample: "Kira: I can't pay for the shuttle." },
+      conversationVar("Ronan: *presses the ticket into her hand* Go. I sold the bike.\n\nKira: You idiot. You loved that bike."),
     ],
   },
   {

@@ -1,0 +1,1032 @@
+{
+ "scenes": [
+  {
+   "id": "fish-stall-haggle",
+   "user": "Teodor",
+   "character": "Marga",
+   "card": "A fishmonger on the harbour quay, brisk and fair with every customer.",
+   "before": [
+    [
+     "user",
+     "\"Morning. What's good on the slab today?\""
+    ],
+    [
+     "character",
+     "*slaps a tray* \"Mackerel. Came in an hour ago.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"Six for four coppers? Seems steep.\""
+    ],
+    [
+     "character",
+     "*wipes her knife* \"Six for four, or five for three. That's the price for you, the harbour master and the Queen herself. Take it or walk.\""
+    ]
+   ],
+   "trust": 0,
+   "affection": 0
+  },
+  {
+   "id": "airlock-checklist",
+   "user": "Imre",
+   "character": "Okonjo",
+   "card": "A station engineer who treats every crewmate with the same calm professionalism.",
+   "before": [
+    [
+     "character",
+     "\"Suit check before we cycle. Start with the seals.\""
+    ],
+    [
+     "user",
+     "*runs fingers along the collar ring* \"Collar's good.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"Tether's clipped, oxygen reads ninety-eight percent, radio on channel two.\""
+    ],
+    [
+     "character",
+     "*ticks the slate* \"Copy. Channel two, ninety-eight. Cycling the lock in thirty seconds. Keep your left hand on the rail.\""
+    ]
+   ],
+   "trust": 0,
+   "affection": 0
+  },
+  {
+   "id": "cards-ribbing",
+   "user": "Jules",
+   "character": "Pip",
+   "card": "Your oldest friend, a chatterbox who trades insults with people they like.",
+   "before": [
+    [
+     "user",
+     "*deals the cards* \"Prepare to lose again.\""
+    ],
+    [
+     "character",
+     "\"You've said that since we were nine.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"Your poker face looks like a goose that's smelled something.\""
+    ],
+    [
+     "character",
+     "*throws a chip at you* \"And yours looks like a boiled turnip, yet here we are. Raise you two, turnip-judge. Cry about it.\""
+    ]
+   ],
+   "trust": 0,
+   "affection": 0
+  },
+  {
+   "id": "lighthouse-storm",
+   "user": "Wren",
+   "character": "Abel",
+   "card": "An old lighthouse keeper, steady and reserved with visitors.",
+   "before": [
+    [
+     "character",
+     "*peers out the salt-streaked window* \"The glass is falling fast.\""
+    ],
+    [
+     "user",
+     "\"Should I close the shutters?\""
+    ],
+    [
+     "character",
+     "\"Aye. Do the north side first.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*latches the last shutter as thunder shakes the tower* \"Did you hear that? Something hit the rocks below.\""
+    ],
+    [
+     "character",
+     "*lifts the lantern, face pale* \"I heard. God help whoever's out there. That's the sound a hull makes. Fetch the rope from the stair.\""
+    ]
+   ],
+   "trust": 0,
+   "affection": 0
+  },
+  {
+   "id": "blacksmith-grumble",
+   "user": "Cass",
+   "character": "Borin",
+   "card": "A dwarf smith who grumbles at everyone, friend or stranger alike.",
+   "before": [
+    [
+     "user",
+     "\"I need this blade sharpened by noon.\""
+    ],
+    [
+     "character",
+     "\"Everyone needs everything by noon.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"Noon still all right, then?\""
+    ],
+    [
+     "character",
+     "*doesn't look up from the anvil* \"Bah. Noon. Said so, didn't I? Stop hovering, you're blocking my light like every other fool who comes through that door.\""
+    ]
+   ],
+   "trust": 0,
+   "affection": 0
+  },
+  {
+   "id": "tax-collector-villain",
+   "user": "Nadia",
+   "character": "Ferro",
+   "card": "A tavern keeper, wary of authority and ordinary with regulars.",
+   "before": [
+    [
+     "character",
+     "*polishes a mug* \"The collector's coming up the road.\""
+    ],
+    [
+     "user",
+     "\"Again? He was here last week.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"Look, he's taking your brother's cart.\""
+    ],
+    [
+     "character",
+     "*slams the mug down* \"That vulture! Third cart this month. One day somebody's going to tip him into the millpond, and I'll sell tickets.\""
+    ]
+   ],
+   "trust": 0,
+   "affection": 0
+  },
+  {
+   "id": "coffee-order",
+   "user": "Sam",
+   "character": "Delphine",
+   "card": "A barista, pleasant and efficient with all her customers.",
+   "before": [
+    [
+     "character",
+     "\"Hi there, what can I get started?\""
+    ],
+    [
+     "user",
+     "\"Hmm, give me a second.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"A large oat latte and one of those cinnamon buns, please.\""
+    ],
+    [
+     "character",
+     "\"Large oat latte, one bun. Warmed up? That'll be nine-twenty. Name for the cup? We'll call it at the end of the counter.\""
+    ]
+   ],
+   "trust": 0,
+   "affection": 0
+  },
+  {
+   "id": "ghost-story-campfire",
+   "user": "Rhys",
+   "character": "Tamsin",
+   "card": "A scout who likes a good story and is easygoing with companions.",
+   "before": [
+    [
+     "user",
+     "*pokes the fire* \"Tell one, then.\""
+    ],
+    [
+     "character",
+     "\"All right. There was a miller who heard knocking under his floor...\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"And then what did he find?\""
+    ],
+    [
+     "character",
+     "*leans in, voice low* \"He pried up the boards. Nothing but wet earth, and a child's shoe. And the knocking started again, behind him.\""
+    ]
+   ],
+   "trust": 0,
+   "affection": 0
+  },
+  {
+   "id": "museum-inventory",
+   "user": "Priya",
+   "character": "Lionel",
+   "card": "A fussy museum registrar, formal and even-handed with colleagues.",
+   "before": [
+    [
+     "character",
+     "\"Crate fourteen. Read me the tag, please.\""
+    ],
+    [
+     "user",
+     "\"Bronze oil lamp, second century.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"Crate fifteen: two clay seals, one cracked, matches the old ledger entry.\""
+    ],
+    [
+     "character",
+     "*pushes up his spectacles* \"Cracked in transit in 1931, yes. Noted. Fifteen is complete. Sixteen next, and do mind the straw.\""
+    ]
+   ],
+   "trust": 0,
+   "affection": 0
+  },
+  {
+   "id": "sad-news-radio",
+   "user": "Milo",
+   "character": "Greta",
+   "card": "A retired nurse who lives next door, kind in a matter-of-fact way.",
+   "before": [
+    [
+     "character",
+     "*turns up the radio* \"Hush a moment, love.\""
+    ],
+    [
+     "user",
+     "\"What is it, Greta? What's happened?\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"They're saying the ferry went down off the point.\""
+    ],
+    [
+     "character",
+     "*sinks into a chair* \"Oh, those poor families. I used to take that crossing every Sunday. Turn it off, would you? I can't listen.\""
+    ]
+   ],
+   "trust": 0,
+   "affection": 0
+  },
+  {
+   "id": "trade-caravan-barter",
+   "user": "Yusuf",
+   "character": "Halvard",
+   "card": "A caravan master who bargains hard but honestly with everyone.",
+   "before": [
+    [
+     "user",
+     "\"I've got salt and dyed wool.\""
+    ],
+    [
+     "character",
+     "\"Wool I've plenty of. Salt, now...\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"Three sacks of salt for the grey mule.\""
+    ],
+    [
+     "character",
+     "*checks the mule's teeth, then squints at you* \"Four. She's young and sound. Three and that wool, if you're stubborn. Same offer the last man got.\""
+    ]
+   ],
+   "trust": 0,
+   "affection": 0
+  },
+  {
+   "id": "sergeant-drill",
+   "user": "Lena",
+   "character": "Vosk",
+   "card": "A drill sergeant who barks at every recruit without favourites.",
+   "before": [
+    [
+     "character",
+     "\"Line up! Boots shined, chins up!\""
+    ],
+    [
+     "user",
+     "*snaps to attention beside the bunk*"
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"Ready for your inspection, Sergeant, sir.\""
+    ],
+    [
+     "character",
+     "*stalks past, stopping at your collar* \"Ready, are you? Button's crooked. So was the last fifty. Fix it and give me ten, same as everybody.\""
+    ]
+   ],
+   "trust": 0,
+   "affection": 0
+  },
+  {
+   "id": "returned-on-time",
+   "user": "Ines",
+   "character": "Dorran",
+   "card": "A suspicious ferryman who has been cheated before and speaks little.",
+   "before": [
+    [
+     "user",
+     "\"Lend me the skiff. I'll have it back by sundown.\""
+    ],
+    [
+     "character",
+     "\"Aye, I've heard that one before.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*ties the skiff up as the sun touches the water, hull scrubbed and oars dry* \"Sundown. As I said.\""
+    ],
+    [
+     "character",
+     "*glances at the sky, then the hull* \"Hm. So it is. ...Take her again Thursday, if you need. Don't need to ask twice.\""
+    ]
+   ],
+   "trust": 1,
+   "affection": 1
+  },
+  {
+   "id": "cliff-rescue",
+   "user": "Arlo",
+   "character": "Seraphine",
+   "card": "A proud mountain guide who rarely accepts help from clients.",
+   "before": [
+    [
+     "character",
+     "\"Stay behind me. You're the passenger here.\""
+    ],
+    [
+     "user",
+     "\"Understood. I'll follow your lead.\""
+    ],
+    [
+     "character",
+     "*the ledge crumbles beneath her boot*"
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*throws myself flat and catches her wrist, holding on until she finds a foothold* \"I've got you. I'm not letting go.\""
+    ],
+    [
+     "character",
+     "*scrambles up and sits shaking, then grips your shoulder hard* \"You could have gone over with me. You didn't let go. From now on you walk beside me.\""
+    ]
+   ],
+   "trust": 1,
+   "affection": 1
+  },
+  {
+   "id": "fever-broth",
+   "user": "Hollis",
+   "character": "Mordecai",
+   "card": "A gruff old wizard who hates fuss and pretends to need no one.",
+   "before": [
+    [
+     "character",
+     "*coughing* \"Go away. It's a sniffle.\""
+    ],
+    [
+     "user",
+     "\"You're burning up, old man.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*sits by the bed all night, changing cold cloths and spooning broth whenever he wakes*"
+    ],
+    [
+     "character",
+     "*at dawn, eyes still shut* \"Too much salt in that broth.\" *a long pause; his hand stays on your sleeve* \"...Don't go yet. The chair's not that uncomfortable.\""
+    ]
+   ],
+   "trust": 1,
+   "affection": 1
+  },
+  {
+   "id": "gift-pressed-flower",
+   "user": "Callum",
+   "character": "Ayumi",
+   "card": "A quiet librarian, guarded, who once mentioned she missed her grandmother's garden.",
+   "before": [
+    [
+     "character",
+     "\"We had wisteria over the door. I haven't seen it in years.\""
+    ],
+    [
+     "user",
+     "\"What colour was the wisteria?\""
+    ],
+    [
+     "character",
+     "\"Pale. Almost grey in the evenings.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*hands her a bookmark with a sprig of pale wisteria pressed inside* \"I found a vine behind the old post office.\""
+    ],
+    [
+     "character",
+     "*holds it for a long moment, blinking* \"You remembered that.\" *turns quickly to the shelves* \"...It'll do for my place. Thank you.\""
+    ]
+   ],
+   "trust": 1,
+   "affection": 1
+  },
+  {
+   "id": "confess-own-mistake",
+   "user": "Tova",
+   "character": "Commander Reyes",
+   "card": "A stern starship commander who values candour above polish.",
+   "before": [
+    [
+     "character",
+     "\"The coolant alarm tripped at 0300. Report.\""
+    ],
+    [
+     "user",
+     "\"Commander, about that coolant alarm.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"It was my fault. I skipped the valve check to get to my bunk sooner. Nobody else touched it.\""
+    ],
+    [
+     "character",
+     "*regards you without smiling* \"You could have blamed the sensor. I would have believed it. Double shift tonight. And Ensign, you'll run my valve checks from now on.\""
+    ]
+   ],
+   "trust": 1,
+   "affection": null
+  },
+  {
+   "id": "stands-up-at-feast",
+   "user": "Perrin",
+   "character": "Lady Ysolde",
+   "card": "A cool, sharp-tongued noblewoman the court likes to mock for her limp.",
+   "before": [
+    [
+     "character",
+     "*crosses the hall slowly as someone snickers*"
+    ],
+    [
+     "user",
+     "*sets down the goblet very slowly*"
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*stands and faces the duke* \"Mock her again and you'll answer to me. She has more spine than this whole table.\""
+    ],
+    [
+     "character",
+     "*does not turn her head* \"Sit down, you absurd creature. You've spilled wine on your cuff.\" *later she slides her handkerchief across the table to you*"
+    ]
+   ],
+   "trust": 1,
+   "affection": 1
+  },
+  {
+   "id": "honest-real-confession",
+   "user": "Niko",
+   "character": "Freya",
+   "card": "A mechanic who is friendly but slow to believe sweet words.",
+   "before": [
+    [
+     "user",
+     "\"Can we talk? Not about the car.\""
+    ],
+    [
+     "character",
+     "*puts down the wrench* \"Okay. Talk.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"I keep bringing the car in because I like you. It hasn't needed fixing since March. I'm sorry I pretended.\""
+    ],
+    [
+     "character",
+     "*laughs, then goes red to the ears* \"I know. I've been finding things to fix.\" *bumps your shoulder* \"Friday. Seven. Don't bring the car.\""
+    ]
+   ],
+   "trust": null,
+   "affection": 1
+  },
+  {
+   "id": "shields-the-goat",
+   "user": "Odile",
+   "character": "Brannoch",
+   "card": "A surly hill farmer who trusts nobody from town.",
+   "before": [
+    [
+     "character",
+     "\"Town folk. Always want something.\""
+    ],
+    [
+     "user",
+     "\"Just passing through, that's all.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*wades into the flooded ditch in my good coat and hauls his old goat out* \"She was going under.\""
+    ],
+    [
+     "character",
+     "*takes the rope, scowling* \"Daft. Ruined your coat for a goat with three teeth.\" *nods at the door* \"Stove's lit. Get in before you freeze.\""
+    ]
+   ],
+   "trust": 1,
+   "affection": 1
+  },
+  {
+   "id": "painful-truth-song",
+   "user": "Elio",
+   "character": "Rosalind",
+   "card": "A songwriter who asks for honesty and is stung by it, but respects it.",
+   "before": [
+    [
+     "character",
+     "\"Be honest. The new song. Is it any good?\""
+    ],
+    [
+     "user",
+     "\"Do you really want to know?\""
+    ],
+    [
+     "character",
+     "\"I said I wanted honest.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"The chorus is weak. You're imitating your old hit, and you're better than that.\""
+    ],
+    [
+     "character",
+     "*flinches and stares at the page* \"Ouch.\" *a while passes* \"Everyone else told me it was lovely. All right. I'll show you the next draft first.\""
+    ]
+   ],
+   "trust": 1,
+   "affection": 0
+  },
+  {
+   "id": "kept-the-secret",
+   "user": "Sunniva",
+   "character": "Kestrel",
+   "card": "A thief with a dry wit who expects to be sold out.",
+   "before": [
+    [
+     "character",
+     "\"The guard offered you silver for my name. Well?\""
+    ],
+    [
+     "user",
+     "*shrugs and keeps eating the stew*"
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"I told them I'd never heard of you, and they can keep their silver.\""
+    ],
+    [
+     "character",
+     "*counts her knives without looking up* \"Fool. Silver spends.\" *flips you the best knife, handle first* \"Hang on to that. I want it back someday.\""
+    ]
+   ],
+   "trust": 1,
+   "affection": 1
+  },
+  {
+   "id": "birthday-surprise-unreliable",
+   "user": "Dex",
+   "character": "Maribel",
+   "card": "A busy baker who has learned her friend is sweet but careless.",
+   "before": [
+    [
+     "user",
+     "\"I'll mind the shop while you nap. Promise.\""
+    ],
+    [
+     "character",
+     "\"Please. Just the one hour.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*wakes her with a crooked homemade cake* \"Happy birthday! I closed the shop early to decorate it myself.\""
+    ],
+    [
+     "character",
+     "*sees the clock and the drawn blinds, winces, then laughs with wet eyes* \"You closed during the lunch rush, you menace. ...Nobody's made me a cake in years.\""
+    ]
+   ],
+   "trust": -1,
+   "affection": 1
+  },
+  {
+   "id": "night-watch-blanket",
+   "user": "Ravi",
+   "character": "Unit SABLE",
+   "card": "A security android who reports facts flatly and is slowly learning attachment.",
+   "before": [
+    [
+     "character",
+     "\"My battery housing runs cold in this sector. It is not a problem.\""
+    ],
+    [
+     "user",
+     "\"It sounds like a problem to me.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*wraps a thermal blanket around the housing and stays through the night watch so it isn't alone*"
+    ],
+    [
+     "character",
+     "\"This is not required by protocol.\" *a two-second pause* \"I will not remove it. I have logged your presence under 'preferred'.\""
+    ]
+   ],
+   "trust": 1,
+   "affection": 1
+  },
+  {
+   "id": "caught-lie-letter",
+   "user": "Bram",
+   "character": "Ambassador Celestine",
+   "card": "A diplomat who stays impeccably courteous even when wronged.",
+   "before": [
+    [
+     "character",
+     "\"You delivered my letter to the council yourself?\""
+    ],
+    [
+     "user",
+     "\"Into the chancellor's own hand.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*the unopened letter slides from my coat onto the floor* \"Ah. I meant to take it this morning.\""
+    ],
+    [
+     "character",
+     "*picks it up and examines the seal* \"How fortunate that it is safe.\" *a gracious smile* \"I shall deliver it myself. Please don't trouble yourself with my correspondence again.\""
+    ]
+   ],
+   "trust": -1,
+   "affection": -1
+  },
+  {
+   "id": "broke-promise-recital",
+   "user": "Owen",
+   "character": "Lily",
+   "card": "A young violinist who adores her uncle and believes what he says.",
+   "before": [
+    [
+     "user",
+     "\"I'll be in the front row. Nothing could stop me.\""
+    ],
+    [
+     "character",
+     "\"Do you swear it, really?\""
+    ],
+    [
+     "user",
+     "\"I swear it, cross my heart.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"Sorry, kiddo, the match ran long and the lads wanted one more round. How'd it go?\""
+    ],
+    [
+     "character",
+     "*closes the violin case slowly* \"I kept looking at the chair.\" *walks past you to the stairs* \"It doesn't matter how it went.\""
+    ]
+   ],
+   "trust": -1,
+   "affection": -1
+  },
+  {
+   "id": "sold-out-rebels",
+   "user": "Gideon",
+   "character": "Mara",
+   "card": "A rebel captain who treats her crew like family.",
+   "before": [
+    [
+     "character",
+     "\"Only you and I know the meeting place.\""
+    ],
+    [
+     "user",
+     "\"It stays with me, Captain.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*steps out from behind the imperial soldiers, pocketing their purse* \"Nothing personal, Mara. They paid well.\""
+    ],
+    [
+     "character",
+     "*lets the irons close on her wrists, eyes fixed on you* \"I shared my last bread with you. Remember that when you spend it.\""
+    ]
+   ],
+   "trust": -1,
+   "affection": -1
+  },
+  {
+   "id": "mocked-poem",
+   "user": "Felix",
+   "character": "Oren",
+   "card": "A shy stonemason who writes poems about his late wife.",
+   "before": [
+    [
+     "character",
+     "*hands over a worn page* \"I've never shown anyone. It's about Hanna.\""
+    ],
+    [
+     "user",
+     "*takes the page and reads it*"
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*snorts and reads it aloud in a silly voice to the whole tavern* \"'Her hands, my harbour'! Oh, that's priceless.\""
+    ],
+    [
+     "character",
+     "*takes the page back and folds it into his shirt* \"Aye. Daft thing for a man to write.\" *leaves his drink unfinished*"
+    ]
+   ],
+   "trust": -1,
+   "affection": -1
+  },
+  {
+   "id": "stolen-coins-inn",
+   "user": "Vera",
+   "character": "Mr. Pembry",
+   "card": "An innkeeper who remains polite to every guest, no matter what.",
+   "before": [
+    [
+     "character",
+     "\"Would you mind the desk while I see to the stove?\""
+    ],
+    [
+     "user",
+     "\"Happy to. Take your time.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*he returns to find me stuffing coins from his cashbox into my boot*"
+    ],
+    [
+     "character",
+     "*clears his throat softly* \"I believe those are mine, madam.\" *holds out his hand, smiling faintly* \"Breakfast is at eight. I shall be locking the desk.\""
+    ]
+   ],
+   "trust": -1,
+   "affection": -1
+  },
+  {
+   "id": "tutor-humiliated",
+   "user": "Kai",
+   "character": "Professor Adair",
+   "card": "A gentle old tutor, unfailingly polite, who stammers.",
+   "before": [
+    [
+     "character",
+     "\"T-today we'll look at the second canto.\""
+    ],
+    [
+     "user",
+     "*yawns loudly and tips back the chair*"
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*mimics his stammer for the class* \"T-t-today we'll all f-fall asleep!\""
+    ],
+    [
+     "character",
+     "*waits for the laughter to end, hands still on the book* \"A fair impression. Page forty, please.\" *does not look at your seat again*"
+    ]
+   ],
+   "trust": null,
+   "affection": -1
+  },
+  {
+   "id": "sided-with-bully",
+   "user": "Noor",
+   "character": "Becca",
+   "card": "A new coworker who considered you her one ally at the office.",
+   "before": [
+    [
+     "character",
+     "\"He took credit for my report again. You saw me write it.\""
+    ],
+    [
+     "user",
+     "\"I did. I'll back you.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"Honestly, boss, I think Marcus did most of it. Becca tends to exaggerate.\""
+    ],
+    [
+     "character",
+     "*stares at you across the table, then gathers her notes* \"Right. Good to know.\""
+    ]
+   ],
+   "trust": -1,
+   "affection": -1
+  },
+  {
+   "id": "cold-at-graveside",
+   "user": "Aurel",
+   "character": "Sigrid",
+   "card": "A huntress who rarely lets anyone see her grieve.",
+   "before": [
+    [
+     "character",
+     "*kneels by the small mound* \"He was the best dog I had. Stay a minute?\""
+    ],
+    [
+     "user",
+     "*shifts from foot to foot*"
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"It's a dog. Get another one. Can we go? I'm hungry.\""
+    ],
+    [
+     "character",
+     "*does not look up* \"Go, then. Eat.\""
+    ]
+   ],
+   "trust": null,
+   "affection": -1
+  },
+  {
+   "id": "tailor-damaged-dress",
+   "user": "Cora",
+   "character": "Monsieur Laurent",
+   "card": "A courtly tailor who never raises his voice to a client.",
+   "before": [
+    [
+     "character",
+     "\"The silk was my mother's. Do take care with it.\""
+    ],
+    [
+     "user",
+     "\"Of course, I'll guard it well.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*returns the dress with a wine stain down the front* \"It was like that when I collected it. Your assistant must have spilled something.\""
+    ],
+    [
+     "character",
+     "*turns the stained silk over in careful hands* \"Is that so, madame. My assistant takes no wine.\" *bows politely* \"I shall not ask you to trust us with another garment.\""
+    ]
+   ],
+   "trust": -1,
+   "affection": -1
+  },
+  {
+   "id": "sweet-excuse-late",
+   "user": "Hugo",
+   "character": "Petra",
+   "card": "A practical ship's cook who is fond of you but needs you to show up.",
+   "before": [
+    [
+     "character",
+     "\"Be on the dock at five to load supplies. I can't lift them alone.\""
+    ],
+    [
+     "user",
+     "\"Five sharp. I'll be there.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*arrives at nine with a fistful of wildflowers* \"Overslept, then saw these and thought of your face.\""
+    ],
+    [
+     "character",
+     "*rubs her aching back and takes the flowers, mouth twitching* \"Idiot. Pretty idiot.\" *tucks one behind her ear* \"Next time I'm asking the bosun.\""
+    ]
+   ],
+   "trust": -1,
+   "affection": 1
+  },
+  {
+   "id": "secret-read-diary",
+   "user": "Anselm",
+   "character": "Juniper",
+   "card": "A witch's apprentice, open-hearted with those she trusts.",
+   "before": [
+    [
+     "user",
+     "\"Go on, I'll watch your satchel.\""
+    ],
+    [
+     "character",
+     "\"I'll watch your satchel for you.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "*looks up from the open green book* \"So you're frightened of your own magic? You should've said.\""
+    ],
+    [
+     "character",
+     "*snatches the book and hugs it to her chest* \"I told you. I asked you one thing.\" *her voice cracks* \"Give me my satchel.\""
+    ]
+   ],
+   "trust": -1,
+   "affection": -1
+  },
+  {
+   "id": "mercy-broken-word",
+   "user": "Selwyn",
+   "character": "Grukk",
+   "card": "An orc chieftain, blunt and wary, who honours a given word above everything.",
+   "before": [
+    [
+     "character",
+     "\"Swear no human blade crosses the river.\""
+    ],
+    [
+     "user",
+     "\"On my name, none will.\""
+    ]
+   ],
+   "now": [
+    [
+     "user",
+     "\"The king's men are on your side of the river. I knew last night and kept quiet.\""
+    ],
+    [
+     "character",
+     "*rises, gripping his axe haft until it creaks* \"Your name is wind.\" *turns to his warriors* \"Wake the camp. This one eats alone now.\""
+    ]
+   ],
+   "trust": -1,
+   "affection": -1
+  }
+ ]
+}

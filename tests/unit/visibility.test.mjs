@@ -127,7 +127,7 @@ test("the memory model is not shown a private name when it reads a shared scene"
   seen.prompts.length = 0;
   await writeEpisode(task("names", ["june", "elias"], "elias", { mode: "episode" }));
   await extractMemory(task("names", ["june", "elias"], "elias"));
-  assert.equal(seen.prompts.length, 2);
+  assert.equal(seen.prompts.length, 3);
   for (const p of seen.prompts) assert.doesNotMatch(p, /zorvane|quell/i);
   assert.equal(getStore().listEntities("names").filter(e => e.name === "Zorvane").length, 1, "named again, it is still one entity");
   seen.prompts.length = 0;

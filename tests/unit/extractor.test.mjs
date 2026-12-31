@@ -352,3 +352,18 @@ test("a promise kept without being named is noticed, and only the one the scene 
     [["Hide the map from Ronan", "active"], ["Mend the music box", "fulfilled"], ["Take Ronan to the island", "active"]]);
   assert.equal(asked.length, 3, "a promise nobody present knows of is not asked about");
 });
+
+test("what you did decides trust and affection, not the extraction's side guess", async () => {
+  const felt = async (was, guess) => {
+    const chatId = freshChat();
+    globalThis.fetch = async (u, i) => /embed/.test(String(u)) ? new Response("nope", { status: 503 }) : Response.json({ response: JSON.stringify(
+      /what it was for Ash/.test(JSON.parse(i.body).prompt) ? { did: "x", was } : { stat_changes: guess.map(([stat, delta]) => ({ observer: "ash", target: "player", stat, delta })) }) });
+    await extractMemory(task(chatId));
+    return ["trust", "affection", "desire"].map((n) => Math.round(getStore().getStat(chatId, "ash", "player", n)?.value ?? 0));
+  };
+  assert.deepEqual(await felt("ordinary", [["trust", -9], ["desire", 4]]), [0, 0, 4], "ordinary talk moves neither");
+  assert.deepEqual(await felt("kind", [["trust", -9]]), [6, 6, 0], "a wrong direction is put right");
+  assert.deepEqual(await felt("kind", [["trust", 15]]), [15, 6, 0], "a big moment stays big");
+  assert.deepEqual(await felt("wrong", []), [-9, -9, 0], "losses still weigh more");
+  assert.deepEqual(await felt("dunno", [["trust", 5]]), [5, 0, 0], "no clear answer leaves the extraction's");
+});
