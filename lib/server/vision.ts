@@ -16,7 +16,7 @@ const OPENROUTER_API_BASE = "https://openrouter.ai/api";
 
 export interface VisionBackend { providerType: ProviderType; providerBaseUrl: string; modelId: string }
 
-function openRouterKey(): string | null {
+export function openRouterKey(): string | null {
   const blob = getStore().getKv("secret:openrouterApiKey");
   const dir = path.dirname(process.env.FABLE_DB_PATH ?? path.join(process.cwd(), "data", "x"));
   return blob ? decryptSecret(blob, loadKey(dir)) : null;

@@ -34,6 +34,9 @@ export type PromptId =
   | "image.card-art"
   | "image.card-moss"
   | "image.comic-script"
+  | "character.draft"
+  | "character.field"
+  | "character.sort"
   | "video.clip"
   | "video.reference-clip";
 
@@ -49,7 +52,7 @@ export interface PromptVariable {
 export interface PromptDef {
   id: PromptId;
   title: string;
-  group: "Chat" | "Memory" | "Images";
+  group: "Chat" | "Memory" | "Images" | "Characters";
   /** One line: when the app sends it */
   usedFor: string;
   /** Shown above the editor when set: what a bad edit breaks */
@@ -68,6 +71,8 @@ const conversationVar = (sample: string): PromptVariable => ({
 });
 const characterNameVar: PromptVariable = { name: "character_name", description: "The character's name.", sample: "Ronan" };
 const userLabelVar: PromptVariable = { name: "user_label", description: "Your persona's name (\"User\" without one).", sample: "Kira" };
+
+const userTagVar: PromptVariable = { name: "user_tag", description: "The card placeholder for whoever is chatting, filled in when a chat starts.", sample: "{{user}}" };
 
 export const PROMPTS: readonly PromptDef[] = [
   {
@@ -632,6 +637,107 @@ Give me the image prompt for this scene.`,
       { name: "appearance_block", description: "The character's appearance with its heading, or empty.", sample: "CHARACTER APPEARANCE (describe the subject with this):\nscar along the jaw, grey coat\n\n" },
       { name: "focus_block", description: "The shot you asked for after /image, with its heading, or empty.", sample: "THE SHOT I WANT: close-up on his face\n\n" },
       { name: "excerpt", required: true, description: "The last messages, each starting with the speaker.", sample: "Ronan: Silence, except for the rain." },
+    ],
+  },
+  {
+    id: "character.draft",
+    title: "Write a character",
+    group: "Characters",
+    usedFor: "Write with AI in the character editor: turns your idea into a whole character. Runs on the model chosen there.",
+    warning: "The reply must still be JSON with these field names, or the editor reports that it could not use the answer.",
+    template: `/no_think
+Write a character for a roleplay chat from this idea.
+
+IDEA:
+{{idea}}
+
+ALREADY WRITTEN (keep to it, never contradict it):
+{{written}}
+
+Be specific: a real habit, a real want, one contradiction, one thing they hide. Plain, concrete words, no strings of
+adjectives and no cliches. If the idea gives no age, they are an adult. Call the other person {{user_tag}}, exactly
+like that, and never decide what {{user_tag}} does, thinks, says or looks like.
+
+Answer with JSON only, no other text:
+{"name": "...", "description": "...", "personality": "...", "scenario": "...", "first_mes": "...", "mes_example": [{"user": "...", "reply": "..."}], "tags": ["..."]}
+
+"name": the name in the idea or already written, else one that suits them.
+"description": starts with their full name. Age, looks, background, work, what they want and what they hide. Three short
+paragraphs in full sentences, third person.
+"personality": how they behave: habits, likes, dislikes, what sets them off. One paragraph.
+"scenario": where things stand when the story opens, and why they meet {{user_tag}}. Two or three sentences.
+"first_mes": their opening message, 80 to 150 words. What they do goes between *asterisks*, what they say
+stays outside them. It fits the scenario, ending on something {{user_tag}} can answer.
+"mes_example": two short exchanges that show how they talk, on two different subjects: "user" is what {{user_tag}} says,
+"reply" is what the character does and says back.
+"tags": 4 to 8 short lower-case words someone would search for to find this character.`,
+    variables: [
+      { name: "idea", required: true, description: "What you typed in the box.", sample: "A grumpy lighthouse keeper who secretly writes poetry" },
+      { name: "written", description: "What the character already has, field by field.", sample: "Name: Elias Brandt" },
+      userTagVar,
+    ],
+  },
+  {
+    id: "character.field",
+    title: "Write or improve one field",
+    group: "Characters",
+    usedFor: "The Write and Improve buttons on the character editor's text boxes.",
+    warning: "The reply must still be JSON with \"text\", or the editor reports that it could not use the answer.",
+    template: `/no_think
+You are helping write a character for a roleplay chat. Write only this part of the card: {{field}}.
+
+WHAT IT IS FOR:
+{{field_guide}}
+
+THE REST OF THE CHARACTER (fit it, never contradict it):
+{{written}}
+
+THE WRITER'S IDEA:
+{{idea}}
+
+{{field}} NOW:
+{{current}}
+
+If it is empty, write it. If it holds something, improve it: keep every fact, name and number in it, make vague words
+concrete, and add only what the rest supports. Plain, concrete words, no cliches. Call the other person {{user_tag}},
+exactly like that, and never decide what {{user_tag}} does, thinks or says.
+
+Answer with JSON only, no other text:
+{"text": "..."}`,
+    variables: [
+      { name: "field", required: true, description: "The field's name.", sample: "Personality" },
+      { name: "field_guide", description: "What that field is for.", sample: "How they behave: traits shown through habits. One paragraph." },
+      { name: "written", required: true, description: "The rest of the character, field by field.", sample: "Name: Elias Brandt\n\nDescription: Keeps the Port Ellery light." },
+      { name: "current", required: true, description: "What the field holds now, or (empty).", sample: "(empty)" },
+      { name: "idea", description: "The idea typed in Write with AI, or (none).", sample: "(none)" },
+      userTagVar,
+    ],
+  },
+  {
+    id: "character.sort",
+    title: "Sort pasted text into fields",
+    group: "Characters",
+    usedFor: "Sort with AI in Quick import. The model only says which field each numbered line belongs in; your words are kept as they are.",
+    warning: "The reply must still be JSON with lists of line numbers under these names, or the sort is reported as failed.",
+    template: `/no_think
+These numbered lines describe a roleplay character. Say which field each line belongs in.
+
+LINES:
+{{pieces}}
+
+Fields:
+"description": who they are: looks, age, background, job, family, history
+"personality": how they behave: traits, habits, likes, dislikes, fears
+"scenario": the situation or place the story opens in
+"first_mes": the character's opening message: actions and speech addressed to the reader
+"mes_example": sample exchanges, where each line starts with a speaker's name
+
+Every number goes in exactly one field. Leave a field's list empty when no line fits it.
+
+Answer with JSON only, no other text:
+{"name": "their name, if the lines give it", "description": [], "personality": [], "scenario": [], "first_mes": [], "mes_example": [], "tags": ["3 to 6 short tags"]}`,
+    variables: [
+      { name: "pieces", required: true, description: "The pasted text, one numbered line or sentence at a time.", sample: "1. Elias Brandt is 58 and keeps the Port Ellery light.\n2. He hates small talk.\n3. The last ferry has just gone." },
     ],
   },
 ];

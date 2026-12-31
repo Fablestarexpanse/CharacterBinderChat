@@ -373,6 +373,8 @@ export interface ProviderSettings {
   comfyui: { baseUrl: string; enabled: boolean };
   /** The model that reads pictures you send (one that can see images); absent until you choose one */
   vision?: { provider: ProviderType; model: string };
+  /** The model that writes characters in the editor; absent = the memory model on this computer */
+  writer?: { provider: ProviderType; model: string };
 }
 
 export interface ProviderStatus {

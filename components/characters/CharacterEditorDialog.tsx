@@ -21,7 +21,9 @@ import { Trash2 } from "lucide-react";
 import { Field } from "@/components/ui/field";
 import { useUiStore } from "@/lib/store/ui";
 import { chatsUsingCharacter, plural } from "@/lib/chat/references";
-import { QuickImportPanel, type QuickImportResult } from "./QuickImportPanel";
+import { QuickImportPanel } from "./QuickImportPanel";
+import type { QuickImportResult } from "./FieldReview";
+import { AiTextField, WriteWithAi, type WrittenSoFar } from "./WriteWithAi";
 
 // ─── Form state ───────────────────────────────────────────────────────────────
 
@@ -90,6 +92,13 @@ function EditorForm({ editing, draft, closeRef }: { editing: Character | null; d
   const dirty = !!draft && !editing ? true : JSON.stringify(form) !== JSON.stringify(initial);
   const guard = useDiscardGuard(dirty, closeCharacterEditor, closeRef);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // What the AI writes from: the idea typed at the top, and everything filled in so far
+  const [idea, setIdea] = useState("");
+  const written: WrittenSoFar = {
+    name: form.name, description: form.description, personality: form.personality, scenario: form.scenario,
+    first_mes: form.firstMessage, mes_example: form.exampleDialogue,
+  };
+  const ai = { idea, written };
 
   const set = (key: TextKey) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -167,6 +176,7 @@ function EditorForm({ editing, draft, closeRef }: { editing: Character | null; d
 
       {/* Scrollable body */}
       <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+        <WriteWithAi idea={idea} onIdea={setIdea} written={written} onApply={applyQuickImport} />
         <QuickImportPanel onApply={applyQuickImport} />
 
         <Field label="Name">
@@ -184,25 +194,21 @@ function EditorForm({ editing, draft, closeRef }: { editing: Character | null; d
           <Input value={form.tags} onChange={set("tags")} placeholder="cyberpunk, mercenary, male" />
         </Field>
 
-        <Field label="Description" hint="who they are — injected into every prompt">
-          <Textarea value={form.description} onChange={set("description")} rows={3}
-            placeholder="A grizzled mercenary with a sharp wit and a code of honor…" />
-        </Field>
+        <AiTextField label="Description" hint="who they are — injected into every prompt" field="description" rows={3} {...ai}
+          value={form.description} onChange={(v) => setForm((f) => ({ ...f, description: v }))}
+          placeholder="A grizzled mercenary with a sharp wit and a code of honor…" />
 
-        <Field label="Personality" hint="optional">
-          <Textarea value={form.personality} onChange={set("personality")} rows={2}
-            placeholder="Sarcastic, loyal, world-weary but optimistic underneath." />
-        </Field>
+        <AiTextField label="Personality" hint="optional" field="personality" rows={2} {...ai}
+          value={form.personality} onChange={(v) => setForm((f) => ({ ...f, personality: v }))}
+          placeholder="Sarcastic, loyal, world-weary but optimistic underneath." />
 
-        <Field label="Scenario" hint="optional — the current situation">
-          <Textarea value={form.scenario} onChange={set("scenario")} rows={2}
-            placeholder="Hiding out in a safehouse after a job went sideways." />
-        </Field>
+        <AiTextField label="Scenario" hint="optional — the current situation" field="scenario" rows={2} {...ai}
+          value={form.scenario} onChange={(v) => setForm((f) => ({ ...f, scenario: v }))}
+          placeholder="Hiding out in a safehouse after a job went sideways." />
 
-        <Field label="First message" hint="optional — greets you when a chat starts">
-          <Textarea value={form.firstMessage} onChange={set("firstMessage")} rows={3}
-            placeholder="*looks up from cleaning a pistol* You're late." />
-        </Field>
+        <AiTextField label="First message" hint="optional — greets you when a chat starts" field="first_mes" rows={3} {...ai}
+          value={form.firstMessage} onChange={(v) => setForm((f) => ({ ...f, firstMessage: v }))}
+          placeholder="*looks up from cleaning a pistol* You're late." />
 
         <Field label="Lorebook" hint="this character's world — exported inside their card">
           <select
@@ -230,10 +236,9 @@ function EditorForm({ editing, draft, closeRef }: { editing: Character | null; d
             Card details <span className="font-normal text-[var(--muted-fg)]">— the rest of the character-card format</span>
           </summary>
           <div className="mt-3 space-y-4">
-            <Field label="Example dialogue" hint="how they speak — separate exchanges with <START>">
-              <Textarea value={form.exampleDialogue} onChange={set("exampleDialogue")} rows={4}
-                placeholder={"<START>\n{{user}}: Where were you?\n{{char}}: *shrugs* Around."} />
-            </Field>
+            <AiTextField label="Example dialogue" hint="how they speak — separate exchanges with <START>" field="mes_example" rows={4} {...ai}
+              value={form.exampleDialogue} onChange={(v) => setForm((f) => ({ ...f, exampleDialogue: v }))}
+              placeholder={"<START>\n{{user}}: Where were you?\n{{char}}: *shrugs* Around."} />
             <Field label="System prompt" hint="the card's own instructions to the model">
               <Textarea value={form.systemPrompt} onChange={set("systemPrompt")} rows={3} />
             </Field>

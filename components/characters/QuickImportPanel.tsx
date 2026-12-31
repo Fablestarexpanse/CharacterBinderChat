@@ -5,43 +5,31 @@
 // JSON export — and see how it would be split into fields before anything is
 // applied. The parser never drops text (what it cannot place lands in
 // Description with its label); this adds a checkbox per field so a wrong guess
-// can be left out rather than fixed afterwards.
+// can be left out rather than fixed afterwards. Sort with AI reads text the rules
+// can't (plain prose); it places your sentences, it never rewrites them.
 
 import { useState } from "react";
 import { ClipboardPaste } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  CHARACTER_FIELD_LABELS, CHARACTER_FIELD_ORDER, parseCardText, toCharacterFields, type CardField,
-} from "@/lib/cards/textParser";
-
-export interface QuickImportResult {
-  fields: Partial<Record<CardField, string>>;
-  tags: string[];
-}
+import { parseCardText, toCharacterFields } from "@/lib/cards/textParser";
+import { FieldReview, type QuickImportResult } from "./FieldReview";
+import { useWriter } from "./useWriter";
 
 export function QuickImportPanel({ onApply }: { onApply: (result: QuickImportResult) => void }) {
   const [text, setText] = useState("");
-  const [parsed, setParsed] = useState<{ fields: Partial<Record<CardField, string>>; tags: string[]; notes: string[] } | null>(null);
-  const [skip, setSkip] = useState<Set<CardField>>(new Set());
+  const [parsed, setParsed] = useState<{ result: QuickImportResult; note: string; n: number } | null>(null);
+  const { ask, busy, error, stop } = useWriter();
 
+  const show = (result: QuickImportResult, note: string) => setParsed((p) => ({ result, note, n: (p?.n ?? 0) + 1 }));
   const sort = () => {
-    const result = parseCardText(text);
-    setParsed({ fields: toCharacterFields(result), tags: result.tags, notes: result.notes });
-    setSkip(new Set());
+    const r = parseCardText(text);
+    show({ fields: toCharacterFields(r), tags: r.tags }, r.notes[0] ?? "Sorted.");
   };
-
-  const entries = parsed ? CHARACTER_FIELD_ORDER.filter((f) => parsed.fields[f]) : [];
-  const chosen = entries.filter((f) => !skip.has(f));
-
-  const apply = () => {
-    if (!parsed) return;
-    onApply({
-      fields: Object.fromEntries(chosen.map((f) => [f, parsed.fields[f]!])),
-      tags: parsed.tags,
-    });
-    setText("");
+  const sortWithAi = async () => {
     setParsed(null);
+    const r = await ask<QuickImportResult & { unplaced: number }>({ task: "sort", text });
+    if (r) show({ fields: r.fields, tags: r.tags }, `Sorted by AI, in your own words.${r.unplaced ? ` ${r.unplaced} it could not place went to Description.` : ""}`);
   };
 
   return (
@@ -53,41 +41,21 @@ export function QuickImportPanel({ onApply }: { onApply: (result: QuickImportRes
       <div className="mt-3 space-y-2">
         <Textarea
           value={text}
-          onChange={(e) => { setText(e.target.value); setParsed(null); }}
+          onChange={(e) => { stop(); setText(e.target.value); setParsed(null); }}
           rows={5}
           placeholder={"Paste anything: headed sections (Personality: …), W++, a JSON card, or plain paragraphs."}
         />
-        <Button size="sm" variant="outline" onClick={sort} disabled={!text.trim()}>Sort into fields</Button>
-
-        {parsed && entries.length === 0 && (
-          <p className="text-[11px] text-[var(--muted-fg)]">Nothing could be sorted from that text.</p>
-        )}
-        {parsed && entries.length > 0 && (
-          <div className="space-y-1.5">
-            <p className="text-[11px] text-[var(--muted-fg)]">
-              {parsed.notes[0] ?? "Sorted."} Untick anything it got wrong. Fields you have already filled in
-              are added to, not replaced.
-            </p>
-            {entries.map((f) => (
-              <label key={f} className="flex items-start gap-2 rounded-md bg-[var(--muted)] px-2 py-1.5 cursor-pointer">
-                <input
-                  type="checkbox" checked={!skip.has(f)}
-                  onChange={() => setSkip((s) => { const n = new Set(s); if (n.has(f)) n.delete(f); else n.add(f); return n; })}
-                  className="mt-0.5 h-3.5 w-3.5 accent-[var(--purple)]"
-                />
-                <span className="min-w-0 text-[11px]">
-                  <span className="font-medium text-[var(--foreground)]">{CHARACTER_FIELD_LABELS[f]}</span>
-                  <span className="block text-[var(--muted-fg)] truncate">{parsed.fields[f]!.replace(/\s+/g, " ").slice(0, 110)}</span>
-                </span>
-              </label>
-            ))}
-            {parsed.tags.length > 0 && (
-              <p className="text-[11px] text-[var(--muted-fg)]">Tags found: {parsed.tags.join(", ")}</p>
-            )}
-            <Button size="sm" variant="purple" onClick={apply} disabled={chosen.length === 0}>
-              Apply {chosen.length} field{chosen.length === 1 ? "" : "s"}
-            </Button>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={sort} disabled={busy || !text.trim()}>Sort into fields</Button>
+          <Button size="sm" variant="outline" onClick={sortWithAi} disabled={busy || !text.trim()}
+            title="For plain prose with no headings. Runs on the model chosen in Write with AI.">{busy ? "Sorting…" : "Sort with AI"}</Button>
+          {busy && <Button size="sm" variant="ghost" onClick={stop}>Stop</Button>}
+        </div>
+        {error && <p className="text-[11px] text-red-600">{error}</p>}
+        {parsed && (
+          <FieldReview key={parsed.n} result={parsed.result}
+            note={`${parsed.note} Untick anything it got wrong. Fields you have already filled in are added to, not replaced.`}
+            onApply={(r) => { onApply(r); setText(""); setParsed(null); }} />
         )}
       </div>
     </details>

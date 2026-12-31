@@ -19,6 +19,7 @@ export interface ProviderPrefs {
   openrouter: { enabled: boolean; defaultModel?: string };
   comfyui: { baseUrl: string; enabled: boolean };
   vision?: { provider: ProviderType; model: string };
+  writer?: { provider: ProviderType; model: string };
 }
 
 /** The part of the settings the server keeps (never the key) */
@@ -29,6 +30,7 @@ export function pickProviderPrefs(ps: ProviderSettings): ProviderPrefs {
     openrouter: { enabled: ps.openrouter.enabled, ...(ps.openrouter.defaultModel ? { defaultModel: ps.openrouter.defaultModel } : {}) },
     comfyui: { baseUrl: ps.comfyui.baseUrl, enabled: ps.comfyui.enabled },
     ...(ps.vision ? { vision: ps.vision } : {}),
+    ...(ps.writer ? { writer: ps.writer } : {}),
   };
 }
 
@@ -39,16 +41,17 @@ const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object"
 /** Untrusted input (a request body, a stored value) made safe; null when it holds nothing usable. */
 export function cleanProviderPrefs(raw: unknown): ProviderPrefs | null {
   const r = obj(raw);
-  const o = obj(r.ollama), l = obj(r.lmstudio), or = obj(r.openrouter), c = obj(r.comfyui), v = obj(r.vision);
+  const o = obj(r.ollama), l = obj(r.lmstudio), or = obj(r.openrouter), c = obj(r.comfyui), v = obj(r.vision), w = obj(r.writer);
   const ollamaUrl = url(o.baseUrl), lmUrl = url(l.baseUrl), comfyUrl = url(c.baseUrl);
   if (!ollamaUrl || !lmUrl || !comfyUrl) return null;
-  const utility = str(o.utilityModel, 300), def = str(or.defaultModel, 300), visionModel = str(v.model, 300);
+  const utility = str(o.utilityModel, 300), def = str(or.defaultModel, 300), visionModel = str(v.model, 300), writerModel = str(w.model, 300);
   return {
     ollama: { baseUrl: ollamaUrl, enabled: o.enabled !== false, ...(utility ? { utilityModel: utility } : {}) },
     lmstudio: { baseUrl: lmUrl, enabled: l.enabled !== false },
     openrouter: { enabled: or.enabled !== false, ...(def ? { defaultModel: def } : {}) },
     comfyui: { baseUrl: comfyUrl, enabled: c.enabled !== false },
     ...(isProviderType(v.provider) && visionModel ? { vision: { provider: v.provider, model: visionModel } } : {}),
+    ...(isProviderType(w.provider) && writerModel ? { writer: { provider: w.provider, model: writerModel } } : {}),
   };
 }
 
@@ -61,5 +64,6 @@ export function applyProviderPrefs(ps: ProviderSettings, prefs: ProviderPrefs): 
     openrouter: { ...ps.openrouter, enabled: prefs.openrouter.enabled, defaultModel: prefs.openrouter.defaultModel },
     comfyui: { ...ps.comfyui, ...prefs.comfyui },
     vision: prefs.vision,
+    writer: prefs.writer,
   };
 }

@@ -42,16 +42,16 @@ export interface LlmBackend {
  * can get prose with the JSON embedded in it, which is why every caller goes
  * through parseLLMJson rather than JSON.parse.
  */
-export function callLLM(backend: LlmBackend, prompt: string, opts: { maxTokens?: number; keepAlive?: number } = {}): Promise<string> {
+export function callLLM(backend: LlmBackend, prompt: string, opts: { maxTokens?: number; keepAlive?: number; timeoutMs?: number; signal?: AbortSignal; schema?: object } = {}): Promise<string> {
   const { providerType, providerBaseUrl, modelId, apiKey } = backend;
-  if (providerType === "ollama") return callOllama(providerBaseUrl, modelId, prompt, undefined, { keepAlive: opts.keepAlive });
+  if (providerType === "ollama") return callOllama(providerBaseUrl, modelId, prompt, opts.timeoutMs, { keepAlive: opts.keepAlive, signal: opts.signal, schema: opts.schema });
   if (providerType === "openrouter") {
     // Without a key OpenRouter answers 401; say what is missing instead
     if (!apiKey) return Promise.reject(new Error("no OpenRouter key: add it in Settings → Chat models"));
-    return callOpenAICompat(OPENROUTER_API_BASE, modelId, prompt, apiKey, undefined, opts.maxTokens);
+    return callOpenAICompat(OPENROUTER_API_BASE, modelId, prompt, apiKey, opts.timeoutMs, opts.maxTokens, opts.signal);
   }
   // Local models can run on the CPU, which is slower than any cloud model
-  return callOpenAICompat(providerBaseUrl, modelId, prompt, apiKey, 180_000, opts.maxTokens);
+  return callOpenAICompat(providerBaseUrl, modelId, prompt, apiKey, opts.timeoutMs ?? 180_000, opts.maxTokens, opts.signal);
 }
 
 /**
@@ -88,23 +88,27 @@ export function parseProviderBase(raw: string): string | null {
  */
 export const OLLAMA_NUM_CTX = 8192;
 
+/** The time limit, and the caller giving up (a Stop button), whichever comes first */
+const withTimeout = (ms: number, signal?: AbortSignal) => (signal ? AbortSignal.any([AbortSignal.timeout(ms), signal]) : AbortSignal.timeout(ms));
+
 export async function callOllama(
   baseUrl:    string,
   modelId:    string,
   prompt:     string,
   timeoutMs = 45_000,
-  opts: { keepAlive?: number } = {},
+  /** schema: the JSON shape Ollama must answer in (fields it cannot leave out); any JSON without one */
+  opts: { keepAlive?: number; signal?: AbortSignal; schema?: object } = {},
 ): Promise<string> {
   const res = await fetch(`${baseUrl}/api/generate`, {
     method:  "POST",
     headers: { "Content-Type": "application/json" },
     body:    JSON.stringify({
-      model: modelId, prompt, stream: false, format: "json",
+      model: modelId, prompt, stream: false, format: opts.schema ?? "json",
       options: { num_ctx: OLLAMA_NUM_CTX },
       // 0 unloads the model as soon as it answers (the GPU is needed next, e.g. by ComfyUI)
       ...(opts.keepAlive !== undefined ? { keep_alive: opts.keepAlive } : {}),
     }),
-    signal:  AbortSignal.timeout(timeoutMs),
+    signal:  withTimeout(timeoutMs, opts.signal),
   });
   if (!res.ok) throw new Error(`Ollama HTTP ${res.status}`);
   const data = (await res.json()) as { response?: string; error?: string };
@@ -123,6 +127,7 @@ export async function callOpenAICompat(
   apiKey?:    string,
   timeoutMs = 45_000,
   maxTokens = DEFAULT_MAX_TOKENS,
+  signal?:   AbortSignal,
 ): Promise<string> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
@@ -135,7 +140,7 @@ export async function callOpenAICompat(
       max_tokens: maxTokens,
       messages: [{ role: "user", content: prompt }],
     }),
-    signal: AbortSignal.timeout(timeoutMs),
+    signal: withTimeout(timeoutMs, signal),
   });
   if (res.status === 401 || res.status === 403) {
     throw new Error(`the provider refused the API key (HTTP ${res.status}): check it in Settings → Chat models`);

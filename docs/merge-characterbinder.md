@@ -111,7 +111,8 @@ preset and global instructions. Neither is something an agent edits.
 
 ## What is deliberately not ported
 - **The in-browser WebLLM sorter** (a 2.2 GB WebGPU model download). FableChat has
-  connections to real model servers; use them.
+  connections to real model servers; use them. (Its job, sorting plain prose into
+  fields, is now **Sort with AI** in Quick import, on the local memory model.)
 - **The WebSocket bridge and pairing token** (see table).
 - **The separate Library screen and IndexedDB.**
 
