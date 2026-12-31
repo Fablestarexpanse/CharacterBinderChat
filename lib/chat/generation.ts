@@ -12,10 +12,10 @@ import { renderTemplate } from "@/lib/prompts/render";
 import { useFableStore } from "@/lib/store";
 import { getJson } from "@/lib/api/client";
 import { createChatProvider, resolveRouteCredentials } from "@/lib/providers/factory";
-import { buildPromptParts, estimateTokens, feelingsToShow, withNotes, wornOut } from "./promptBuilder";
+import { buildPromptParts, estimateTokens, feelingsToShow, withNotes, wornOut, type SystemPromptInput } from "./promptBuilder";
 import { matchLoreEntries, booksForChat } from "./lorebook";
 import { resolveGeneration } from "./settings";
-import { contextSizeFor, fitHistoryToBudget } from "./tokenBudget";
+import { contextSizeFor, fitHistoryToBudget, replyRoom } from "./tokenBudget";
 import { expandMacros } from "@/lib/cards/tavern";
 import { DEFAULT_GENERATION_PARAMS } from "@/lib/providers/params";
 import { LMStudioProvider } from "@/lib/providers/lmstudio";
@@ -227,7 +227,13 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   const promptCharacter = character && chat.scenarioText
     ? { ...character, scenario: chat.scenarioText }
     : character;
-  const parts = buildPromptParts({
+  const { contextSize, maxTokens } = resolved.params;
+  const known = providerId === "openrouter" && !contextSize
+    ? await new OpenRouterProvider(store.providerSettings.openrouter.apiKey).contextLength(modelId)
+    : providerId === "lmstudio" ? await new LMStudioProvider(store.providerSettings.lmstudio.baseUrl).contextLength(modelId) : undefined;
+  const window = contextSizeFor(providerId, modelId, contextSize, known);
+  const reserve = replyRoom(maxTokens ?? DEFAULT_GENERATION_PARAMS.maxTokens, window, resolved.params.thinking);
+  const build = (less: Partial<SystemPromptInput>) => buildPromptParts({
     character: promptCharacter,
     coreMemory, recent: recentText, persona,
     knownFacts, episodes, insights, lore, sharedLanguage,
@@ -236,7 +242,12 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
     globalPrompt:   resolved.globalPrompt,
     customPrompt:   resolved.customPrompt,
     forbiddenWords: resolved.forbiddenWords,
+    ...less,
   });
+  // Half of what is left after the reply is the conversation's. In a small window memory took
+  // it all, and a character could not see their own last line. The least needed goes first.
+  const parts = [{}, { episodes: [], insights: [] }, { episodes: [], insights: [], sharedLanguage: [], knownFacts: knownFacts.slice(0, 10) }].map(build)
+    .find((p, i) => i === 2 || estimateTokens(p.card) + estimateTokens(p.now) <= (window - reserve) / 2)!;
   let notes = parts.now;
 
   // ── Group scene block ───────────────────────────────────────────────────
@@ -334,13 +345,8 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   const prefill = expandMacros(resolved.prefill, { char: character?.name ?? "Assistant", user: persona?.name ?? "User" });
   if (prefill) fullHistory.push({ role: "assistant", content: prefill });
 
-  const { contextSize, maxTokens } = resolved.params;
-  const known = providerId === "openrouter" && !contextSize
-    ? await new OpenRouterProvider(store.providerSettings.openrouter.apiKey).contextLength(modelId)
-    : providerId === "lmstudio" ? await new LMStudioProvider(store.providerSettings.lmstudio.baseUrl).contextLength(modelId) : undefined;
   const systemPrompt = [parts.card, notes].filter(Boolean).join("\n\n");
-  const fit = fitHistoryToBudget(systemPrompt, fullHistory, contextSizeFor(providerId, modelId, contextSize, known),
-    maxTokens ?? DEFAULT_GENERATION_PARAMS.maxTokens, prefill ? 2 : 1);
+  const fit = fitHistoryToBudget(systemPrompt, fullHistory, window, reserve, prefill ? 2 : 1);
   if (fit.dropped > 0) {
     console.info(`[chat] context window: dropped ${fit.dropped} oldest message(s) to fit`);
   }

@@ -35,3 +35,22 @@ export function familyWasSaid(predicate: string, object: string, lines: string):
   const said = SAID.find(([re]) => re.test(relation))?.[1];
   return !said || new RegExp(`(?<!\\w)(?:${said})(?!\\w)`, "i").test(lines.replace(/['’]s\b/g, ""));
 }
+
+const OWN: Record<string, string> = {
+  sister: "sister|sis", brother: "brother|bro", mother: "mother|mum|mom|mam|mama", mum: "mother|mum|mom", mom: "mother|mum|mom",
+  father: "father|dad|papa|pa", dad: "father|dad", son: "son|boy", daughter: "daughter|girl", aunt: "aunt|auntie", uncle: "uncle",
+};
+
+/**
+ * Whose relative it is, when exactly one person in the lines said "my sister". Small models
+ * give it to whoever they are writing about: Corin's lost sister became Maren's. Null when
+ * the lines do not settle it.
+ */
+export function kinBelongsTo(predicate: string, lines: Array<{ by: string; text: string }>): string | null {
+  const relation = relationOf(predicate);
+  const words = relation && normPredicate(predicate).replace(/^has_/, "") === relation ? OWN[relation] : undefined;
+  if (!words) return null;
+  const mine = new RegExp(`\\bmy (?:[a-z]+ ){0,2}(?:${words})\\b`, "i");
+  const by = new Set(lines.filter((l) => mine.test(l.text)).map((l) => l.by));
+  return by.size === 1 ? [...by][0] : null;
+}

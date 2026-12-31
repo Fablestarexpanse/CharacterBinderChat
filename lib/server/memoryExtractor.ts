@@ -14,7 +14,7 @@ import { getStore } from "@/lib/db";
 import type { FableStore } from "@/lib/db/store";
 import { callLLM, parseLLMJson } from "@/lib/llm/callers";
 import { embedTexts, vecToBuffer } from "@/lib/llm/embeddings";
-import { familyWasSaid } from "@/lib/db/kinship";
+import { familyWasSaid, kinBelongsTo } from "@/lib/db/kinship";
 import { factText } from "@/lib/server/embedMissing";
 import { promisorOf, type PromiseLine } from "@/lib/server/promisor";
 import { syncToCore } from "@/lib/server/coreMemory";
@@ -228,7 +228,7 @@ function isIdleReread(store: FableStore, chatId: string, f: { subject: string; p
 
 function writeFacts(
   store: FableStore, chatId: string, extracted: RawExtraction,
-  resolver: EntityResolver, witnessIds: string[], lines: SpokenLine[], newLines: string, allLines: string
+  resolver: EntityResolver, witnessIds: string[], lines: SpokenLine[], saidBy: PromiseLine[], newLines: string, allLines: string
 ): number[] {
   // ── Write extracted facts ─────────────────────────────────────────────
   // Dedup and supersession are store.assertFact's job — the invariant
@@ -250,6 +250,11 @@ function writeFacts(
       subject: resolver.resolve(raw.subject),
       object:  resolver.resolve(raw.object),
     };
+
+    // Between people in the scene, a relative is whoever's said "my sister"
+    const owner = kinBelongsTo(f.predicate, saidBy);
+    if (owner && owner !== f.subject && saidBy.some((l) => l.by === f.subject)) f.subject = owner;
+    if (f.subject === f.object) continue;
 
     const objectEntity = store.getEntity(chatId, f.object);
     if (isIdleReread(store, chatId, f, objectEntity?.name ?? String(f.object), saidNow, shown, witnessIds)) continue;
@@ -658,18 +663,19 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
       const by = m.speaker === personaName ? "player" : present.find((p) => p.name === m.speaker)?.id;
       return by ? [{ by, words: lineWords(m.content) }] : [];
     }) : [];
+    const saidBy = messages.flatMap((m) => {
+      const by = m.role === "user" ? "player" : !present.length ? characterId : present.find((p) => p.name === m.speaker)?.id;
+      return by ? [{ by, text: m.content }] : [];
+    });
     const writtenEntities    = writeEntities(store, chatId, extracted, resolver, witnessIds);
-    const writtenFacts       = writeFacts(store, chatId, extracted, resolver, witnessIds, spoken,
+    const writtenFacts       = writeFacts(store, chatId, extracted, resolver, witnessIds, spoken, saidBy,
       messages.slice(contextCount).map((m) => m.content).join(" "), messages.map((m) => m.content).join(" "));
     const writtenStats       = writeStatChanges(store, chatId, extracted, resolver, witnessIds);
     const foldedFacts        = applyEmbeddings(store, chatId, writtenFacts, vectors);
     // Small models list a new promise as made and kept in the same answer. Only one
     // that was already open can be closed; wrongly closed, it would be forgotten.
     const openBefore = new Set(store.listAllCommitments(chatId, "active").map((c) => c.id));
-    const writtenCommitments = writeCommitments(store, chatId, extracted, resolver, witnessIds, messages.flatMap((m) => {
-      const by = m.role === "user" ? "player" : !present.length ? characterId : present.find((p) => p.name === m.speaker)?.id;
-      return by ? [{ by, text: m.content }] : [];
-    }), [personaName ?? "", characterName ?? "", ...present.map((p) => p.name)]);
+    const writtenCommitments = writeCommitments(store, chatId, extracted, resolver, witnessIds, saidBy, [personaName ?? "", characterName ?? "", ...present.map((p) => p.name)]);
     resolveCommitments(store, chatId, closings, witnessIds, openBefore);
     const writtenSharedLanguage        = writeSharedLanguage(store, chatId, extracted, witnessIds, messages.flatMap((m) => m.role === "user" ? [m.content] : []));
 

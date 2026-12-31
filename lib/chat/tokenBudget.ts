@@ -34,6 +34,15 @@ export function contextSizeFor(providerId: ProviderId, modelId: string, chosen?:
   return MODEL_CONTEXT_MAP.find((e) => e.pattern.test(modelId))?.tokens ?? CONTEXT_DEFAULT;
 }
 
+/**
+ * What is kept free for the reply. Max tokens is a ceiling most replies never come near
+ * (Muse: about 200 of 2,048), so it may hold a quarter of the window, and half of it only
+ * when the model thinks first. A longer reply is cut off, and says so.
+ */
+export function replyRoom(maxTokens: number, contextMax: number, thinking = false): number {
+  return Math.min(maxTokens, contextMax / (thinking ? 2 : 4));
+}
+
 export interface FittedHistory<M> {
   /** Newest-first-preserved suffix of the input that fits the window */
   messages:   M[];
@@ -56,7 +65,7 @@ export function fitHistoryToBudget<M extends { content: string }>(
   systemPrompt:   string,
   messages:       M[],
   contextMax:     number,
-  /** The reply's Max tokens. Never more than half the window, or there is no room to say what it answers. */
+  /** Kept free for the reply (`replyRoom`). Never more than half the window, or there is no room to say what it answers. */
   maxTokens:      number,
   keep            = 1,
 ): FittedHistory<M> {

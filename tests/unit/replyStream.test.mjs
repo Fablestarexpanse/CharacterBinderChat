@@ -8,7 +8,7 @@ after(() => flushPendingExtraction()); // or its two-minute timer keeps the run 
 const { parseOpenAIStream } = await import("../../lib/providers/openaiStream.ts");
 const { CutShort, withoutThinking } = await import("../../lib/providers/streamError.ts");
 const { estimateTokens, wornOut } = await import("../../lib/chat/promptBuilder.ts");
-const { fitHistoryToBudget, contextSizeFor } = await import("../../lib/chat/tokenBudget.ts");
+const { fitHistoryToBudget, contextSizeFor, replyRoom } = await import("../../lib/chat/tokenBudget.ts");
 const { OpenRouterProvider } = await import("../../lib/providers/openrouter.ts");
 
 let answer, asked, contexts;
@@ -115,6 +115,24 @@ test("lines a character keeps repeating are named, so the next reply leaves them
   assert.deepEqual(wornOut(["彼女は縄を強く引いた。静かだ。", "彼女は縄を強く引いた。"]), ["彼女は縄を強く引いた。"]);
   open({ messages: [mine("a", "Hello there, stranger."), line("b", "hi")] });
   assert.doesNotMatch(JSON.stringify((await assemblePrompt("c", "june")).history), /already used more than once/);
+});
+
+test("in a small window memory leaves room for the conversation", async () => {
+  const real = globalThis.fetch, many = (k) => Array.from({ length: 20 }, (_, i) => `${k}${i} ` + "something remembered ".repeat(20));
+  globalThis.fetch = async (u, i) => String(u).includes("/api/chat/core-memory")
+    ? Response.json({ coreMemory: null, knownFacts: many("FACT"), episodes: many("SCENE").slice(0, 3), insights: many("INSIGHT").slice(0, 2), sharedLanguage: [], feelings: [] }) : real(u, i);
+  const messages = Array.from({ length: 30 }, (_, i) => line(`m${i}`, `line ${i} ` + "and so on ".repeat(20), i % 2 ? { role: "assistant", characterId: "june" } : {}));
+  messages.push(line("last", "And now?"));
+  open({ messages, settings: { contextSize: 4096 } });
+  const small = await assemblePrompt("c", "june");
+  assert.ok(small.fit.messages.length >= 15, `kept ${small.fit.messages.length}`);
+  assert.match(small.systemPrompt, /FACT0 /);
+  assert.doesNotMatch(small.systemPrompt, /SCENE0 |FACT15 /);
+  open({ messages, settings: { contextSize: 16384 } });
+  assert.match((await assemblePrompt("c", "june")).systemPrompt, /FACT15 [\s\S]*SCENE0 [\s\S]*INSIGHT0 /);
+  assert.equal(replyRoom(2048, 8192), 2048);
+  assert.equal(replyRoom(2048, 4096), 1024);
+  assert.equal(replyRoom(2048, 4096, true), 2048);
 });
 
 test("a full window lets old lines go in steps, not one a turn", () => {

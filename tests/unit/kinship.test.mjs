@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-const { familyWasSaid } = await import("../../lib/db/kinship.ts");
+const { familyWasSaid, kinBelongsTo } = await import("../../lib/db/kinship.ts");
 
 test("a relative is only written down when the relation was said", () => {
   const cat = "The cat is on the counter again, and that is my scarf. *shoos Static off*";
@@ -23,4 +23,12 @@ test("a relative is only written down when the relation was said", () => {
 
 test("a story in another language is not judged by English words", () => {
   assert.equal(familyWasSaid("has_sister", "maren", "Meine Schwester Maren kommt morgen, und sie bringt den Kuchen mit."), true);
+});
+
+test("a relative belongs to whoever said my", () => {
+  const lines = [{ by: "player", text: "My little sister Ilse went out there." }, { by: "maren", text: "Your sister knew the risk." }];
+  assert.equal(kinBelongsTo("has_sister", lines), "player");
+  assert.equal(kinBelongsTo("has_brother", lines), null);
+  assert.equal(kinBelongsTo("is_sister_of", lines), null, "the other way round is left alone");
+  assert.equal(kinBelongsTo("has_sister", [...lines, { by: "maren", text: "My sister drowned." }]), null, "both have one");
 });
