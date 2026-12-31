@@ -22,6 +22,8 @@ import { notThere } from "@/lib/db/audience";
 import { createGate } from "./extractionGate";
 import { speakerIsMissing } from "./references";
 import { alsoSpokenTo, carriesOnWith, spokenTo } from "./speaker";
+import { useUiStore } from "@/lib/store/ui";
+import { hoursText } from "@/lib/outreach/rules";
 import { useMemorySettings } from "@/lib/store/memorySettings";
 import { readAloudIfOn } from "@/lib/chat/speech";
 import type { Chat, Character, Message, MessageRole, MemoryTaskRequest, MemorySource } from "@/lib/types";
@@ -501,7 +503,9 @@ export function secondSpeakerId(chat: Chat, characters: Character[]): string | u
 
 // ─── Regenerate the last reply ────────────────────────────────────────────────
 // Drops the trailing assistant message (if any) and generates a fresh one
-// from the remaining history. Also works as "retry" after a failed reply.
+// from the remaining history. Also works as "retry" after a failed reply. When no
+// new one comes (the model is down, or you pressed Stop first) the old one is put
+// back and its memory is read again.
 
 export async function regenerateLastReply(chatId: string): Promise<void> {
   const store = useFableStore.getState();
@@ -511,8 +515,13 @@ export async function regenerateLastReply(chatId: string): Promise<void> {
   if (!chat || chat.messages.length === 0) return;
 
   const last = chat.messages[chat.messages.length - 1];
+  const notify = (text: string) => useUiStore.getState().pushRemoteNotices([{ text, historyId: null, kind: "lost" }]);
+  if (last.callEvent) return notify("There is no reply to write again: the last thing here is a phone call.");
+  stopped = false;
   let speaker: string | undefined;
-  if (last.role === "assistant" && !last.imageJobId) {
+  let outreach: OutreachRequest | undefined;
+  const old = last.role === "assistant" && !last.imageJobId ? last : undefined;
+  if (old) {
     speaker = last.characterId; // groups: regenerate as the same speaker
     // A discarded take must leave no trace in memory. Usually it is still
     // pending and simply dropped. If it already settled, take that back before
@@ -524,8 +533,26 @@ export async function regenerateLastReply(chatId: string): Promise<void> {
       await forgetReply(chatId, last.id);
       store.setIsGenerating(false);
     }
+    // Something they sent on their own is written again as that, not as a reply to your last line
+    if (last.outreach) {
+      const yours = chat.messages.findLast((m) => m.role === "user" && !m.error);
+      outreach = {
+        ...last.outreach, channel: last.channel === "call" ? "call" : "text",
+        silence: yours ? hoursText(Date.parse(last.timestamp) - Date.parse(yours.timestamp)) : "a while",
+      };
+    }
   }
-  await generateAssistantReply(chatId, speaker);
+  if (!stopped && await generateAssistantReply(chatId, speaker, outreach)) return;
+  if (!old || old.error) return;
+
+  // Nothing new was written: take the failure notice (if any) down and put the old reply back
+  const failure = useFableStore.getState().chats.find((c) => c.id === chatId)?.messages.at(-1);
+  if (failure?.error && !chat.messages.some((m) => m.id === failure.id)) {
+    store.removeMessage(chatId, failure.id);
+    notify(`No new reply was written, so the old one is back. ${failure.content.replace(/\*\*|⚠️/g, "").replace(/\s+/g, " ").trim()}`);
+  }
+  store.restoreMessage(chatId, old, chat.messages.at(-2)?.id);
+  schedulePendingExtraction(chatId, old.characterId, old.id);
 }
 
 async function forgetReply(chatId: string, messageId: string): Promise<void> {

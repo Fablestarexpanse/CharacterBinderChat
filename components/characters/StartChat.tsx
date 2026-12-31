@@ -72,7 +72,7 @@ export function useStartChat(onError: (message: string) => void) {
     setActiveSection("chats");
     setChooser(null);
     if (fromChatId) {
-      sendJson("POST", "/api/drawer/transfer", { fromChatId, toChatId: chatId })
+      sendJson("POST", "/api/drawer/transfer", { fromChatId, toChatId: chatId, chat: useFableStore.getState().chats.find((ch) => ch.id === chatId) })
         .then(() => useFableStore.getState().bumpExtraction())
         // Said out loud: a failed transfer used to look exactly like a fresh start
         .catch((e: Error) => onError(`Carrying memories forward failed — ${e.message}`));

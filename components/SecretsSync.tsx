@@ -77,12 +77,15 @@ export function SecretsSync() {
 
       unsubscribe = useFableStore.subscribe((state, prev) => {
         const key = state.providerSettings.openrouter.apiKey;
-        if (key === prev.providerSettings.openrouter.apiKey || key === lastSent) return;
+        if (key === prev.providerSettings.openrouter.apiKey) return;
+        // Before the check below: a typo put right must cancel the typo's own save
         if (timer) clearTimeout(timer);
+        if (key === lastSent) return;
         timer = setTimeout(() => {
+          const before = lastSent;
+          lastSent = key; // now, not on the answer: a change made while it is on its way must be sent too
           sendJson("PUT", "/api/secrets", { openrouterApiKey: key })
-            .then(() => { lastSent = key; })
-            .catch((e: Error) => console.warn("[secrets] save failed:", e.message));
+            .catch((e: Error) => { if (lastSent === key) lastSent = before; console.warn("[secrets] save failed:", e.message); });
         }, DEBOUNCE_MS);
       });
       const unsubscribeStore = unsubscribe;

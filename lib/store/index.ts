@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { cachedChats, cacheStorage } from "./cacheStorage";
 import { createCastSlice,      type CastSlice }      from "./slices/cast";
 import { createLibrarySlice,   type LibrarySlice }   from "./slices/library";
 import { createChatsSlice,     type ChatsSlice }     from "./slices/chats";
@@ -66,6 +67,11 @@ export const useFableStore = create<FableStore>()(
     }),
     {
       name: "fablechat-store",
+      // Never throws when the browser's storage is full (see ./cacheStorage.ts)
+      storage: createJSONStorage(() => cacheStorage(window.localStorage, (): boolean => {
+        const s = useFableStore.getState();
+        return s.syncReady && !s.lastSyncError;
+      })),
       // A same-browser cache of the whole domain, not just settings: SQLite is
       // the durable copy, but StateSync only hydrates once /api/state answers,
       // and rendering an empty app until then reads as data loss. Transient UI
@@ -78,7 +84,7 @@ export const useFableStore = create<FableStore>()(
           ? { ...state.providerSettings, openrouter: { ...state.providerSettings.openrouter, apiKey: "" } }
           : state.providerSettings,
         characters: state.characters,
-        chats: state.chats,
+        chats: cachedChats(state.chats),
         personas: state.personas,
         activePersonaId: state.activePersonaId,
         customModels: state.customModels,

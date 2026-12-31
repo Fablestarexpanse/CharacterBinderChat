@@ -84,6 +84,8 @@ export interface ChatsSlice {
   /** Wipe messages (re-seeds the character's greeting if they have one) */
   clearChat: (chatId: string) => void;
   removeMessage: (chatId: string, messageId: string) => void;
+  /** Put a removed message back as it was, after the message it followed (or first) */
+  restoreMessage: (chatId: string, message: Message, afterId: string | undefined) => void;
 
   // Generation (transient — one generation at a time)
   isGenerating: boolean;
@@ -499,6 +501,13 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
       return { ...c, messages };
     }));
   },
+
+  restoreMessage: (chatId, message, afterId) =>
+    set((state) => patchChat(state, chatId, (c) => {
+      if (c.messages.some((m) => m.id === message.id)) return c;
+      const at = afterId ? c.messages.findIndex((m) => m.id === afterId) + 1 || c.messages.length : 0;
+      return { ...c, messages: [...c.messages.slice(0, at), message, ...c.messages.slice(at)], updatedAt: new Date().toISOString() };
+    })),
 
   isGenerating: false,
   setIsGenerating: (v) => set({ isGenerating: v }),

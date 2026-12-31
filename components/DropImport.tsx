@@ -46,7 +46,10 @@ export function DropImport() {
       depth.current = 0;
       setDragging(false);
       const files = Array.from(e.dataTransfer?.files ?? []);
-      if (files.length > 0) {
+      // A dropped character opens in the editor, in place of whatever is being written there
+      if (files.length > 0 && useUiStore.getState().characterEditorOpen) {
+        setResults(files.map((f) => ({ file: f.name, ok: false, message: "Not imported: save or close the character you have open first, then drop it again." })));
+      } else if (files.length > 0) {
         void importCardFiles(files).then(setResults);
       }
     };

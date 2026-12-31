@@ -28,7 +28,8 @@
 import { useFableStore } from "@/lib/store";
 import type { PersistedAppState } from "@/lib/types";
 import { diffState, snapshot, type Baseline, type SyncedName } from "@/lib/sync/stateDiff";
-import { mergeRemote, type RemoteChanges } from "@/lib/sync/remote";
+import { mergeRemote, type Collections, type RemoteChanges } from "@/lib/sync/remote";
+import { keepUnsaved, noteUnsaved, readUnsaved, type Unsaved } from "@/lib/sync/unsaved";
 import { useUiStore } from "@/lib/store/ui";
 import { addDemoStory } from "@/lib/demo";
 
@@ -76,7 +77,59 @@ export function startSync(): () => void {
   let epoch: string | null = null;
   let pulling = false;
   let pollTimer: ReturnType<typeof setInterval> | null = null;
-  const onVisible = () => { if (!document.hidden) void pull(); };
+  const onVisible = () => {
+    if (!document.hidden) void pull();
+    // Tab put away with a save still waiting: do it now
+    else if (timer) { clearTimeout(timer); timer = null; void save(); }
+  };
+
+  /** What the server does not have yet: rows, and singletons */
+  const outstanding = () => {
+    const state = useFableStore.getState();
+    return {
+      patch: diffState(baseline, state, SYNCED_COLLECTIONS),
+      singletons: Object.fromEntries(SYNCED_SINGLETONS.filter((k) => state[k] !== sentSingletons[k]).map((k) => [k, state[k]])),
+    };
+  };
+  const remember = () => {
+    const { patch, singletons } = outstanding();
+    noteUnsaved(epoch, baseRev, patch, Object.keys(singletons));
+  };
+
+  /**
+   * The page is closing: send what is waiting without the usual pull (there is no
+   * time for one; the server still refuses a stale shared row). Browsers drop a
+   * closing page's request over 64 KB, so a long chat relies on `remember` instead.
+   */
+  const flushOnClose = () => {
+    const { patch, singletons } = outstanding();
+    if (!patch && Object.keys(singletons).length === 0) return;
+    const body = JSON.stringify({ ...(patch ?? { upserts: {}, removals: {}, order: {} }), ...singletons, baseRev });
+    if (new Blob([body]).size > 60_000) return;
+    void fetch("/api/state", { method: "PATCH", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+  };
+
+  /** Put back what the last page here had not saved. True when there is something to send. */
+  const putBack = async (unsaved: Unsaved, mine: Collections & Record<string, unknown>): Promise<boolean> => {
+    const changed = new Set<string>();
+    if (unsaved.rev !== baseRev) {
+      const res = await fetch(`/api/state/changes?since=${unsaved.rev}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`could not check unsaved changes (HTTP ${res.status})`);
+      const ch = await res.json() as RemoteChanges;
+      for (const [n, rows] of Object.entries(ch.upserts ?? {})) for (const r of rows) changed.add(`${n}:${(r.data as { id?: string } | null)?.id}`);
+      for (const [n, ids] of Object.entries(ch.removals ?? {})) for (const id of ids) changed.add(`${n}:${id}`);
+    }
+    const store = useFableStore.getState();
+    const { next, lost } = keepUnsaved(store as Collections, mine, unsaved, changed);
+    if (Object.keys(next).length > 0) store.applyRemoteCollections(next as Parameters<typeof store.applyRemoteCollections>[0]);
+    const singles = Object.fromEntries(SYNCED_SINGLETONS.filter((k) => unsaved.singletons.includes(k)).map((k) => [k, mine[k]]));
+    if (Object.keys(singles).length > 0) useFableStore.setState(singles);
+    useUiStore.getState().pushRemoteNotices(lost.map((l) => ({
+      text: `Your last change to “${(mine[l.collection]?.find((r) => r.id === l.id) as { name?: string } | undefined)?.name ?? l.id}” was not saved before the page closed, and it has been changed elsewhere since. The newer version was kept.`,
+      historyId: null, kind: "lost" as const,
+    })));
+    return Object.keys(next).length > 0 || Object.keys(singles).length > 0;
+  };
 
   const noteSaved = (state: ReturnType<typeof useFableStore.getState>) => {
     baseline = snapshot(state, SYNCED_COLLECTIONS);
@@ -203,7 +256,7 @@ export function startSync(): () => void {
       const patch = diffState(baseline, state, SYNCED_COLLECTIONS);
       const singletons = Object.fromEntries(
         SYNCED_SINGLETONS.filter((k) => state[k] !== sentSingletons[k]).map((k) => [k, state[k]]));
-      if (!patch && Object.keys(singletons).length === 0) return;
+      if (!patch && Object.keys(singletons).length === 0) { remember(); return; }
 
       const res = await fetch("/api/state", {
         method:  "PATCH",
@@ -214,6 +267,7 @@ export function startSync(): () => void {
         { rev?: number; prevRev?: number; conflicts?: Array<{ collection: string; id: string; reason: string }> } | null;
       if (await report(res)) {
         noteSaved(state);
+        remember();
         const conflicts = body?.conflicts ?? [];
         // Only if nothing else wrote in between may the revision jump to ours;
         // otherwise the pull below must start from where this tab left off.
@@ -238,12 +292,14 @@ export function startSync(): () => void {
   };
 
   const schedule = () => {
+    remember();
     if (timer) clearTimeout(timer);
     const overdue = Date.now() - lastSaveAt > MAX_WAIT_MS;
-    timer = setTimeout(save, overdue ? 0 : DEBOUNCE_MS);
+    timer = setTimeout(() => { timer = null; void save(); }, overdue ? 0 : DEBOUNCE_MS);
   };
 
   (async () => {
+    let resend = false;
     // Deliberately not getJson: this read distinguishes three outcomes —
     // data to hydrate, an empty server to seed, and a failure that must do
     // NEITHER — so it reads the status itself rather than collapsing the
@@ -279,6 +335,9 @@ export function startSync(): () => void {
         const withIds = <T,>(rows: T[] | undefined): T[] =>
           (rows ?? []).filter((r): r is T => !!r && typeof (r as { id?: unknown }).id === "string");
 
+        const unsaved = readUnsaved();
+        const mine = Object.fromEntries([...SYNCED_COLLECTIONS, ...SYNCED_SINGLETONS].map((k) => [k, useFableStore.getState()[k]]));
+
         useFableStore.getState().hydrateFromServer({
           characters: withIds(data.characters),
           personas:   withIds(data.personas),
@@ -295,6 +354,7 @@ export function startSync(): () => void {
         noteSaved(useFableStore.getState());
         baseRev = typeof (data as { rev?: unknown }).rev === "number" ? (data as { rev: number }).rev : 0;
         epoch = typeof (data as { epoch?: unknown }).epoch === "string" ? (data as { epoch: string }).epoch : null;
+        if (unsaved && unsaved.epoch !== null && unsaved.epoch === epoch) resend = await putBack(unsaved, mine as Collections & Record<string, unknown>);
       } else {
         // A brand-new install opens on the demo story. Only when the server has
         // never been written to (an emptied library has rev > 0, so deleting the
@@ -325,12 +385,14 @@ export function startSync(): () => void {
         SYNCED_SINGLETONS.some((key) => state[key] !== prev[key]);
       if (changed) schedule();
     });
+    if (resend) schedule();
 
     // Pick up what other writers do, without waiting for this tab to save.
     // Skipped while hidden: a background tab has no one to tell.
     pollTimer = setInterval(() => { if (!document.hidden && !saving) void pull(); }, POLL_MS);
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("focus", onVisible);
+    window.addEventListener("pagehide", flushOnClose);
   })();
 
   return () => {
@@ -340,5 +402,6 @@ export function startSync(): () => void {
     if (pollTimer) clearInterval(pollTimer);
     document.removeEventListener("visibilitychange", onVisible);
     window.removeEventListener("focus", onVisible);
+    window.removeEventListener("pagehide", flushOnClose);
   };
 }

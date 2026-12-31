@@ -10,6 +10,7 @@ import { VoiceFields } from "@/components/characters/VoiceFields";
 import type { CharacterVoice } from "@/lib/media/voice";
 import type { CharacterContact } from "@/lib/media/contact";
 import { useFableStore } from "@/lib/store";
+import { changedFields } from "@/lib/store/changedFields";
 import type { Character } from "@/lib/types";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -39,7 +40,7 @@ interface FormState {
   exampleDialogue:         string;
   systemPrompt:            string;
   postHistoryInstructions: string;
-  alternateGreetings:      string;  // one per block, separated by a line of ---
+  alternateGreetings:      string[];
   creator:                 string;
   creatorNotes:            string;
   lorebookId:              string;  // "" = none
@@ -50,9 +51,7 @@ interface FormState {
 }
 
 /** The form fields that are plain text (everything but the image look) */
-type TextKey = Exclude<keyof FormState, "image" | "referenceImages" | "contact" | "voice">;
-
-const GREETING_SEPARATOR = "\n---\n";
+type TextKey = Exclude<keyof FormState, "image" | "referenceImages" | "contact" | "voice" | "alternateGreetings">;
 
 function toFormState(source: Partial<Character> | null): FormState {
   return {
@@ -66,7 +65,7 @@ function toFormState(source: Partial<Character> | null): FormState {
     exampleDialogue:         source?.exampleDialogue ?? "",
     systemPrompt:            source?.systemPrompt ?? "",
     postHistoryInstructions: source?.postHistoryInstructions ?? "",
-    alternateGreetings:      (source?.alternateGreetings ?? []).join(GREETING_SEPARATOR),
+    alternateGreetings:      source?.alternateGreetings ?? [],
     creator:                 source?.creator ?? "",
     creatorNotes:            source?.creatorNotes ?? "",
     lorebookId:              source?.lorebookId ?? "",
@@ -74,6 +73,35 @@ function toFormState(source: Partial<Character> | null): FormState {
     referenceImages:         source?.referenceImages ?? [],
     contact:                 source?.contact ?? {},
     voice:                   source?.voice,
+  };
+}
+
+/** The form as character fields. `source` is what was opened: it carries what the form does not show. */
+function toCharacterData(form: FormState, source: Partial<Character> | null) {
+  return {
+    name:         form.name.trim(),
+    avatar:       form.avatar.trim() || undefined,
+    tags:         form.tags.split(",").map((t) => t.trim()).filter(Boolean),
+    description:  form.description.trim(),
+    personality:  form.personality.trim() || undefined,
+    scenario:     form.scenario.trim()    || undefined,
+    firstMessage: form.firstMessage.trim() || undefined,
+    exampleDialogue:         form.exampleDialogue.trim()         || undefined,
+    systemPrompt:            form.systemPrompt.trim()            || undefined,
+    postHistoryInstructions: form.postHistoryInstructions.trim() || undefined,
+    alternateGreetings: form.alternateGreetings.map((g) => g.trim()).filter(Boolean),
+    creator:      form.creator.trim()      || undefined,
+    creatorNotes: form.creatorNotes.trim() || undefined,
+    // Not editable here, but part of the card: carried through from what was
+    // opened so importing then saving does not silently drop platform data.
+    lorebookId:   form.lorebookId || undefined,
+    image:        fromLookDraft(form.image),
+    referenceImages: form.referenceImages.length ? form.referenceImages : undefined,
+    // Both switches off still keeps their calls, timing and limits, for when you turn them back on
+    contact:      form.contact.photos || form.contact.canContact || source?.contact ? form.contact : undefined,
+    voice:        form.voice && (form.voice.sample || form.voice.demo) ? form.voice : undefined,
+    characterVersion: source?.characterVersion,
+    cardExtensions:   source?.cardExtensions,
   };
 }
 
@@ -86,7 +114,9 @@ function EditorForm({ editing, draft, closeRef }: { editing: Character | null; d
   const usedByChats = editing ? chatsUsingCharacter(chats, editing.id) : 0;
   const { closeCharacterEditor } = useUiStore();
 
-  const [initial]                         = useState<FormState>(() => toFormState(editing ?? draft));
+  // As it was when opened: the row can change underneath (an agent, another device)
+  const [opened]                          = useState(editing ?? draft);
+  const [initial]                         = useState<FormState>(() => toFormState(opened));
   const [form, setForm]                   = useState<FormState>(initial);
   // An imported draft is unsaved by definition: closing it would lose the import
   const dirty = !!draft && !editing ? true : JSON.stringify(form) !== JSON.stringify(initial);
@@ -102,6 +132,9 @@ function EditorForm({ editing, draft, closeRef }: { editing: Character | null; d
 
   const set = (key: TextKey) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const setGreetings = (change: (all: string[]) => string[]) =>
+    setForm((f) => ({ ...f, alternateGreetings: change(f.alternateGreetings) }));
 
   /**
    * Apply sorted text to the form. Never destroys: a field already filled in gets
@@ -130,32 +163,9 @@ function EditorForm({ editing, draft, closeRef }: { editing: Character | null; d
   };
 
   const handleSave = () => {
-    const data = {
-      name:         form.name.trim(),
-      avatar:       form.avatar.trim() || undefined,
-      tags:         form.tags.split(",").map((t) => t.trim()).filter(Boolean),
-      description:  form.description.trim(),
-      personality:  form.personality.trim() || undefined,
-      scenario:     form.scenario.trim()    || undefined,
-      firstMessage: form.firstMessage.trim() || undefined,
-      exampleDialogue:         form.exampleDialogue.trim()         || undefined,
-      systemPrompt:            form.systemPrompt.trim()            || undefined,
-      postHistoryInstructions: form.postHistoryInstructions.trim() || undefined,
-      alternateGreetings: form.alternateGreetings.split(/\n\s*---\s*\n/).map((g) => g.trim()).filter(Boolean),
-      creator:      form.creator.trim()      || undefined,
-      creatorNotes: form.creatorNotes.trim() || undefined,
-      // Not editable here, but part of the card: carried through from what was
-      // opened so importing then saving does not silently drop platform data.
-      lorebookId:   form.lorebookId || undefined,
-      image:        fromLookDraft(form.image),
-      referenceImages: form.referenceImages.length ? form.referenceImages : undefined,
-      // Both switches off still keeps their calls, timing and limits, for when you turn them back on
-      contact:      form.contact.photos || form.contact.canContact || (editing ?? draft)?.contact ? form.contact : undefined,
-      voice:        form.voice && (form.voice.sample || form.voice.demo) ? form.voice : undefined,
-      characterVersion: (editing ?? draft)?.characterVersion,
-      cardExtensions:   (editing ?? draft)?.cardExtensions,
-    };
-    if (editing) updateCharacter(editing.id, data);
+    const data = toCharacterData(form, opened);
+    // Only what you changed here, so changes made elsewhere meanwhile stand
+    if (editing) updateCharacter(editing.id, changedFields(toCharacterData(initial, opened), data));
     else addCharacter(data);
     closeCharacterEditor();
   };
@@ -245,9 +255,21 @@ function EditorForm({ editing, draft, closeRef }: { editing: Character | null; d
             <Field label="Post-history instructions" hint="a reminder placed near the end of the prompt">
               <Textarea value={form.postHistoryInstructions} onChange={set("postHistoryInstructions")} rows={2} />
             </Field>
-            <Field label="Alternate greetings" hint="separate with a line containing only ---">
-              <Textarea value={form.alternateGreetings} onChange={set("alternateGreetings")} rows={3} />
-            </Field>
+            <div>
+              <span className="text-xs font-medium text-[var(--foreground)]">Alternate greetings</span>
+              <span className="ml-1.5 text-[11px] text-[var(--muted-fg)]">other ways a chat can open</span>
+              <div className="mt-1 space-y-2">
+                {form.alternateGreetings.map((g, i) => (
+                  <div key={i} className="flex items-start gap-2">
+                    <Textarea value={g} rows={3} aria-label={`Alternate greeting ${i + 1}`} className="flex-1"
+                      onChange={(e) => setGreetings((all) => all.map((x, j) => (j === i ? e.target.value : x)))} />
+                    <Button type="button" variant="ghost" size="sm" aria-label={`Remove alternate greeting ${i + 1}`}
+                      onClick={() => setGreetings((all) => all.filter((_, j) => j !== i))}><Trash2 className="h-3.5 w-3.5" /></Button>
+                  </div>
+                ))}
+                <Button type="button" variant="outline" size="sm" onClick={() => setGreetings((all) => [...all, ""])}>Add a greeting</Button>
+              </div>
+            </div>
             <Field label="Creator" hint="credited in exported cards">
               <Input value={form.creator} onChange={set("creator")} />
             </Field>

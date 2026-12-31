@@ -354,6 +354,11 @@ export function deleteCard(store: FableStore, type: CardType, id: string, source
  * Put rows back as they were before an outside write, or remove ones that write
  * created. Everything written in the same transaction undoes together: undoing a
  * created character also removes the lorebook that came with it.
+ *
+ * Refused when a row was edited after that write: only whole earlier versions are
+ * kept, so putting one back would throw the later edit away. The exception is a
+ * character touched only because their lorebook was deleted: they keep the edit
+ * and just get the link back.
  */
 export function undo(store: FableStore, historyId: number, source: string) {
   const h = store.getHistory(historyId);
@@ -364,8 +369,17 @@ export function undo(store: FableStore, historyId: number, source: string) {
     const upserts: Record<string, Array<{ id: string }>> = {};
     const removals: Record<string, string[]> = {};
     let name = h.rowId;
+    const bookRestored = group.some((g) => g.collection === "lorebooks" && g.data);
     for (const g of group) {
-      const row = g.data ? (JSON.parse(g.data) as Row) : null;
+      let row = g.data ? (JSON.parse(g.data) as Row) : null;
+      const current = store.getRow(g.collection, g.rowId);
+      // History holds the revision before the write; the write itself is the next one
+      if (current && current.rev > h.rev + 1) {
+        if (!(row && g.collection === "characters" && bookRestored)) {
+          throw new CardError(`“${String(current.data.name ?? g.rowId)}” has been edited since that change, and undoing it would lose the edit. Change it back by hand instead.`, 409);
+        }
+        row = { ...current.data, lorebookId: current.data.lorebookId ?? row.lorebookId } as unknown as Row;
+      }
       if (row) (upserts[g.collection] ??= []).push(row); else (removals[g.collection] ??= []).push(g.rowId);
       if (g.id === h.id) name = String(row?.name ?? store.getRow(g.collection, g.rowId)?.data.name ?? g.rowId);
     }

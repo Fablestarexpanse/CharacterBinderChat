@@ -206,3 +206,25 @@ test("an agent can set, clean and clear a character's image look, and a persona'
   assert.deepEqual(s.getRow("personas", p.id).data.image, { tags: "courier jacket" });
   assert.throws(() => updateCard(s, "persona", p.id, { image: "tags" }, "agent"), /must be an object/);
 });
+
+test("undo refuses rather than throw away an edit made since", () => {
+  const s = store();
+  const { id } = createCard(s, "character", ASH, "agent");
+  const tagged = updateCard(s, "character", id, { tags: ["x"] }, "agent");
+  s.patchAppState({ upserts: { characters: [{ ...s.getRow("characters", id).data, description: "Rewritten by hand." }] } });
+  throws(() => undo(s, tagged.historyId, "user"), /edited since/);
+  assert.equal(s.getRow("characters", id).data.description, "Rewritten by hand.");
+});
+
+test("undoing a lorebook's deletion links it again and keeps edits to its character", () => {
+  const s = store();
+  const card = { spec: "chara_card_v2", spec_version: "2.0", data: { ...ASH, character_book: { name: "World", entries: [{ keys: ["k"], content: "c", enabled: true, insertion_order: 1, extensions: {} }] } } };
+  const { id } = createCard(s, "character", card, "agent");
+  const book = s.getRow("characters", id).data.lorebookId;
+  const del = deleteCard(s, "lorebook", book, "agent");
+  s.patchAppState({ upserts: { characters: [{ ...s.getRow("characters", id).data, description: "Rewritten by hand." }] } });
+  undo(s, del.historyId, "user");
+  assert.equal(s.getRow("characters", id).data.description, "Rewritten by hand.");
+  assert.equal(s.getRow("characters", id).data.lorebookId, book);
+  assert.ok(s.getRow("lorebooks", book));
+});

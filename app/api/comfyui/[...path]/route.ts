@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { parseProviderBase } from "@/lib/llm/callers";
-import { badRequest } from "@/lib/api/server";
+import { badRequest, guardPassThrough, passThroughHeaders } from "@/lib/api/server";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +15,8 @@ async function proxy(
   req: NextRequest,
   params: Promise<{ path: string[] }>
 ): Promise<Response> {
+  const denied = guardPassThrough(req);
+  if (denied) return denied;
   const { path } = await params;
 
   // Through the same guard the LLM routes use, rather than a second hand-rolled
@@ -49,10 +51,7 @@ async function proxy(
     downBases.delete(base);
     return new Response(body, {
       status: res.status,
-      headers: {
-        "Content-Type": res.headers.get("Content-Type") ?? "application/octet-stream",
-        "Cache-Control": "no-store",
-      },
+      headers: passThroughHeaders(res.headers.get("Content-Type")),
     });
   } catch (err) {
     // ComfyUI simply not running is reported once per base until it answers

@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { guard, badRequest } from "@/lib/api/server";
+import { guardPassThrough, passThroughHeaders, badRequest } from "@/lib/api/server";
 import { readJsonCapped } from "@/lib/server/assets";
 import { parseProviderBase } from "@/lib/llm/callers";
 
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 const ALLOWED: Record<string, string> = { "v1/models": "GET", "v1/chat/completions": "POST" };
 
 async function proxy(req: NextRequest, params: Promise<{ path: string[] }>): Promise<Response> {
-  const denied = guard(req);
+  const denied = guardPassThrough(req);
   if (denied) return denied;
   const path = (await params).path.join("/");
   if (ALLOWED[path] !== req.method) return Response.json({ ok: false, error: "not an LM Studio call FableChat makes" }, { status: 404 });
@@ -36,7 +36,7 @@ async function proxy(req: NextRequest, params: Promise<{ path: string[] }>): Pro
     });
     return new Response(res.body, {
       status: res.status,
-      headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json", "Cache-Control": "no-store" },
+      headers: passThroughHeaders(res.headers.get("Content-Type")),
     });
   } catch {
     // Not running is the usual reason, and the page asks every few seconds: no log

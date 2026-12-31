@@ -14,6 +14,7 @@ import { Trash2 } from "lucide-react";
 import { Field } from "@/components/ui/field";
 import { ImageLookFields, toLookDraft, fromLookDraft } from "@/components/characters/ImageLookFields";
 import { generatePortrait } from "@/lib/chat/portrait";
+import { changedFields } from "@/lib/store/changedFields";
 import { VoiceFields } from "@/components/characters/VoiceFields";
 import type { CharacterVoice } from "@/lib/media/voice";
 import { ReferencePictures } from "@/components/characters/ReferencePictures";
@@ -33,6 +34,8 @@ function EditorForm({
 
   const [name,        setName]        = useState(editing?.name ?? "");
   const [avatar,      setAvatar]      = useState(editing?.avatar ?? "");
+  // As it was when opened: only what you change is saved over it
+  const [opened]                      = useState(editing);
   const [description, setDescription] = useState(editing?.description ?? "");
   const [initialLook]                 = useState(() => toLookDraft(editing?.image));
   const [look,        setLook]        = useState(initialLook);
@@ -54,7 +57,11 @@ function EditorForm({
       referenceImages: refs.length ? refs : undefined,
       voice:       voice && (voice.sample || voice.demo) ? voice : undefined,
     };
-    if (editing) updatePersona(editing.id, data);
+    if (editing) updatePersona(editing.id, changedFields({
+      ...opened, image: fromLookDraft(initialLook),
+      name: (opened?.name ?? "").trim(), avatar: opened?.avatar?.trim() || undefined, description: (opened?.description ?? "").trim(),
+      referenceImages: opened?.referenceImages?.length ? opened.referenceImages : undefined,
+    } as typeof data, data));
     else addPersona(data);
     onClose();
   };

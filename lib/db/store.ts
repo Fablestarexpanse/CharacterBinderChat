@@ -1149,12 +1149,12 @@ export class FableStore {
   }
 
   /** One app row's JSON and position, or null. `name` is a collection name (characters, chats, …). */
-  getRow(name: string, id: string): { seq: number; data: Record<string, unknown> } | null {
+  getRow(name: string, id: string): { seq: number; rev: number; data: Record<string, unknown> } | null {
     const table = APP_TABLES[name];
     if (!table) throw new Error(`unknown collection "${name}"`);
-    const r = this.db.prepare(`SELECT seq, data FROM ${table} WHERE id = ?`).get(id) as { seq: number; data: string } | undefined;
+    const r = this.db.prepare(`SELECT seq, rev, data FROM ${table} WHERE id = ?`).get(id) as { seq: number; rev: number; data: string } | undefined;
     if (!r) return null;
-    try { return { seq: r.seq, data: JSON.parse(r.data) as Record<string, unknown> }; } catch { return null; }
+    try { return { seq: r.seq, rev: r.rev, data: JSON.parse(r.data) as Record<string, unknown> }; } catch { return null; }
   }
 
   /** Every row of a collection (not chats: those carry messages), in order. */

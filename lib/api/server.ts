@@ -32,6 +32,30 @@ export function guard(req: Request): Response | null {
   );
 }
 
+// ─── Passing on another program's answer ─────────────────────────────────────
+// ComfyUI and LM Studio are reached through this server at an address given in the
+// link, so their answers arrive as if FableChat had written them. A web page passed
+// on that way could run its script here and read every chat. So: only our own pages
+// may ask, only data and media keep their type, and nothing may run.
+
+/** `guard`, and refuse a request another site's page or link started (reads too) */
+export function guardPassThrough(req: Request): Response | null {
+  const site = req.headers.get("sec-fetch-site");
+  return guard(req) ?? (site === "cross-site" || site === "same-site"
+    ? Response.json({ ok: false, error: "Cross-site request refused" }, { status: 403 }) : null);
+}
+
+/** Headers for an answer passed on from an address we do not control */
+export function passThroughHeaders(contentType: string | null): Record<string, string> {
+  const type = contentType ?? "";
+  return {
+    "Content-Type": /^(application\/json|text\/event-stream|(image|video|audio)\/)/i.test(type) ? type : "application/octet-stream",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "default-src 'none'; sandbox",
+  };
+}
+
 // ─── Route error handling ─────────────────────────────────────────────────────
 
 /**
