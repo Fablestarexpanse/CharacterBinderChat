@@ -58,6 +58,26 @@ const NO_MEMORY: CoreMemoryGetResponse = {
   knownFacts: [], episodes: [], insights: [], sharedLanguage: [], feelings: [],
 };
 
+/**
+ * What memory is searched for: the last few lines, oldest first, in at most `max` characters
+ * (it travels in the address). The newest line gets its room first. A line too long for what
+ * is left keeps its beginning and its end, where people put what they are asking.
+ */
+export function searchText(lines: string[], max = 600): string {
+  const kept: string[] = [];
+  let room = max;
+  for (const line of lines.toReversed()) {
+    const chars = [...line.trim()]; // whole characters: half an emoji cannot be put in an address
+    if (!chars.length) continue;
+    if (room < 20) break;
+    const half = Math.floor((room - 3) / 2);
+    const text = chars.length <= room ? chars : [...chars.slice(0, half), " … ", ...chars.slice(-half)];
+    kept.unshift(text.join(""));
+    room -= text.length + 1;
+  }
+  return kept.join(" ");
+}
+
 async function fetchCoreMemory(
   chatId:        string,
   characterId:   string,
@@ -66,8 +86,7 @@ async function fetchCoreMemory(
 ): Promise<CoreMemoryGetResponse> {
   try {
     // Context lets retrieval rank facts by relevance to what's being discussed.
-    // Capped so the query string stays a sane length, from the end: the newest line is what matters.
-    const ctxParam = context ? `&context=${encodeURIComponent(context.slice(-600))}` : "";
+    const ctxParam = context ? `&context=${encodeURIComponent(context)}` : "";
     const data = await getJson<CoreMemoryGetResponse>(
       `/api/chat/core-memory?chatId=${encodeURIComponent(chatId)}&characterId=${encodeURIComponent(characterId)}&name=${encodeURIComponent(characterName)}${ctxParam}`
     );
@@ -184,9 +203,10 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
 
   // ── Fetch Core Memory (Drawer 1) + Drawer 2 known facts ────────────────
   // The last few turns act as the relevance signal for fact retrieval
-  const recentText = seen.slice(-3).map((m) => m.content).join(" ");
+  const recentLines = seen.slice(-3).map((m) => m.content);
+  const recentText = recentLines.join(" ");
   const { coreMemory, knownFacts, episodes, insights, sharedLanguage, feelings } = character
-    ? await fetchCoreMemory(chatId, character.id, character.name, recentText)
+    ? await fetchCoreMemory(chatId, character.id, character.name, searchText(recentLines))
     : NO_MEMORY;
 
   // ── Build message history within the model's token budget ──────────────

@@ -40,11 +40,12 @@ export function liveCore(chatId: string, characterId: string, data: CoreMemory):
   const label = (id: string): string =>
     store.getEntity(chatId, id)?.name ?? (id === "player" ? "the user" : id);
   // Turn about, newest first: listed one side after the other, a character with five
-  // promises of their own never saw one of yours. The prompt picks its seven from these.
+  // promises of their own never saw one of yours. All of them: the prompt picks its seven by
+  // what is being talked about, and an old promise cut here could not come up when named.
   const active_commitments = active.flatMap((_, i) => [
     ...mine.slice(i, i + 1).map((c) => `You promised: ${c.description}`),
     ...theirs.slice(i, i + 1).map((c) => `${label(c.promisorId)} promised: ${c.description}`),
-  ]).slice(0, 20);
+  ]);
 
   return { ...data, relationship_with_user: rel, relationship_note, active_commitments };
 }
@@ -52,11 +53,14 @@ export function liveCore(chatId: string, characterId: string, data: CoreMemory):
 /**
  * Store what liveCore says, for the snapshot a branch starts from. Same version on
  * purpose: counted as an edit, marking a promise would throw away a turn being read.
+ * The newest 20 promises will do here: a snapshot is kept per reply, and no prompt reads this list.
  */
 export function syncToCore(chatId: string, characterId: string): void {
   const store = getStore();
   const existing = store.getCoreMemory(chatId, characterId);
-  if (existing) store.setCoreMemory(chatId, { ...liveCore(chatId, characterId, existing.data), characterId, version: existing.version });
+  if (!existing) return;
+  const now = liveCore(chatId, characterId, existing.data);
+  store.setCoreMemory(chatId, { ...now, active_commitments: now.active_commitments.slice(0, 20), characterId, version: existing.version });
 }
 
 /**

@@ -370,10 +370,10 @@ The limit is the 4B model's judgement, not the wording. A better memory model wo
 
 ## A paper on this memory system (read 31 December 2026)
 
-`Improving_FableChat_Memory.md`, handed in by Ronan. It measured commit `6f3fe60`, before batch 2 of the audit. Read, nothing built from it yet. Its numbers were not re-run here.
+`Improving_FableChat_Memory.md`, handed in by Ronan. It measured commit `6f3fe60`, before batch 2 of the audit. The three findings are fixed, the larger ideas are not started.
 
 - **Your line lost to a reply opening (prefill):** real, fixed as M9 the same day. Still open: with a very small window, optional scenes are not dropped to make room.
-- **The newest question missing from the search:** real, M4 now takes the last 600 characters. The paper scores that 8 of 11, and newest line first with both ends of long text 10 of 11.
-- **An old promise you name cannot be found:** real and open. `liveCore` cuts the list to 20 before `promisesToShow` ranks it, so ranking never sees the rest. Paper: 18 to 30 of 30 when all are ranked. Smallest next step.
+- **The newest question missing from the search:** fixed. `searchText` gives the newest line its room first and keeps both ends of a long one (10 of 11 in the paper, against 8 for the last 600 characters). Something said only in the middle of a very long line is still missed. Cutting by code unit could also split an emoji, which failed the request and left that reply without memory; it cuts whole characters now.
+- **An old promise you name cannot be found:** fixed. `liveCore` cut the list to 20 before `promisesToShow` ranked it. All are ranked now: 18 to 30 of 30 here too (28 open, 3 topics, both sides, 5 ages). Two words must still match, so a promise asked about in other words is still missed.
 - **Worth a trial, larger:** searching the original line as well as the fact; a "keep confidential" mark; hurt described by what caused it; the inspector saying where a memory fell out.
 - **Not worth it now, the paper agrees:** more graph, a search service, more agents.

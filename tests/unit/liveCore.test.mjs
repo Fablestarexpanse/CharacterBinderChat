@@ -64,3 +64,19 @@ test("feelings toward others are told to the one who has them, strongest first",
   s.setStat("others", "elias", "june", "affection", 90); // his, not hers
   assert.deepEqual((await read("others", "june", "June")).feelings, ["Elias: trust low, affection above avg"]);
 });
+
+test("an old promise comes up when it is named, however many were made since", async () => {
+  const { formatCoreMemoryBlock } = await import("../../lib/chat/promptBuilder.ts");
+  const { syncToCore } = await import("../../lib/server/coreMemory.ts");
+  const s = room("old");
+  s.insertCommitment("old", "june", "repair the lighthouse lantern", "player", ["june", "player"]);
+  s.insertCommitment("old", "elias", "paint the ferry cabin", "june", ["elias"]);
+  for (let i = 0; i < 40; i++) s.insertCommitment("old", i % 2 ? "june" : "player", `deliver parcel number ${i}`, "player", []);
+  const june = (await read("old", "june", "June")).coreMemory;
+  const shown = (text) => formatCoreMemoryBlock(june, text).split("\n").filter((l) => l.includes("promised: "));
+  assert.match(shown("Did you ever repair that lantern?")[0], /repair the lighthouse lantern/);
+  assert.equal(shown("Did you ever repair that lantern?").length, 7);
+  assert.doesNotMatch(shown("Who will paint the ferry cabin?").join(), /ferry cabin/, "June never heard that one");
+  syncToCore("old", "june");
+  assert.equal(s.getCoreMemory("old", "june").data.active_commitments.length, 20, "the stored copy stays short");
+});

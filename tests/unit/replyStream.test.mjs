@@ -3,7 +3,7 @@ import { test, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 globalThis.window = { localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
 const { useFableStore: store } = await import("../../lib/store/index.ts");
-const { generateAssistantReply, assemblePrompt, refreshRequest, flushPendingExtraction } = await import("../../lib/chat/generation.ts");
+const { generateAssistantReply, assemblePrompt, refreshRequest, searchText, flushPendingExtraction } = await import("../../lib/chat/generation.ts");
 after(() => flushPendingExtraction()); // or its two-minute timer keeps the run open
 const { parseOpenAIStream } = await import("../../lib/providers/openaiStream.ts");
 const { CutShort, withoutThinking } = await import("../../lib/providers/streamError.ts");
@@ -98,6 +98,22 @@ test("recall is asked with the newest words of a long line", async () => {
   open({ messages: [line("u", "a".repeat(900) + " the lighthouse")] });
   await assemblePrompt("c", "june");
   assert.match(contexts[0], /the lighthouse$/);
+});
+
+test("the search keeps the newest line whole, both ends of a long one, and whole characters", () => {
+  const long = "x".repeat(2000), ask = "Where is the lantern?";
+  for (const [lines, wants] of [
+    [["old", long, ask], [ask]],
+    [["the ferry " + long, "Can you do that?"], ["the ferry", "Can you do that?"]],
+    [[`the lantern ${long} tonight`], ["the lantern", "tonight"]],
+    [["a", "", "b"], ["a b"]],
+  ]) {
+    const s = searchText(lines);
+    assert.ok([...s].length <= 600);
+    for (const w of wants) assert.ok(s.includes(w), w);
+  }
+  assert.ok(encodeURIComponent(searchText(["😀".repeat(900) + "!"])));
+  assert.equal(searchText([]), "");
 });
 
 test("names replace {{char}} and {{user}} in the others' descriptions, the prefill and the memory anchor", async () => {
