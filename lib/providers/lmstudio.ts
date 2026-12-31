@@ -1,7 +1,7 @@
 /**
  * LM Studio provider adapter.
  * LM Studio exposes an OpenAI-compatible endpoint on port 1234 by default;
- * the SSE stream format matches OpenAI exactly.
+ * the SSE stream format matches OpenAI exactly. Reached through /api/lmstudio.
  */
 
 import type { ChatProvider, GenerationParams, MessageRole, ModelInfo } from "@/lib/types";
@@ -18,9 +18,14 @@ export class LMStudioProvider implements ChatProvider {
     this.baseUrl = baseUrl.replace(/\/$/, "");
   }
 
+  /** Through our own server: LM Studio refuses web pages unless its CORS switch is on */
+  private url(path: string) {
+    return `/api/lmstudio/${path}?base=${encodeURIComponent(this.baseUrl)}`;
+  }
+
   async checkConnection(): Promise<boolean> {
     try {
-      const res = await fetch(`${this.baseUrl}/v1/models`, {
+      const res = await fetch(this.url("v1/models"), {
         signal: AbortSignal.timeout(3000),
       });
       return res.ok;
@@ -31,7 +36,7 @@ export class LMStudioProvider implements ChatProvider {
 
   async listModels(): Promise<ModelInfo[]> {
     try {
-      const res = await fetch(`${this.baseUrl}/v1/models`, { signal: AbortSignal.timeout(4000) });
+      const res = await fetch(this.url("v1/models"), { signal: AbortSignal.timeout(4000) });
       if (!res.ok) return [];
       const data = await res.json();
       return (data.data ?? []).map((m: { id: string }) => ({
@@ -58,7 +63,7 @@ export class LMStudioProvider implements ChatProvider {
       ...root,
     };
 
-    const res = await fetch(`${this.baseUrl}/v1/chat/completions`, {
+    const res = await fetch(this.url("v1/chat/completions"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

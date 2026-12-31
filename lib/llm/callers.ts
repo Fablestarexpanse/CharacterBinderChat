@@ -51,7 +51,7 @@ export function callLLM(backend: LlmBackend, prompt: string, opts: { maxTokens?:
     return callOpenAICompat(OPENROUTER_API_BASE, modelId, prompt, apiKey, opts.timeoutMs, opts.maxTokens, opts.signal);
   }
   // Local models can run on the CPU, which is slower than any cloud model
-  return callOpenAICompat(providerBaseUrl, modelId, prompt, apiKey, opts.timeoutMs ?? 180_000, opts.maxTokens, opts.signal);
+  return callOpenAICompat(providerBaseUrl, modelId, prompt, apiKey, opts.timeoutMs ?? 180_000, opts.maxTokens, opts.signal, opts.schema);
 }
 
 /**
@@ -128,10 +128,13 @@ export async function callOpenAICompat(
   timeoutMs = 45_000,
   maxTokens = DEFAULT_MAX_TOKENS,
   signal?:   AbortSignal,
+  /** The JSON shape to hold the answer to; a server that does not know the option is asked again without it */
+  schema?:   object,
 ): Promise<string> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
-  const res = await fetch(`${baseUrl}/v1/chat/completions`, {
+  const limit = withTimeout(timeoutMs, signal);
+  const send = (shape?: object) => fetch(`${baseUrl}/v1/chat/completions`, {
     method:  "POST",
     headers,
     body:    JSON.stringify({
@@ -139,9 +142,12 @@ export async function callOpenAICompat(
       stream:   false,
       max_tokens: maxTokens,
       messages: [{ role: "user", content: prompt }],
+      ...(shape ? { response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema: shape } } } : {}),
     }),
-    signal: withTimeout(timeoutMs, signal),
+    signal: limit,
   });
+  let res = await send(schema);
+  if (schema && res.status === 400) res = await send();
   if (res.status === 401 || res.status === 403) {
     throw new Error(`the provider refused the API key (HTTP ${res.status}): check it in Settings → Chat models`);
   }

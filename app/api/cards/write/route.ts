@@ -21,7 +21,9 @@ export const dynamic = "force-dynamic";
 // Body: { task, idea?, field?, text?, character?: { name, description, … },
 //         writer?: { provider, model }, ollamaBaseUrl?, lmstudioBaseUrl?, utilityModel? }
 
-const TIMEOUT_MS = 180_000;
+// LM Studio loads a model on the first request, and a big one can take minutes; many of
+// its models also think before they answer, which counts toward the length
+const LIMITS = { local: { timeoutMs: 180_000, maxTokens: 3000 }, lmstudio: { timeoutMs: 360_000, maxTokens: 8000 } };
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export async function POST(req: NextRequest) {
@@ -73,10 +75,10 @@ export async function POST(req: NextRequest) {
     try {
       const backend = await writerModel(body);
       model = backend.modelId;
-      raw = await callLLM(backend, prompt, { maxTokens: 3000, timeoutMs: TIMEOUT_MS, signal: req.signal, schema });
+      raw = await callLLM(backend, prompt, { ...(backend.providerType === "lmstudio" ? LIMITS.lmstudio : LIMITS.local), signal: req.signal, schema });
     } catch (e) {
       const slow = e instanceof Error && e.name === "TimeoutError";
-      return Response.json({ ok: false, error: slow ? "The model took longer than three minutes. Try a smaller model." : `The model could not run: ${e instanceof Error ? e.message : String(e)}` }, { status: 502 });
+      return Response.json({ ok: false, error: slow ? "The model took too long and was stopped. Try again (it may have been loading), or pick a smaller one." : `The model could not run: ${e instanceof Error ? e.message : String(e)}` }, { status: 502 });
     }
     const out = finish(parseLLMJson<unknown>(raw.replace(/<think>[\s\S]*?<\/think>/g, ""), null));
     if (!out) return Response.json({ ok: false, error: "The model's answer could not be used. Try again, or pick another model." }, { status: 502 });

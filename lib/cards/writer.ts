@@ -84,7 +84,7 @@ export function cleanDraft(raw: unknown): WrittenFields | null {
 }
 
 // ── The shape asked for ──────────────────────────────────────────────────────
-// Sent to Ollama, which then cannot leave a field out; other services get the shape
+// Sent to Ollama and LM Studio, which then cannot leave a field out; OpenRouter gets the shape
 // from the prompt alone, so everything above still has to cope with a bad answer.
 
 const TEXT = { type: "string" };

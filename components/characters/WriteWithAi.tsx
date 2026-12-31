@@ -56,6 +56,9 @@ function WriterModelPicker() {
           })}
         </select>
       </label>
+      {writer?.model && writer.provider === "lmstudio" && (
+        <p className="text-[11px] text-[var(--muted-fg)]">The first answer takes longer while LM Studio loads the model.</p>
+      )}
       {writer?.model && writer.provider === "openrouter" && (
         <p className="text-[11px] text-[var(--muted-fg)]">Your idea and this character are sent to OpenRouter, and paid models cost credit.</p>
       )}
