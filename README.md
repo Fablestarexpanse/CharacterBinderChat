@@ -165,6 +165,8 @@ the provider names it:
 | Ollama | `name:tag` | `llama3.2:latest` |
 | LM Studio | whatever `/v1/models` reports | `local-model` |
 
+Replies crawling in LM Studio? It may have put part of the model in ordinary memory. In the model's load settings turn **GPU offload** all the way up, if the model fits on your graphics card: one 30B model went from 3 to 45 tokens a second. That can leave no room for ComfyUI at the same time.
+
 Custom IDs are remembered. OpenRouter slugs are listed at [openrouter.ai/models](https://openrouter.ai/models).
 
 ### Letting an AI agent build your characters
