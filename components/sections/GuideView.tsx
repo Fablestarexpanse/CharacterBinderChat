@@ -124,7 +124,7 @@ export function GuideView() {
         </Step>
 
         <Step n={6} title="Pictures, voice, texts and calls" action="Open Media" onGo={settings("media")} wiki="Images-and-Video">
-          <p>All off until you turn them on. <b>Pictures</b> need ComfyUI running on this computer{pictures ? " (found)" : ""}. <b>Voice</b> is set up from Settings, Media (a large download). Characters who <b>text and call you</b> are switched on in Settings, Contact, and then per character. <b>Dice</b> for stories played as a game are in Settings, Game.</p>
+          <p>All off until you turn them on. <b>Pictures</b> need ComfyUI running on this computer{pictures ? " (found)" : ""}. <b>Voice</b> is set up from Settings, Media (a large download). Characters who <b>text and call you</b> are switched on in Settings, Contact, and then per character. <b>Dice</b> and <b>world events</b> for stories played as a game are in Settings, Game.</p>
         </Step>
 
         <Step n={7} title="Keep your stories safe" action="Open Data & backup" onGo={settings("data")} wiki="Settings-and-Backup">

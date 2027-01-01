@@ -30,6 +30,7 @@ import { sendPicture } from "@/lib/chat/userPictures";
 import { hasWhisperMark, parseTextIntent, parseWhispers } from "@/lib/chat/channel";
 import { HOW_TO_ROLL, hasRollMark, rollDice } from "@/lib/chat/dice";
 import { useGameSettings } from "@/lib/store/gameSettings";
+import { dueToEnd, endOf, parseEventCommand, parseEventList, pickEvent, startOf, worldNow } from "@/lib/chat/worldEvents";
 import { askForPhoto, contactSettings } from "@/lib/chat/photos";
 import { isGroupChat, privateTo, textAudience } from "@/lib/chat/attendance";
 import { useUiStore } from "@/lib/store/ui";
@@ -128,6 +129,26 @@ export function ChatInput() {
       if (whisper.aloud) addMessage(activeChatId, { chatId: activeChatId, role: "user", content: whisper.aloud });
       replyToLine(activeChatId, whisper.aloud ? nextSpeaker ?? undefined : whisper.whispers.at(-1)!.to);
       return;
+    }
+    // World events (Settings → Game): "/event a storm rolls in for 6" starts one, "/event end" ends it
+    const lines = chat?.messages ?? [];
+    const event = game.events ? parseEventCommand(userContent) : null;
+    if (event) {
+      const going = worldNow(lines).active;
+      const problem = "error" in event ? event.error : "end" in event && !going.length ? "Nothing is going on to end."
+        : textMode ? "Switch back to talking in person to start or end an event." : null;
+      if (problem) { setPictureError(problem); setInputValue(userContent); return; }
+      if ("start" in event) addMessage(activeChatId, { chatId: activeChatId, ...startOf(event.start) });
+      else for (const e of going) addMessage(activeChatId, { chatId: activeChatId, ...endOf(e) });
+      replyToLine(activeChatId, nextSpeaker ?? undefined);
+      return;
+    }
+    // One that has run its length is ended before this line; else one from the list may begin
+    if (game.events && !textMode) {
+      const due = dueToEnd(lines);
+      for (const e of due) addMessage(activeChatId, { chatId: activeChatId, ...endOf(e) });
+      const begins = due.length ? null : pickEvent(lines, parseEventList(game.eventList), game.eventEvery, Math.random);
+      if (begins) addMessage(activeChatId, { chatId: activeChatId, ...startOf(begins) });
     }
     const people = characters.filter((c) => (inGroup ? chat.memberIds!.includes(c.id) : c.id === chat?.characterId));
     const asText = parseTextIntent(userContent, people);
@@ -512,7 +533,7 @@ export function ChatInput() {
 
       <div className="text-center mt-1.5">
         <span className="text-[10px] text-[var(--muted-fg)]">
-          Shift+Enter for new line · /image to generate{game.dice && " · [roll d20+3 vs 15] for dice"}{inGroup && !textMode && " · [whisper Name: words] for one person"} · FableChat v0.1
+          Shift+Enter for new line · /image to generate{game.dice && " · [roll d20+3 vs 15] for dice"}{game.events && " · /event a storm rolls in for 6"}{inGroup && !textMode && " · [whisper Name: words] for one person"} · FableChat v0.1
         </span>
       </div>
     </div>

@@ -16,7 +16,7 @@ import { ComicPageCard } from "@/components/chat/ComicPageCard";
 import { Attachments } from "@/components/chat/Attachments";
 import { formatTime } from "@/lib/utils";
 import type { Message, MemoryTrace } from "@/lib/types";
-import { Copy, Pencil, RefreshCw, ThumbsUp, ThumbsDown, Check, X, ImagePlus, Brain, GitBranch, Clock, Loader2, Phone, PhoneMissed, PhoneOff, Volume2, Square } from "lucide-react";
+import { Copy, Pencil, RefreshCw, ThumbsUp, ThumbsDown, Check, X, ImagePlus, Brain, GitBranch, Clock, Loader2, Phone, PhoneMissed, PhoneOff, Volume2, Square, CloudLightning } from "lucide-react";
 import { playMessage, spokenText, stopSpeaking } from "@/lib/chat/speech";
 
 interface MessageItemProps {
@@ -113,6 +113,19 @@ export function MessageItem({ message }: MessageItemProps) {
   // Image card message
   if (message.imageJobId) {
     return <ImageCard message={message} />;
+  }
+
+  // Something in the world starting or ending (lib/chat/worldEvents.ts): one centred line
+  if (message.worldEvent) {
+    const e = message.worldEvent;
+    return (
+      <div role="note" className="flex items-center justify-center gap-1.5 py-2 text-[11px] text-[var(--muted-fg)]">
+        <CloudLightning className={`h-3.5 w-3.5 ${e.phase === "start" ? "text-[var(--purple)]" : ""}`} />
+        <span className="font-medium">{e.phase === "start" ? "Now" : "Over"}: {e.text}</span>
+        {e.phase === "start" && e.lasts && <span>· for {e.lasts} {e.lasts === 1 ? "line" : "lines"}</span>}
+        <span>· {formatTime(message.timestamp)}</span>
+      </div>
+    );
   }
 
   // A call starting, ending or being missed: one centred line, like a phone's log

@@ -19,6 +19,7 @@ import { contextSizeFor, fitHistoryToBudget, replyRoom } from "./tokenBudget";
 import { RECALL, recallLines, recalledBlock } from "./recall";
 import { DICE, hasRolled } from "./dice";
 import { useGameSettings } from "@/lib/store/gameSettings";
+import { WORLD, worldNow } from "./worldEvents";
 import { expandMacros } from "@/lib/cards/tavern";
 import { DEFAULT_GENERATION_PARAMS } from "@/lib/providers/params";
 import { LMStudioProvider } from "@/lib/providers/lmstudio";
@@ -302,6 +303,16 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   // A roll made by the app (lib/chat/dice.ts) is final: models otherwise let a confident line succeed
   if (DICE.note && useGameSettings.getState().diceNote && character && hasRolled(seen.findLast((m) => m.role === "user" && !m.error)?.content ?? "")) {
     notes += "\n\n" + renderTemplate(await clientPromptTemplate("chat.dice"), { character_name: character.name, user_label: persona?.name ?? "User" });
+  }
+
+  // World events (lib/chat/worldEvents.ts): read from the lines this character saw
+  const world = WORLD.note && character ? worldNow(seen) : { active: [], over: [] };
+  if (world.active.length) {
+    notes += "\n\n" + renderTemplate(await clientPromptTemplate("chat.event-now"), { character_name: character!.name,
+      events: world.active.map((e) => `- ${e.text} (${e.since === 0 ? "it has just begun" : "still going on"})`).join("\n") });
+  }
+  if (world.over.length) {
+    notes += "\n\n" + renderTemplate(await clientPromptTemplate("chat.event-over"), { character_name: character!.name, events: world.over.map((e) => `- ${e.text}`).join("\n") });
   }
 
   const worn = wornOut(seen.filter((m) => m.role === "assistant" && !m.error && (!m.characterId || m.characterId === character?.id)).map((m) => m.content));

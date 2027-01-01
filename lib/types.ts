@@ -149,6 +149,8 @@ export interface Message {
   channel?: MessageChannel;
   /** This message records a phone call starting, ending or being missed (its content is empty) */
   callEvent?: CallEvent;
+  /** This line starts or ends something happening in the world (lib/chat/worldEvents.ts); its content says so in words */
+  worldEvent?: import("@/lib/chat/worldEvents").WorldEventMark;
   /** Sent by the character on their own: what prompted it (shown under the message) */
   outreach?: { trigger: string; reason: string };
   attachments?: Attachment[];

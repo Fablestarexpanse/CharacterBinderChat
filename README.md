@@ -77,6 +77,7 @@ npm run dev
 | Area | What it does |
 |------|-------------|
 | **Chat** | Streaming from Ollama, LM Studio or OpenRouter. Stop mid-reply, regenerate, retry after a failure; rename, delete, or clear (which also forgets what was remembered from those lines). |
+| **World events** (optional) | Off until you turn it on in Settings → Game. `/event a storm rolls in for 6` starts something that lasts six of your lines; the app says when it is over, so the model neither forgets it nor keeps it going for ever. A list of your own can start by itself now and then. |
 | **Start here** | A first-time guide that opens by itself once and stays in the sidebar: what to set up (chat model, memory model, who you are), whether each is ready on your computer, a button to the right place, and what every part of the app is for. |
 | **Dice** (optional) | Off until you turn it on in Settings → Game. Write `[roll d20+3 vs 15]` in a line (or `/roll d20 …`) and the app rolls before it is sent: the line goes out as `[rolled d20+3 vs 15: 9 + 3 = 12, fails]`. The number is never the model's to choose; it only tells what happens. |
 | **Library** | One screen for every card: characters, personas, lorebooks and scenarios in tabs, with search, sort, tag filter and multi-select. Export a selection or the whole library as one .zip that imports back; bulk delete warns which chats are affected. Editors ask before discarding unsaved changes. |
@@ -282,7 +283,8 @@ FableChat does not yet (bringing chats over, memory across chats, story packages
 - [ ] Story recall: old lines shown to the model again word for word once they have left its view. Built and measured
       (45 of 52 lost details reach the model, against 28), switched off until ordinary play with it has been checked
 - [ ] Passing states that end (a storm, a mood, what somebody is wearing)
-- [ ] World events and a narrator, after dice
+- [ ] A narrator who moves the scene along
+- [x] World events that start and end (optional)
 - [x] Dice rolled by the app, narrated by the model
 - [x] Clear chat also forgets what was remembered from it
 - [x] A yardstick for long stories: four 60-exchange test stories that say how far each old detail gets (stored, in

@@ -5,6 +5,7 @@ import { addDemoStory } from "@/lib/demo";
 import { useRef, useState } from "react";
 import { useFableStore, DEFAULT_UTILITY_MODEL } from "@/lib/store";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardBody } from "@/components/ui/card";
 import { OllamaProvider } from "@/lib/providers/ollama";
@@ -412,6 +413,7 @@ function GameCard() {
   const g = useGameSettings();
   const tick = "mt-0.5 h-4 w-4 accent-[var(--purple)] cursor-pointer";
   return (
+    <>
     <Card>
       <CardHeader>
         <div className="font-semibold text-sm">Dice</div>
@@ -444,9 +446,39 @@ function GameCard() {
             </span>
           </span>
         </label>
-        <div className="text-[11px] text-[var(--muted-fg)]">A game master (world events and a narrator) will get its switches here when it is built.</div>
       </CardBody>
     </Card>
+    <Card>
+      <CardHeader>
+        <div className="font-semibold text-sm">World events</div>
+        <div className="text-xs text-[var(--muted-fg)]">Things that happen around the story and then stop: a storm, a market day, a power cut. The app starts and ends them, so the model neither forgets one nor keeps it going for ever. Saved in this browser only.</div>
+      </CardHeader>
+      <CardBody className="space-y-4">
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" className={tick} checked={g.events} onChange={(e) => g.set({ events: e.target.checked })} />
+          <span>
+            <span className="block text-xs font-medium text-[var(--foreground)]">World events</span>
+            <span className="block text-[11px] text-[var(--muted-fg)] mt-0.5">
+              Send <code>/event a storm rolls in for 6</code> to start one that lasts six of your lines, or leave out <code>for 6</code> and end it yourself with <code>/event end</code>.
+              It shows in the chat as a line of its own, the character is told it is going on, and told once when it is over. Off by default.
+            </span>
+          </span>
+        </label>
+        <div className={`space-y-1.5 ${g.events ? "" : "opacity-50"}`}>
+          <div className="text-xs font-medium text-[var(--foreground)]">Things that may start by themselves</div>
+          <Textarea disabled={!g.events} rows={4} value={g.eventList} onChange={(e) => g.set({ eventList: e.target.value })}
+            placeholder={"One a line, with how many of your lines it lasts:\na storm rolls in off the harbour | 6\nthe power goes out | 4"} className="text-xs" />
+          <label className="flex items-center gap-2 text-xs">
+            <span>About one every</span>
+            <Input type="number" min={0} max={500} disabled={!g.events} value={g.eventEvery} className="h-7 w-20 text-xs"
+              onChange={(e) => g.set({ eventEvery: Math.max(0, Math.min(500, Math.round(Number(e.target.value) || 0))) })} />
+            <span>of your lines (0: never by itself). Only when nothing else is going on.</span>
+          </label>
+        </div>
+        <div className="text-[11px] text-[var(--muted-fg)]">A narrator who moves the scene along will get its switch here when it is built.</div>
+      </CardBody>
+    </Card>
+    </>
   );
 }
 

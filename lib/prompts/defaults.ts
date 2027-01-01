@@ -28,6 +28,8 @@ export type PromptId =
   | "chat.call-outreach"
   | "chat.missed-scene"
   | "chat.dice"
+  | "chat.event-now"
+  | "chat.event-over"
   | "image.photo"
   | "image.describe"
   | "image.look-from-text"
@@ -145,6 +147,26 @@ export const PROMPTS: readonly PromptDef[] = [
     template: `[Dice]
 {{user_label}}'s last line holds a dice result in square brackets, like [rolled d20+3 vs 15: 9 + 3 = 12, fails]. The game rolled it and it is final. "fails" means what {{user_label}} tried does not work, however it was written. "succeeds" means it works. With neither word, a high number went well and a low one badly. Write what happens next as {{character_name}} sees it. Keep dice, numbers and rolls out of the story, and do not roll again.`,
     variables: [characterNameVar, userLabelVar],
+  },
+  {
+    id: "chat.event-now",
+    title: "Something is happening in the world",
+    group: "Chat",
+    usedFor: "Added to the chat prompt while a world event is going on (Settings, Game: started with /event or by itself), so it is noticed when it begins and not forgotten or ended by the model.",
+    template: `[Happening now]
+{{events}}
+This is going on around {{character_name}} right now, whether or not anyone mentions it. Something that has just begun is noticed in this reply. Something still going on stays in the background and shows now and then. Do not end it or settle it: the game says when it is over.`,
+    variables: [{ name: "events", description: "What is going on, one to a line, each marked as just begun or still going on.", required: true, sample: "- a storm rolls in off the harbour (it has just begun)" }, characterNameVar],
+  },
+  {
+    id: "chat.event-over",
+    title: "Something in the world is over",
+    group: "Chat",
+    usedFor: "Added to the chat prompt for two lines after a world event ends, so the story stops being written as if it were still going on.",
+    template: `[No longer happening]
+{{events}}
+This is over and {{character_name}} knows it. Write the scene without it from here on. What it left behind may still show (wet streets after rain), but it is not going on.`,
+    variables: [{ name: "events", description: "What has just ended, one to a line.", required: true, sample: "- a storm rolls in off the harbour" }, characterNameVar],
   },
   {
     id: "chat.photo-offer",
