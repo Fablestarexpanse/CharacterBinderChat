@@ -74,7 +74,7 @@ export function DropImport() {
             <FileDown className="h-8 w-8 text-[var(--purple-fg)] mx-auto mb-3" />
             <div className="text-sm font-semibold text-[var(--foreground)]">Drop cards to import</div>
             <div className="text-xs text-[var(--muted-fg)] mt-1">
-              CharacterBinder PNGs or JSON — characters, lorebooks, personas, scenarios
+              Cards (PNG or JSON), archives, and chats or presets from SillyTavern
             </div>
           </div>
         </div>

@@ -78,6 +78,7 @@ npm run dev
 |------|-------------|
 | **Chat** | Streaming from Ollama, LM Studio or OpenRouter. Stop mid-reply, regenerate, retry after a failure; rename, delete, or clear (which also forgets what was remembered from those lines). |
 | **World events** (optional) | Off until you turn it on in Settings → Game. `/event a storm rolls in for 6` starts something that lasts six of your lines; the app says when it is over, so the model neither forgets it nor keeps it going for ever. A list of your own can start by itself now and then. |
+| **Bring chats and presets over** | Drop a SillyTavern chat (`.jsonl`) or preset (`.json`), or a chat exported from FableChat, anywhere in the window. The chat opens with a character already in your Library; **Read this chat into memory** in the side panel then gives it the memory it would have had if you had played it here. A preset brings the settings FableChat also has and lists the rest. |
 | **Memory across chats** (by link) | Memory belongs to one chat. In the side panel's Memory tab you can tick other chats with the same character, and they then remember a little of those here, marked as another conversation. Nothing is copied; untick and it is gone. |
 | **Narrator** (optional) | Off until you turn it on in Settings → Game. `/narrate` writes what happens next in the world, `/narrate the ferry arrives` says what; it can also tell a world event as it begins or speak by itself every so many lines. It is nobody in the story, reads only what was said aloud, and never writes for you. |
 | **Start here** | A first-time guide that opens by itself once and stays in the sidebar: what to set up (chat model, memory model, who you are), whether each is ready on your computer, a button to the right place, and what every part of the app is for. |
@@ -278,7 +279,7 @@ Everything above works end to end. Each character's image look (tags, avoid, LoR
 
 The engine work is logged, with every measurement, in [`docs/cognition-plan.md`](docs/cognition-plan.md), and the
 whole engine is drawn in [`docs/engine-map.html`](docs/engine-map.html). Plans for what other roleplay apps have and
-FableChat does not yet (bringing chats over, story packages, a model for each character) are in
+FableChat does not yet (story packages, chapters, a model for each character, journals) are in
 [`docs/plan-missing-features.md`](docs/plan-missing-features.md). The older list is
 [`docs/plan-2026-11.md`](docs/plan-2026-11.md). Next up:
 

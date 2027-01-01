@@ -870,6 +870,60 @@ export function refreshRequest(chat: Chat, character: Character): MemoryTaskRequ
     ? { memberIds: members, personaId: lines.findLast((m) => m.attendance)?.attendance?.personaId ?? useFableStore.getState().activePersonaId } : undefined);
 }
 
+/** How many replies one reading of an imported chat covers. 1 reads it exactly as live play does. */
+export const READ = { every: 1 };
+let reading: AbortController | null = null;
+export const stopReadingMemory = (): void => reading?.abort();
+
+/**
+ * Read an imported chat into memory: the same settle request a live reply sends, for each
+ * reply in order, oldest first. Where it got to is kept on the chat (`imported.readUpTo`),
+ * so it can be stopped and carried on later. Progress is in the ui store (`memoryReading`).
+ */
+export async function readChatIntoMemory(chatId: string): Promise<void> {
+  const ui = useUiStore.getState(), find = () => useFableStore.getState().chats.find((c) => c.id === chatId);
+  const first = find();
+  if (!first?.imported || reading) return;
+  const replies = first.messages.filter((m) => settledWindow(first, m.id));
+  const from = replies.findIndex((m) => m.id === first.imported!.readUpTo) + 1;
+  // Every Nth reply, and always the last: a turn reads every line since the turn before it
+  const todo = replies.slice(from).filter((_, i, a) => (i + 1) % READ.every === 0 || i === a.length - 1);
+  const total = replies.length, at = (id: string) => replies.findIndex((m) => m.id === id) + 1;
+  const controller = reading = new AbortController();
+  const say = (done: number, running: boolean, error?: string) => ui.setMemoryReading({ chatId, done, total, running, ...(error ? { error } : {}) });
+  say(from, true);
+  extractionsInFlight++; useFableStore.getState().setIsExtracting(true);
+  try {
+    for (const reply of todo) {
+      const chat = find(), batch = chat && settledWindow(chat, reply.id);
+      const character = useFableStore.getState().characters.find((c) => c.id === (reply.characterId ?? chat?.characterId));
+      if (!chat || !batch || !character) throw new Error("the chat or its character changed while it was being read.");
+      const body = JSON.stringify({ ...memoryRequest(chat, character, batch.messages, batch.roster), source: {
+        messageId: reply.id, exchanges: batch.exchanges, personaId: batch.roster?.personaId,
+        lines: batch.messages.map((m) => [m.id, m.characterId ?? null, m.channel ?? "scene"]) } satisfies { source: MemorySource }["source"] });
+      // A chat just imported may not have reached the server yet: the server waits a little, then we ask again
+      for (let tries = 0; ; tries++) {
+        try { await getJson("/api/drawer/settle", { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: controller.signal }); break; }
+        catch (err) {
+          if (controller.signal.aborted || tries >= 3 || !/not synced|Stale/i.test(String(err))) throw err;
+          await new Promise((r) => setTimeout(r, 3000));
+        }
+      }
+      useFableStore.getState().markMemoryRead(chatId, reply.id);
+      useFableStore.getState().bumpExtraction();
+      say(at(reply.id), true);
+    }
+    say(total, false);
+  } catch (err) {
+    const done = at(find()?.imported?.readUpTo ?? "");
+    say(done, false, controller.signal.aborted ? undefined : err instanceof Error ? err.message : String(err));
+  } finally {
+    reading = null;
+    extractionsInFlight--;
+    if (extractionsInFlight === 0) useFableStore.getState().setIsExtracting(false);
+  }
+}
+
 function runExtraction(chatId: string, speakerId: string | undefined, messageId: string, edited = false): void {
   // Read current store state directly rather than a stale snapshot — the
   // assistant's completed reply is only present in the live store state.

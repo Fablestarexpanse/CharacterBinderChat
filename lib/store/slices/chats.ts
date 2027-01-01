@@ -41,6 +41,10 @@ export interface ChatsSlice {
   setChatChimeIn: (chatId: string, on: boolean) => void;
   /** The other chats this one reads memory from (lib/chat/linkedChats.ts) */
   setChatLinks: (chatId: string, ids: string[]) => void;
+  /** Add a chat read from a file and open it */
+  addImportedChat: (chat: Chat) => void;
+  /** Memory has read an imported chat up to this reply */
+  markMemoryRead: (chatId: string, messageId: string) => void;
   /** Change one attachment on a message (status, url, prompt…); adds it if new */
   setAttachment: (chatId: string, messageId: string, attachment: Attachment) => void;
   /** Drop an attachment; a message left with nothing at all is removed too */
@@ -137,7 +141,7 @@ function fillGreeting(
 }
 
 /** The model a new chat starts on: the default chosen in Settings → Chat models, if any */
-function defaultModelFor(state: FableStore): Pick<Chat, "providerId" | "modelId"> {
+export function defaultModelFor(state: FableStore): Pick<Chat, "providerId" | "modelId"> {
   const m = state.providerSettings.openrouter.defaultModel?.trim();
   return m ? { providerId: "openrouter", modelId: m } : {};
 }
@@ -271,6 +275,9 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
     set((state) => patchChat(state, chatId, (c) => ({ ...c, readAloud: on || undefined }))),
   setChatChimeIn: (chatId, on) =>
     set((state) => patchChat(state, chatId, (c) => ({ ...c, chimeIn: on || undefined }))),
+  addImportedChat: (chat) => set((state) => ({ chats: [chat, ...state.chats], activeChatId: chat.id })),
+  markMemoryRead: (chatId, messageId) =>
+    set((state) => patchChat(state, chatId, (c) => (c.imported ? { ...c, imported: { ...c.imported, readUpTo: messageId } } : c))),
   setChatLinks: (chatId, ids) =>
     set((state) => patchChat(state, chatId, (c) => ({ ...c, linkedChatIds: ids.length ? ids : undefined }))),
 

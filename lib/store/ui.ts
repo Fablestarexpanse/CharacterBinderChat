@@ -105,6 +105,9 @@ interface UiStore {
   // Voice
   /** The reply being spoken: its audio is being made, or it is playing (lib/chat/speech.ts) */
   speaking: { messageId: string; phase: "making" | "playing" } | null;
+  /** An imported chat being read into memory (readChatIntoMemory): how far, and why it stopped */
+  memoryReading: { chatId: string; done: number; total: number; running: boolean; error?: string } | null;
+  setMemoryReading: (v: { chatId: string; done: number; total: number; running: boolean; error?: string } | null) => void;
   setSpeaking: (s: { messageId: string; phase: "making" | "playing" } | null) => void;
 
   // Composer
@@ -166,6 +169,8 @@ export const useUiStore = create<UiStore>()((set) => ({
   dismissRemoteNotice: (key) => set((s) => ({ remoteNotices: s.remoteNotices.filter((n) => n.key !== key) })),
 
   speaking: null,
+  memoryReading: null,
+  setMemoryReading: (memoryReading) => set({ memoryReading }),
   setSpeaking: (speaking) => set({ speaking }),
 
   sendingPicture: false,

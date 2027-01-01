@@ -31,6 +31,8 @@ Story recall's overnight check and the expiry trial stay ahead of all of these.
 3. Read a SillyTavern preset for the settings we also have (temperature, limits, the main instructions). Anything we have no place for is listed to the user as left out, never silently dropped.
 4. After a chat is imported, offer **Read this chat into memory**: the existing settle queue, run over the old lines in batches, with a progress bar and a stop button. Without it an imported chat has no memory at all.
 
+**Status, 1 Jan 2027: built**, all four steps, with these limits: a SillyTavern group chat is refused; our own export comes back as text only (no pictures, and its memory is rebuilt by reading, not restored); a chat whose character is not in the Library is refused with what to do, not asked about. Results in the last entry of `cognition-plan.md`.
+
 **Test.** Export one of our chats to `.jsonl`, import it, compare line by line. A real SillyTavern chat file and preset written by hand as fixtures. For step 4, count facts against the same story played live.
 
 **Risks.** Files from outside are untrusted: keep the size and count caps the archive importer has. Reading a 4,000-message chat into memory takes hours on the small model, so it must be resumable.

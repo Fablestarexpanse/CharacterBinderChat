@@ -15,6 +15,9 @@ import { imageToAvatar } from "@/lib/chat/assets";
 import { useUiStore } from "@/lib/store/ui";
 import { importBook, linkOrImportBook } from "./storeWrites";
 import { importArchive } from "./archive";
+import { CHAT_CAPS, byName, chatFromFable, chatFromSillyTavern, isFableChat, isSillyTavernChat, isSillyTavernPreset, parseSillyTavernChat, presetFromSillyTavern } from "./chatFile";
+import { defaultModelFor } from "@/lib/store/slices/chats";
+import type { Chat } from "@/lib/types";
 import { isZip } from "@/lib/cards/zip";
 import { isBlankArt, readTextChunk } from "@/lib/cards/png";
 import { BUNDLE_KEY, base64ToBytes, cleanBundle, type BundleImage, type CardBundle } from "@/lib/cards/bundle";
@@ -23,7 +26,7 @@ export interface ImportResult {
   file: string;
   ok: boolean;
   message: string;
-  /** A whole-collection import: the message is a summary, not one card's outcome */
+  /** The message is a summary worth showing even on success: a whole collection, a chat, a preset */
   archive?: boolean;
 }
 
@@ -38,6 +41,9 @@ export async function importCardFiles(files: File[]): Promise<ImportResult[]> {
         results.push(await importArchive(file));
         continue;
       }
+      // A chat or a preset from another app (lib/import/chatFile.ts)
+      const other = await importChatOrPreset(file);
+      if (other) { results.push(other); continue; }
       const card = await decodeFile(file);
       if (!card) {
         results.push({ file: file.name, ok: false, message: "not a PNG card, JSON file or CharacterBinder archive (.zip)." });
@@ -54,6 +60,43 @@ export async function importCardFiles(files: File[]): Promise<ImportResult[]> {
     }
   }
   return results;
+}
+
+/** A SillyTavern chat, FableChat's own chat export, or a SillyTavern preset; null for anything else. */
+async function importChatOrPreset(file: File): Promise<ImportResult | null> {
+  if (!/\.jsonl?$/i.test(file.name) && file.type !== "application/json") return null;
+  if (file.size > CHAT_CAPS.bytes) return /\.jsonl$/i.test(file.name) ? { file: file.name, ok: false, message: "not imported: the file is larger than 30 MB." } : null;
+  const content = await file.text(), store = useFableStore.getState();
+  const model = defaultModelFor(store);
+  const done = (chat: Chat, skipped: number): ImportResult => {
+    store.addImportedChat(chat);
+    useUiStore.getState().setActiveSection("chats");
+    return { file: file.name, ok: true, archive: true, message: `chat imported: ${chat.messages.length} lines${skipped ? `, ${skipped} left out (pictures, calls, system notes or unreadable)` : ""}. ` +
+      "It has no memory yet: open the side panel's Memory tab and press Read this chat into memory." };
+  };
+  if (isSillyTavernChat(content)) {
+    const parsed = parseSillyTavernChat(content);
+    if ("error" in parsed) return { file: file.name, ok: false, message: `chat not imported: ${parsed.error}` };
+    const who = byName(parsed.characterName, store.characters);
+    if (!who) return { file: file.name, ok: false, message: `chat not imported: ${parsed.characterName} is not in your Library (or the name is there twice). Import and save the character first, then drop the chat again.` };
+    return done(chatFromSillyTavern(parsed, who.id, model), parsed.skipped);
+  }
+  if (/\.jsonl$/i.test(file.name)) return { file: file.name, ok: false, message: "not a SillyTavern chat file." };
+  let json: unknown;
+  try { json = JSON.parse(content); } catch { return null; }
+  if (isFableChat(json)) {
+    const read = chatFromFable(json, store.characters, model);
+    return "error" in read ? { file: file.name, ok: false, message: `chat not imported: ${read.error}` } : done(read.chat, read.skipped);
+  }
+  if (isSillyTavernPreset(json)) {
+    const { preset, leftOut } = presetFromSillyTavern(json, file.name);
+    const id = store.addPreset(preset.name);
+    useFableStore.getState().updatePreset(id, preset);
+    const set = Object.keys(preset.params).length + (preset.customPrompt ? 1 : 0) + (preset.prefill ? 1 : 0);
+    return { file: file.name, ok: true, archive: true, message: `preset "${preset.name}" imported: ${set} setting${set === 1 ? "" : "s"} FableChat also has. ` +
+      (leftOut.length ? `Left out, because there is no place for them here: ${leftOut.slice(0, 12).join(", ")}${leftOut.length > 12 ? ` and ${leftOut.length - 12} more` : ""}.` : "Nothing was left out.") };
+  }
+  return null;
 }
 
 async function decodeFile(file: File): Promise<ImportedCard | null> {

@@ -13,6 +13,9 @@ import { saveBlob } from "@/lib/utils";
 import { getJson } from "@/lib/api/client";
 import { Section } from "./Section";
 import { linkable } from "@/lib/chat/linkedChats";
+import { readChatIntoMemory, stopReadingMemory } from "@/lib/chat/generation";
+import { settledWindow } from "@/lib/chat/attendance";
+import { useUiStore } from "@/lib/store/ui";
 
 type MemorySubTab = "facts" | "relationships" | "promises" | "entities";
 
@@ -40,6 +43,7 @@ export function MemoryTab() {
 
   return (
     <div className="p-4 space-y-4">
+      <ReadIntoMemory />
       <LinkedChats />
 
       {/* Knowledge graph section */}
@@ -158,5 +162,32 @@ function LinkedChats() {
         </label>
       ))}
     </Section>
+  );
+}
+
+/** An imported chat has no memory until it is read (readChatIntoMemory). Shown until it has all been read. */
+function ReadIntoMemory() {
+  const { chats, activeChatId } = useFableStore();
+  const state = useUiStore((s) => s.memoryReading);
+  const chat = chats.find((c) => c.id === activeChatId);
+  if (!chat?.imported) return null;
+  const replies = chat.messages.filter((m) => settledWindow(chat, m.id));
+  const done = replies.findIndex((m) => m.id === chat.imported!.readUpTo) + 1;
+  const mine = state?.chatId === chat.id ? state : null, busy = !!state?.running;
+  if (!replies.length || (done >= replies.length && !mine?.error)) return null;
+  return (
+    <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 space-y-2">
+      <div className="text-[11px] font-semibold text-[var(--foreground)]">This chat was imported</div>
+      <div className="text-[10px] text-[var(--muted-fg)]">
+        Memory has read {done} of its {replies.length} replies. Reading goes through the chat from the start on your memory model, about as fast as playing it would have been, so a long chat takes a while. You can stop and carry on later; keep this tab open while it runs.
+      </div>
+      <div className="h-1.5 rounded bg-[var(--muted)] overflow-hidden"><div className="h-full bg-[var(--purple)]" style={{ width: `${(done / replies.length) * 100}%` }} /></div>
+      {mine?.error && <div className="text-[10px] text-red-600">Stopped: {mine.error}</div>}
+      {mine?.running
+        ? <Button size="sm" variant="outline" className="w-full text-xs" onClick={stopReadingMemory}>Stop</Button>
+        : <Button size="sm" className="w-full text-xs" disabled={busy} onClick={() => void readChatIntoMemory(chat.id)}>
+            {done ? "Carry on reading into memory" : "Read this chat into memory"}
+          </Button>}
+    </div>
   );
 }

@@ -211,7 +211,7 @@ export function LibraryView() {
             <p className="text-sm text-[var(--muted-fg)] mt-1">{plural(total, "card")} — characters, personas, lorebooks and scenarios</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()} title="Import PNG/JSON cards or a CharacterBinder/FableChat archive (.zip)">
+            <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()} title="Import PNG/JSON cards, a CharacterBinder/FableChat archive (.zip), a SillyTavern chat (.jsonl) or preset (.json), or a chat exported from FableChat">
               <Upload className="h-3.5 w-3.5 mr-1" />Import
             </Button>
             <Button variant="outline" size="sm" onClick={() => exportSelection("all")} disabled={total === 0} title="Every card as one .zip archive">
@@ -221,7 +221,7 @@ export function LibraryView() {
               <Plus className="h-3.5 w-3.5 mr-1" />New {tabLabel.slice(0, -1).toLowerCase()}
             </Button>
           </div>
-          <input ref={fileRef} type="file" multiple accept=".json,.png,.zip,application/json,image/png,application/zip" className="hidden" onChange={handleImport} />
+          <input ref={fileRef} type="file" multiple accept=".json,.jsonl,.png,.zip,application/json,image/png,application/zip" className="hidden" onChange={handleImport} />
         </div>
 
         {/* Tabs */}
