@@ -18,6 +18,7 @@ import { resolveGeneration } from "./settings";
 import { contextSizeFor, fitHistoryToBudget, replyRoom } from "./tokenBudget";
 import { RECALL, recallLines, recalledBlock } from "./recall";
 import { DICE, hasRolled } from "./dice";
+import { useGameSettings } from "@/lib/store/gameSettings";
 import { expandMacros } from "@/lib/cards/tavern";
 import { DEFAULT_GENERATION_PARAMS } from "@/lib/providers/params";
 import { LMStudioProvider } from "@/lib/providers/lmstudio";
@@ -299,7 +300,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   }
 
   // A roll made by the app (lib/chat/dice.ts) is final: models otherwise let a confident line succeed
-  if (DICE.note && character && hasRolled(seen.findLast((m) => m.role === "user" && !m.error)?.content ?? "")) {
+  if (DICE.note && useGameSettings.getState().diceNote && character && hasRolled(seen.findLast((m) => m.role === "user" && !m.error)?.content ?? "")) {
     notes += "\n\n" + renderTemplate(await clientPromptTemplate("chat.dice"), { character_name: character.name, user_label: persona?.name ?? "User" });
   }
 

@@ -15,6 +15,15 @@ export function memoryReady(st: BackgroundStatus, utility?: string): boolean {
   return (st.ollama.running && [st.settings.ollamaModel, st.memoryModel.id, utility].some(has)) || st.builtin.installed;
 }
 
+/**
+ * Have you sent a line of your own? The demo chats come with lines already in them,
+ * all dated within the half hour after the chat's own start, so those do not count.
+ */
+export function hasChatted(chats: Array<{ id: string; createdAt: string; messages: Array<{ role: string; timestamp: string }> }>): boolean {
+  return chats.some((c) => c.messages.some((m) => m.role === "user" &&
+    (!c.id.startsWith("demo-") || Date.parse(m.timestamp) > Date.parse(c.createdAt) + 32 * 60_000)));
+}
+
 const SEEN = "fable-guide-seen";
 
 /** True once per browser: the guide opens by itself the first time and never again. */

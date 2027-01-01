@@ -25,6 +25,7 @@ import { BackgroundModelCard } from "@/components/settings/BackgroundModelCard";
 import { OpenRouterDefaultModel } from "@/components/settings/OpenRouterDefaultModel";
 import { ContactCard } from "@/components/settings/ContactCard";
 import { useUiStore, SETTINGS_TABS, type SettingsTab } from "@/lib/store/ui";
+import { useGameSettings, DICE_SIDES } from "@/lib/store/gameSettings";
 
 // ─── Per-provider test state ──────────────────────────────────────────────────
 
@@ -406,6 +407,49 @@ function SettingsTabs({ tab, onTab }: { tab: SettingsTab; onTab: (t: SettingsTab
   );
 }
 
+/** Game options: dice now, the game master when it is built. All off until switched on. */
+function GameCard() {
+  const g = useGameSettings();
+  const tick = "mt-0.5 h-4 w-4 accent-[var(--purple)] cursor-pointer";
+  return (
+    <Card>
+      <CardHeader>
+        <div className="font-semibold text-sm">Dice</div>
+        <div className="text-xs text-[var(--muted-fg)]">For stories played as a game. The app rolls, so the model never picks the number; it only tells what happens. Saved in this browser only.</div>
+      </CardHeader>
+      <CardBody className="space-y-4">
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" className={tick} checked={g.dice} onChange={(e) => g.set({ dice: e.target.checked })} />
+          <span>
+            <span className="block text-xs font-medium text-[var(--foreground)]">Roll dice in my lines</span>
+            <span className="block text-[11px] text-[var(--muted-fg)] mt-0.5">
+              Write <code>[roll]</code>, <code>[roll 2d6+1]</code> or <code>[roll d20+3 vs 15]</code> in a line, or start it with <code>/roll</code>.
+              It is rolled as you send and the line goes out with the result, like <code>[rolled d20+3 vs 15: 9 + 3 = 12, fails]</code>. Off by default: with it off, such a line is sent as written.
+            </span>
+          </span>
+        </label>
+        <label className={`flex items-center gap-3 text-xs ${g.dice ? "" : "opacity-50"}`}>
+          <span className="font-medium text-[var(--foreground)]">Die for a plain [roll]</span>
+          <select disabled={!g.dice} value={g.defaultDie} onChange={(e) => g.set({ defaultDie: Number(e.target.value) })}
+            className="h-7 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 text-xs">
+            {DICE_SIDES.map((n) => <option key={n} value={n}>d{n}</option>)}
+          </select>
+        </label>
+        <label className={`flex items-start gap-3 cursor-pointer ${g.dice ? "" : "opacity-50"}`}>
+          <input type="checkbox" className={tick} disabled={!g.dice} checked={g.diceNote} onChange={(e) => g.set({ diceNote: e.target.checked })} />
+          <span>
+            <span className="block text-xs font-medium text-[var(--foreground)]">Tell the model the result is final</span>
+            <span className="block text-[11px] text-[var(--muted-fg)] mt-0.5">
+              Adds a short instruction on turns with a roll (editable under Prompts, &quot;A dice roll in your line&quot;). Large models mostly obey the result without it.
+            </span>
+          </span>
+        </label>
+        <div className="text-[11px] text-[var(--muted-fg)]">A game master (world events and a narrator) will get its switches here when it is built.</div>
+      </CardBody>
+    </Card>
+  );
+}
+
 function Panel({ id, tab, children }: { id: SettingsTab; tab: SettingsTab; children: React.ReactNode }) {
   return (
     <div role="tabpanel" id={`settings-panel-${id}`} aria-labelledby={`settings-tab-${id}`} hidden={tab !== id} className="space-y-6">
@@ -503,6 +547,8 @@ export function SettingsView() {
         <Panel id="memory" tab={tab}><BackgroundModelCard /><MemoryCard /></Panel>
 
         <Panel id="contact" tab={tab}><ContactCard /></Panel>
+
+        <Panel id="game" tab={tab}><GameCard /></Panel>
 
         <Panel id="prompts" tab={tab}><PromptsCard /></Panel>
 

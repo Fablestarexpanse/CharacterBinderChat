@@ -116,6 +116,8 @@ Story recall's overnight check and the expiry trial stay ahead of all of these.
 
 **Status, 1 Jan 2027.** Piece 1 is built (`lib/chat/dice.ts`, results in `cognition-plan.md`, last entry). Pieces 2 and 3 are not started; 2 waits for the expiry trial.
 
+**Ruling, Ronan, 1 Jan 2027.** All of this is optional and configurable: each piece gets its own switch in Settings, Game, off by default (dice already has).
+
 **Plan.** Three pieces, each useful alone, in this order:
 1. **Dice and checks in code.** The user (or a rule) asks for a roll; code rolls, and the result goes into the notes as a fact the model must narrate. The model never picks the number. Small.
 2. **World events with an end.** A list per scenario of things that can happen ("storm", "market day"), each with how long it lasts. Code starts one by chance or schedule, tells every character present, and when it ends says so once ("the storm has passed"). This needs the expiry work from the engine shortlist, so it comes after that trial.

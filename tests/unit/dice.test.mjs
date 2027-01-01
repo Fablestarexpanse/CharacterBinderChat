@@ -22,9 +22,16 @@ test("/roll puts the roll after the words", () => {
 });
 
 test("a mark that cannot be read rolls nothing", () => {
-  for (const bad of ["[roll]", "[roll twenty]", "[roll 0d6]", "[roll 99d6]", "[roll d1]", "[roll d20 [roll d6]", "/roll high"]) {
+  for (const bad of ["[roll twenty]", "[roll 0d6]", "[roll 99d6]", "[roll d1]", "[roll d20 [roll d6]"]) {
     assert.ok("error" in rollDice(bad, fixed(1)), bad);
   }
+});
+
+test("a mark that names no die uses the chosen one", () => {
+  assert.deepEqual(rollDice("[roll]", fixed(7)), { text: "[rolled d20: 7]" });
+  assert.deepEqual(rollDice("[roll vs 12]", fixed(5), 6), { text: "[rolled d6 vs 12: 5, fails]" });
+  assert.deepEqual(rollDice("/roll +2 I jump", fixed(5), 8), { text: "I jump [rolled d8+2: 5 + 2 = 7]" });
+  assert.deepEqual(rollDice("/roll", fixed(3)), { text: "[rolled d20: 3]" });
 });
 
 test("a line without a roll is left exactly as written", () => {

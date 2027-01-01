@@ -14,7 +14,7 @@ import type { SidebarSection } from "@/lib/store";
 import { getJson } from "@/lib/api/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
-import { memoryReady, type BackgroundStatus } from "@/lib/guide";
+import { hasChatted, memoryReady, type BackgroundStatus } from "@/lib/guide";
 
 const WIKI = "https://github.com/Fablestarexpanse/CharacterBinderChat/wiki";
 
@@ -56,7 +56,7 @@ const PLACES: Array<{ to: SidebarSection; name: string; what: string }> = [
   { to: "presets", name: "Presets", what: "How the model writes: length, creativity, and the other sliders." },
   { to: "image-studio", name: "Image Studio", what: "Make pictures with ComfyUI outside a chat. Gallery keeps what you made; Workflows holds the ComfyUI recipes." },
   { to: "archive", name: "Archive", what: "Chats you put away without deleting." },
-  { to: "settings", name: "Settings", what: "Models, memory, pictures and voice, texts and calls, the app's own prompts, and backup." },
+  { to: "settings", name: "Settings", what: "Models, memory, pictures and voice, texts and calls, game options, the app's own prompts, and backup." },
 ];
 
 export function GuideView() {
@@ -114,9 +114,9 @@ export function GuideView() {
           <p>A persona is you in the story: a name and a few lines. {me ? <>You are playing <b>{me.name}</b>. Change it in Library, Personas, or at the top of the panel beside a chat.</> : "Make one in Library, Personas, and choose Use as me."}</p>
         </Step>
 
-        <Step n={4} title="Try the demo story" done={chats.some((c) => c.messages.some((m) => m.role === "user" && !m.id.startsWith("demo-")))} action="Open Chats" onGo={go("chats")} wiki="Getting-Started">
+        <Step n={4} title="Try the demo story" done={hasChatted(chats)} action="Open Chats" onGo={go("chats")} wiki="Getting-Started">
           <p>A new install comes with Port Ellery: June, a night radio host, has just put your call on air. Open <b>The Night Shift</b>, pick your model at the top, type a line and press Enter.</p>
-          <p>The panel on the right has tabs: <b>Character</b>, <b>Core Mem</b> (mood and feelings toward you), <b>Memory</b> (facts and promises, all editable), <b>Lore</b> and <b>Images</b>. In the message box, <code>/image</code> draws the scene and <code>[roll d20]</code> rolls a die.</p>
+          <p>The panel on the right has tabs: <b>Character</b>, <b>Core Mem</b> (mood and feelings toward you), <b>Memory</b> (facts and promises, all editable), <b>Lore</b> and <b>Images</b>. In the message box, <code>/image</code> draws the scene.</p>
         </Step>
 
         <Step n={5} title="Your own characters" done={own.length > 0} action="Open Library" onGo={go("characters")} wiki="Characters-and-Personas">
@@ -124,7 +124,7 @@ export function GuideView() {
         </Step>
 
         <Step n={6} title="Pictures, voice, texts and calls" action="Open Media" onGo={settings("media")} wiki="Images-and-Video">
-          <p>All off until you turn them on. <b>Pictures</b> need ComfyUI running on this computer{pictures ? " (found)" : ""}. <b>Voice</b> is set up from Settings, Media (a large download). Characters who <b>text and call you</b> are switched on in Settings, Contact, and then per character.</p>
+          <p>All off until you turn them on. <b>Pictures</b> need ComfyUI running on this computer{pictures ? " (found)" : ""}. <b>Voice</b> is set up from Settings, Media (a large download). Characters who <b>text and call you</b> are switched on in Settings, Contact, and then per character. <b>Dice</b> for stories played as a game are in Settings, Game.</p>
         </Step>
 
         <Step n={7} title="Keep your stories safe" action="Open Data & backup" onGo={settings("data")} wiki="Settings-and-Backup">

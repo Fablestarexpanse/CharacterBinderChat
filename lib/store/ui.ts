@@ -31,6 +31,7 @@ export const SETTINGS_TABS = [
   { id: "memory", label: "Memory" },
   { id: "media", label: "Media" },
   { id: "contact", label: "Contact" },
+  { id: "game", label: "Game" },
   { id: "prompts", label: "Prompts" },
   { id: "data", label: "Data & backup" },
 ] as const;
