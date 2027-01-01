@@ -16,6 +16,7 @@ import { buildPromptParts, estimateTokens, feelingsToShow, withNotes, wornOut, t
 import { matchLoreEntries, booksForChat } from "./lorebook";
 import { resolveGeneration } from "./settings";
 import { contextSizeFor, fitHistoryToBudget, replyRoom } from "./tokenBudget";
+import { RECALL, recallLines, recalledBlock } from "./recall";
 import { expandMacros } from "@/lib/cards/tavern";
 import { DEFAULT_GENERATION_PARAMS } from "@/lib/providers/params";
 import { LMStudioProvider } from "@/lib/providers/lmstudio";
@@ -184,6 +185,8 @@ export interface AssembledPrompt {
   insights:    CoreMemoryGetResponse["insights"];
   sharedLanguage: CoreMemoryGetResponse["sharedLanguage"];
   lore:        ReturnType<typeof matchLoreEntries>;
+  /** Old lines shown again, word for word (lib/chat/recall.ts) */
+  recalled:    string[];
 }
 
 /** A message the character sends on their own (lib/outreach/runner.ts decides when) */
@@ -347,8 +350,26 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   const prefill = expandMacros(resolved.prefill, { char: character?.name ?? "Assistant", user: persona?.name ?? "User" });
   if (prefill) fullHistory.push({ role: "assistant", content: prefill });
 
-  const systemPrompt = [parts.card, notes].filter(Boolean).join("\n\n");
-  const fit = fitHistoryToBudget(systemPrompt, fullHistory, window, reserve, prefill ? 2 : 1);
+  let systemPrompt = [parts.card, notes].filter(Boolean).join("\n\n");
+  let fit = fitHistoryToBudget(systemPrompt, fullHistory, window, reserve, prefill ? 2 : 1);
+  // Story recall: the old lines the newest ones are about, in the words used then.
+  // Only lines this character heard (fullHistory is built from `seen`) that have left the window.
+  let recalled: string[] = [];
+  if (RECALL.on && fit.dropped > 0) {
+    const old = fullHistory.slice(0, fit.dropped).map((m) => {
+      const named = isGroup && m.role === "user" ? m.content.match(/^([^:\n]{1,80}): ([\s\S]*)$/) : null;
+      return named ? { who: named[1], text: named[2] }
+        : { who: m.role === "user" ? persona?.name ?? "User" : character?.name ?? "Narrator", text: m.content };
+    });
+    const found = recallLines(old, recentLines, RECALL);
+    const block = recalledBlock(found);
+    if (block) {
+      recalled = found.map((l) => `${l.who}: ${l.text}`);
+      notes += "\n\n" + block;
+      systemPrompt = [parts.card, notes].filter(Boolean).join("\n\n");
+      fit = fitHistoryToBudget(systemPrompt, fullHistory, window, reserve, prefill ? 2 : 1);
+    }
+  }
   if (fit.dropped > 0) {
     console.info(`[chat] context window: dropped ${fit.dropped} oldest message(s) to fit`);
   }
@@ -361,7 +382,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   return {
     history, systemPrompt, params: { ...resolved.params, contextSize: fit.contextMax }, fit, prefill, providerId, modelId,
     speakerName: character?.name ?? null,
-    coreMemory, knownFacts, episodes, insights, sharedLanguage, lore,
+    coreMemory, knownFacts, episodes, insights, sharedLanguage, lore, recalled,
   };
 }
 
