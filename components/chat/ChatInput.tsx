@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { generateSceneImage } from "@/lib/chat/imageGen";
 import {
   generateAssistantReply,
+  narrate,
   replyToLine,
   stopGeneration,
   presentMemberIds,
@@ -30,6 +31,7 @@ import { sendPicture } from "@/lib/chat/userPictures";
 import { hasWhisperMark, parseTextIntent, parseWhispers } from "@/lib/chat/channel";
 import { HOW_TO_ROLL, hasRollMark, rollDice } from "@/lib/chat/dice";
 import { useGameSettings } from "@/lib/store/gameSettings";
+import { narratorDue, parseNarrate } from "@/lib/chat/narrator";
 import { dueToEnd, endOf, parseEventCommand, parseEventList, pickEvent, startOf, worldNow } from "@/lib/chat/worldEvents";
 import { askForPhoto, contactSettings } from "@/lib/chat/photos";
 import { isGroupChat, privateTo, textAudience } from "@/lib/chat/attendance";
@@ -140,7 +142,16 @@ export function ChatInput() {
       if (problem) { setPictureError(problem); setInputValue(userContent); return; }
       if ("start" in event) addMessage(activeChatId, { chatId: activeChatId, ...startOf(event.start) });
       else for (const e of going) addMessage(activeChatId, { chatId: activeChatId, ...endOf(e) });
+      // With the narrator on, it tells the event beginning; then somebody answers
+      if ("start" in event && game.narrator && game.narratorOnEvents) await narrate(activeChatId, event.start.text);
       replyToLine(activeChatId, nextSpeaker ?? undefined);
+      return;
+    }
+    // The narrator (Settings → Game): "/narrate" or "/narrate the ferry arrives". Nobody answers it: the next line is yours.
+    const asked = game.narrator ? parseNarrate(userContent) : null;
+    if (asked) {
+      if (textMode) { setPictureError("Switch back to talking in person for the narrator."); setInputValue(userContent); return; }
+      await narrate(activeChatId, asked.steer);
       return;
     }
     // One that has run its length is ended before this line; else one from the list may begin
@@ -161,7 +172,10 @@ export function ChatInput() {
       return;
     }
     addMessage(activeChatId, { chatId: activeChatId, role: "user", content: userContent, ...(textMode ? { channel: "text" as const } : {}), ...(textTo ? privateTo(textTo) : {}) });
-    replyToLine(activeChatId, textTo ?? nextSpeaker ?? undefined);
+    // After the answer, the narrator moves things along when it has been quiet long enough
+    const narrates = game.narrator && !textMode && narratorDue([...lines, { role: "user", content: userContent }], game.narratorEvery);
+    await replyToLine(activeChatId, textTo ?? nextSpeaker ?? undefined);
+    if (narrates) await narrate(activeChatId);
   };
 
   // Group scene: tap a character with an empty input to have them speak now
@@ -533,7 +547,7 @@ export function ChatInput() {
 
       <div className="text-center mt-1.5">
         <span className="text-[10px] text-[var(--muted-fg)]">
-          Shift+Enter for new line · /image to generate{game.dice && " · [roll d20+3 vs 15] for dice"}{game.events && " · /event a storm rolls in for 6"}{inGroup && !textMode && " · [whisper Name: words] for one person"} · FableChat v0.1
+          Shift+Enter for new line · /image to generate{game.dice && " · [roll d20+3 vs 15] for dice"}{game.events && " · /event a storm for 6"}{game.narrator && " · /narrate"}{inGroup && !textMode && " · [whisper Name: words] for one person"} · FableChat v0.1
         </span>
       </div>
     </div>

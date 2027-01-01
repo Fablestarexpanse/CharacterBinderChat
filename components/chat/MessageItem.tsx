@@ -18,6 +18,7 @@ import { formatTime } from "@/lib/utils";
 import type { Message, MemoryTrace } from "@/lib/types";
 import { Copy, Pencil, RefreshCw, ThumbsUp, ThumbsDown, Check, X, ImagePlus, Brain, GitBranch, Clock, Loader2, Phone, PhoneMissed, PhoneOff, Volume2, Square, CloudLightning } from "lucide-react";
 import { playMessage, spokenText, stopSpeaking } from "@/lib/chat/speech";
+import { narratorText } from "@/lib/chat/narrator";
 
 interface MessageItemProps {
   message: Message;
@@ -113,6 +114,16 @@ export function MessageItem({ message }: MessageItemProps) {
   // Image card message
   if (message.imageJobId) {
     return <ImageCard message={message} />;
+  }
+
+  // The narrator's lines (lib/chat/narrator.ts): set apart from anybody's speech
+  if (message.narrator) {
+    return (
+      <div role="note" className="mx-auto max-w-2xl py-2 text-center">
+        <div className="text-[10px] font-semibold uppercase tracking-wide text-[var(--muted-fg)]">Narrator · {formatTime(message.timestamp)}</div>
+        <div className="mt-1 whitespace-pre-wrap text-sm italic leading-relaxed text-[var(--foreground)]">{narratorText(message.content)}</div>
+      </div>
+    );
   }
 
   // Something in the world starting or ending (lib/chat/worldEvents.ts): one centred line

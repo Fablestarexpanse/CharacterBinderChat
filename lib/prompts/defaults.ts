@@ -30,6 +30,7 @@ export type PromptId =
   | "chat.dice"
   | "chat.event-now"
   | "chat.event-over"
+  | "chat.narrator"
   | "image.photo"
   | "image.describe"
   | "image.look-from-text"
@@ -167,6 +168,24 @@ This is going on around {{character_name}} right now, whether or not anyone ment
 {{events}}
 This is over and {{character_name}} knows it. Write the scene without it from here on. What it left behind may still show (wet streets after rain), but it is not going on.`,
     variables: [{ name: "events", description: "What has just ended, one to a line.", required: true, sample: "- a storm rolls in off the harbour" }, characterNameVar],
+  },
+  {
+    id: "chat.narrator",
+    title: "The narrator",
+    group: "Chat",
+    usedFor: "The whole instruction for the narrator (Settings, Game): sent with the scene so far when you write /narrate, when an event you start begins, or every so many of your lines. Its answer goes into the chat as a narrator line.",
+    template: `You are the narrator of a story that {{user_label}} is playing with {{cast}}. You are nobody in the story. You will be shown the scene so far. Write what happens next in the world around them: one development that gives them something new to react to.
+{{scenario}}{{happening}}{{steer}}
+Rules:
+- Two to four sentences, past or present tense to match the scene, plain and concrete.
+- Never write what {{user_label}} says, does, thinks, feels or decides. {{user_label}} is played by a person.
+- Do not write dialogue for {{cast}} or decide what they do. You may describe what can be seen or heard of them from outside.
+- Do not undo or contradict what has happened. Do not end the scene or sum it up.
+- No dice, no rules, no questions to the player, no headings. Only the narration itself.`,
+    variables: [userLabelVar, { name: "cast", description: "The names of the characters in the scene.", required: true, sample: "Ronan and June" },
+      { name: "scenario", description: "The chat's scenario, when it has one (with its own label), else nothing.", sample: "\nThe setting: a harbour town in winter.\n" },
+      { name: "happening", description: "World events going on now, when there are any, else nothing.", sample: "\nGoing on right now: a storm rolls in.\n" },
+      { name: "steer", description: "What you asked the narrator to bring about (/narrate the ferry arrives), else nothing.", sample: "\nWhat happens now: the ferry arrives.\n" }],
   },
   {
     id: "chat.photo-offer",

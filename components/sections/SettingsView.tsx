@@ -475,7 +475,37 @@ function GameCard() {
             <span>of your lines (0: never by itself). Only when nothing else is going on.</span>
           </label>
         </div>
-        <div className="text-[11px] text-[var(--muted-fg)]">A narrator who moves the scene along will get its switch here when it is built.</div>
+      </CardBody>
+    </Card>
+    <Card>
+      <CardHeader>
+        <div className="font-semibold text-sm">Narrator</div>
+        <div className="text-xs text-[var(--muted-fg)]">A voice that is nobody in the story and writes what happens in the world, so something new can arrive without a character having to bring it. It uses the chat&apos;s own model, reads only what was said aloud in the scene, and never writes for you. Saved in this browser only.</div>
+      </CardHeader>
+      <CardBody className="space-y-4">
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" className={tick} checked={g.narrator} onChange={(e) => g.set({ narrator: e.target.checked })} />
+          <span>
+            <span className="block text-xs font-medium text-[var(--foreground)]">Narrator</span>
+            <span className="block text-[11px] text-[var(--muted-fg)] mt-0.5">
+              Send <code>/narrate</code> and it writes what happens next, or <code>/narrate the ferry arrives</code> to say what. Its lines show centred in the chat; the next line is yours.
+              Its instruction is editable under Prompts, &quot;The narrator&quot;. Off by default.
+            </span>
+          </span>
+        </label>
+        <label className={`flex items-start gap-3 cursor-pointer ${g.narrator ? "" : "opacity-50"}`}>
+          <input type="checkbox" className={tick} disabled={!g.narrator} checked={g.narratorOnEvents} onChange={(e) => g.set({ narratorOnEvents: e.target.checked })} />
+          <span>
+            <span className="block text-xs font-medium text-[var(--foreground)]">Tell events as they begin</span>
+            <span className="block text-[11px] text-[var(--muted-fg)] mt-0.5">When you start a world event with <code>/event</code>, the narrator describes it before anybody answers.</span>
+          </span>
+        </label>
+        <label className={`flex items-center gap-2 text-xs ${g.narrator ? "" : "opacity-50"}`}>
+          <span>Speak by itself after</span>
+          <Input type="number" min={0} max={200} disabled={!g.narrator} value={g.narratorEvery} className="h-7 w-20 text-xs"
+            onChange={(e) => g.set({ narratorEvery: Math.max(0, Math.min(200, Math.round(Number(e.target.value) || 0))) })} />
+          <span>of your lines without it (0: only when asked).</span>
+        </label>
       </CardBody>
     </Card>
     </>

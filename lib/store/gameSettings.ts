@@ -22,12 +22,18 @@ interface GameSettings {
   eventList: string;
   /** About one of them every this many lines of yours; 0: never by itself */
   eventEvery: number;
+  /** The narrator: /narrate has it write what happens next (lib/chat/narrator.ts) */
+  narrator: boolean;
+  /** It also tells an event you start with /event */
+  narratorOnEvents: boolean;
+  /** It speaks by itself after this many of your lines without it; 0: only when asked */
+  narratorEvery: number;
   set: (patch: Partial<Omit<GameSettings, "set">>) => void;
 }
 
 export const useGameSettings = create<GameSettings>()(
   persist(
-    (set) => ({ dice: false, defaultDie: 20, diceNote: true, events: false, eventList: "", eventEvery: 0, set: (patch) => set(patch) }),
-    { name: "fablechat-game-settings", partialize: (s) => ({ dice: s.dice, defaultDie: s.defaultDie, diceNote: s.diceNote, events: s.events, eventList: s.eventList, eventEvery: s.eventEvery }) }
+    (set) => ({ dice: false, defaultDie: 20, diceNote: true, events: false, eventList: "", eventEvery: 0, narrator: false, narratorOnEvents: true, narratorEvery: 0, set: (patch) => set(patch) }),
+    { name: "fablechat-game-settings", partialize: (s) => ({ dice: s.dice, defaultDie: s.defaultDie, diceNote: s.diceNote, events: s.events, eventList: s.eventList, eventEvery: s.eventEvery, narrator: s.narrator, narratorOnEvents: s.narratorOnEvents, narratorEvery: s.narratorEvery }) }
   )
 );

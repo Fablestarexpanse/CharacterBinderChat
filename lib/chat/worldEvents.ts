@@ -17,7 +17,7 @@ export const WORLD = { note: true };
 export interface WorldEventMark { id: string; phase: "start" | "end"; text: string; /** lines of yours it lasts; none: until ended by hand */ lasts?: number }
 export interface EventChoice { text: string; lasts?: number }
 
-type Line = Pick<Message, "role" | "content" | "worldEvent" | "error">;
+type Line = Pick<Message, "role" | "content" | "worldEvent" | "error" | "narrator">;
 
 export const nowLine = (text: string) => `[Now: ${text}]`;
 export const overLine = (text: string) => `[Over now: ${text}]`;
@@ -62,7 +62,7 @@ export function worldNow(messages: Line[]): WorldNow {
     const e = m.worldEvent;
     if (e?.phase === "start") open.set(e.id, { ...e, since: 0 });
     else if (e?.phase === "end") { open.delete(e.id); ended.push({ id: e.id, text: e.text, ago: 0 }); }
-    else if (m.role === "user") { for (const a of open.values()) a.since++; for (const x of ended) x.ago++; }
+    else if (m.role === "user" && !m.narrator) { for (const a of open.values()) a.since++; for (const x of ended) x.ago++; }
   }
   return { active: [...open.values()], over: ended.filter((x) => x.ago <= 2).map(({ id, text }) => ({ id, text })) };
 }

@@ -114,7 +114,7 @@ Story recall's overnight check and the expiry trial stay ahead of all of these.
 
 **What exists.** Nothing of this kind. Group speaker choice is rules, not a model, and that principle should carry over.
 
-**Status, 1 Jan 2027.** Piece 1 is built (`lib/chat/dice.ts`, results in `cognition-plan.md`, last entry). Piece 2 (world events that start and end) is built too, the same day, without waiting for the expiry trial: the event lives in the chat lines, not in memory. What memory keeps of an ended event ("it is raining") is still the expiry trial's question. Piece 3 (narrator) is not started.
+**Status, 1 Jan 2027.** Piece 1 is built (`lib/chat/dice.ts`, results in `cognition-plan.md`, last entry). Piece 2 (world events that start and end) is built too, the same day, without waiting for the expiry trial: the event lives in the chat lines, not in memory. What memory keeps of an ended event ("it is raining") is still the expiry trial's question. Piece 3 (narrator) is built too, the same day, speaking when asked, on an event you start, or every so many lines. All three pieces are done; what is left is in the last entries of `cognition-plan.md`.
 
 **Ruling, Ronan, 1 Jan 2027.** All of this is optional and configurable: each piece gets its own switch in Settings, Game, off by default (dice already has).
 

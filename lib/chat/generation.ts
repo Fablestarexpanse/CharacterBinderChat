@@ -20,6 +20,7 @@ import { RECALL, recallLines, recalledBlock } from "./recall";
 import { DICE, hasRolled } from "./dice";
 import { useGameSettings } from "@/lib/store/gameSettings";
 import { WORLD, worldNow } from "./worldEvents";
+import { cleanNarration, narratorLine, sceneLines, transcript } from "./narrator";
 import { expandMacros } from "@/lib/cards/tavern";
 import { DEFAULT_GENERATION_PARAMS } from "@/lib/providers/params";
 import { LMStudioProvider } from "@/lib/providers/lmstudio";
@@ -342,7 +343,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
         .map((id) => store.characters.find((c) => c.id === id)?.name).filter((n): n is string => !!n));
       return own
         ? { role: "assistant" as MessageRole, content }
-        : { role: "user" as MessageRole, content: `${speakerLabel(m)}:${missed} ${content}` };
+        : { role: "user" as MessageRole, content: m.narrator || m.worldEvent ? content : `${speakerLabel(m)}:${missed} ${content}` };
     });
   // Someone asked to speak right after a scene they missed would answer an old
   // line as if it had just been said. A private text is not mentioned at all.
@@ -569,6 +570,55 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
       store.removeMessage(chatId, assistantMsgId);
     }
     return false;
+  } finally {
+    if (abortController === controller) abortController = null;
+    store.setIsGenerating(false);
+  }
+}
+
+/**
+ * Have the narrator write what happens next (lib/chat/narrator.ts). It has its own short
+ * prompt and no memory; its answer goes in as a line of yours marked `narrator`. True
+ * when a line was added. `steer`: what you asked it to bring about.
+ */
+export async function narrate(chatId: string, steer = ""): Promise<boolean> {
+  const store = useFableStore.getState();
+  const chat = store.chats.find((c) => c.id === chatId);
+  if (!chat || store.isGenerating) return false;
+  const notify = (text: string) => { useUiStore.getState().pushRemoteNotices([{ text, historyId: null, kind: "lost" }]); return false; };
+  const provider = createChatProvider(chat.providerId ?? "ollama", store.providerSettings);
+  if (!provider) return notify("The narrator has no model to write with: check Settings, Chat models.");
+  store.setIsGenerating(true);
+  const controller = new AbortController();
+  abortController = controller;
+  try {
+    const persona = store.personas.find((p) => p.id === store.activePersonaId)?.name ?? "User";
+    const nameOf = (id?: string) => store.characters.find((c) => c.id === id)?.name;
+    const castIds = isGroupChat(chat) ? presentMemberIds(chat, store.characters) : [chat.characterId];
+    const cast = castIds.map(nameOf).filter((n): n is string => !!n);
+    if (!cast.length) return notify("There is nobody in the scene for the narrator to write around.");
+    const scenario = (chat.scenarioText ?? store.characters.find((c) => c.id === chat.characterId)?.scenario ?? "").trim();
+    const going = worldNow(chat.messages).active.map((e) => e.text);
+    const system = expandMacros(renderTemplate(await clientPromptTemplate("chat.narrator"), {
+      user_label: persona, cast: cast.join(" and "),
+      scenario: scenario ? `\nThe setting: ${scenario.slice(0, 1200)}\n` : "",
+      happening: going.length ? `\nGoing on right now: ${going.join("; ")}.\n` : "",
+      steer: steer ? `\nWhat happens now: ${steer}\n` : "",
+    }), { char: cast[0], user: persona });
+    const scene = transcript(sceneLines(chat).slice(-24), (m) => (m.role === "user" ? persona : nameOf(m.characterId) ?? cast[0]));
+    let raw = "";
+    for await (const token of provider.streamChat(
+      [{ role: "system", content: system }, { role: "user", content: `${scene || "(The scene has not begun.)"}\n\nWrite the narrator's next lines.` }],
+      chat.modelId ?? "llama3.2:latest", // Room for a model that thinks first (Muse does whatever it is told); cleanNarration cuts the length
+      { ...resolveGeneration(chat, store).params, maxTokens: 900 }, controller.signal)) raw += token;
+    if (controller.signal.aborted) return false;
+    const text = cleanNarration(withoutThinking(raw));
+    if (!text) return notify("The narrator wrote nothing usable. Try again, or say what should happen: /narrate the ferry arrives.");
+    store.addMessage(chatId, { chatId, role: "user", content: narratorLine(text), narrator: true });
+    return true;
+  } catch (err) {
+    if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) return false;
+    return notify(`The narrator could not write: ${err instanceof Error ? err.message : String(err)}`);
   } finally {
     if (abortController === controller) abortController = null;
     store.setIsGenerating(false);

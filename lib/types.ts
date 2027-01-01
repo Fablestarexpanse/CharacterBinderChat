@@ -151,6 +151,8 @@ export interface Message {
   callEvent?: CallEvent;
   /** This line starts or ends something happening in the world (lib/chat/worldEvents.ts); its content says so in words */
   worldEvent?: import("@/lib/chat/worldEvents").WorldEventMark;
+  /** Written by the narrator (lib/chat/narrator.ts): a line of yours whose content is "[Narrator: …]" */
+  narrator?: true;
   /** Sent by the character on their own: what prompted it (shown under the message) */
   outreach?: { trigger: string; reason: string };
   attachments?: Attachment[];
