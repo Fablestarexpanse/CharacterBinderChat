@@ -31,7 +31,12 @@ port 3000 is busy it picks the next free one and tells you.
 with git and rebuilds only what changed. Your chats and characters (the `data` folder) are not touched. A copy downloaded
 as a ZIP cannot update itself: download the new ZIP, move your `data` folder into it, and run install there.
 
-## The first screen: a demo story
+## The first screen: Start here
+
+The first time you open FableChat it shows **Start here**: the few things to set up, whether each is ready on your
+computer, and a button that takes you to the right place. It stays at the top of the sidebar.
+
+## A demo story
 
 A new install opens in **Port Ellery**, a rainy harbour city. June, a late-night radio host, has just put your call on
 air; you are Nora, a photographer new in town. Elias the baker is in the Library too, and there is a second persona

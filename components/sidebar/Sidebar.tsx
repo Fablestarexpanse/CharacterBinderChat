@@ -14,11 +14,12 @@ import { answerCall, declineCall } from "@/lib/chat/calls";
 import { DeleteChatDialog } from "@/components/chat/DeleteChatDialog";
 import { unlockSounds } from "@/lib/chat/sounds";
 import {
-  MessageSquare, Archive, Group, BookOpen, Sliders, ImageIcon, GalleryHorizontal, GitBranch, Settings, Plus, Sparkles, Pencil, Trash2, Clapperboard, Library, MessageSquareQuote, Phone, PhoneOff, PhoneMissed, MessageCircle,
+  Compass, MessageSquare, Archive, Group, BookOpen, Sliders, ImageIcon, GalleryHorizontal, GitBranch, Settings, Plus, Sparkles, Pencil, Trash2, Clapperboard, Library, MessageSquareQuote, Phone, PhoneOff, PhoneMissed, MessageCircle,
 } from "lucide-react";
 import { useUiStore } from "@/lib/store/ui";
 
 export const NAV_ITEMS: { id: SidebarSection; label: string; icon: React.ElementType }[] = [
+  { id: "guide", label: "Start here", icon: Compass },
   { id: "characters", label: "Library", icon: Library },
   { id: "chats", label: "Chats", icon: MessageSquare },
   { id: "archive", label: "Archive", icon: Archive },

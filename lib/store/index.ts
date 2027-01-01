@@ -15,6 +15,7 @@ export { DEFAULT_UTILITY_MODEL } from "./defaults";
 // ─── Sidebar Navigation ───────────────────────────────────────────────────────
 
 export type SidebarSection =
+  | "guide"
   | "characters"
   | "chats"
   | "archive"

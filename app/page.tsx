@@ -18,6 +18,8 @@ import { GalleryView } from "@/components/sections/GalleryView";
 import { WorkflowsView } from "@/components/sections/WorkflowsView";
 import { PresetsView } from "@/components/sections/PresetsView";
 import { GroupsView } from "@/components/sections/GroupsView";
+import { GuideView } from "@/components/sections/GuideView";
+import { firstVisit } from "@/lib/guide";
 import { CharacterEditorDialog } from "@/components/characters/CharacterEditorDialog";
 import { NewChatDialog } from "@/components/chat/NewChatDialog";
 import { StateSync } from "@/components/StateSync";
@@ -50,6 +52,11 @@ export default function Home() {
   // whole hydrate-or-seed effect — a second GET /api/state and, on an empty
   // server, a second seed PUT.
   const ready = hydrated && syncReady;
+
+  // The first time this browser opens FableChat it lands on the guide (lib/guide.ts)
+  useEffect(() => {
+    if (ready && firstVisit(window.localStorage)) useUiStore.getState().setActiveSection("guide");
+  }, [ready]);
 
   // ── Lazy stat decay ────────────────────────────────────────────────────────
   // Once per session, apply Ebbinghaus decay. The server computes decay per-row
@@ -102,6 +109,7 @@ export default function Home() {
       <main className="flex flex-1 min-w-0 min-h-0 overflow-hidden">
         {activeSection === "chats" && (activeChatId ? <ChatArea /> : <ChatsView />)}
         {activeSection === "archive" && (activeChatId ? <ChatArea /> : <ChatsView archived />)}
+        {activeSection === "guide" && <GuideView />}
         {activeSection === "characters" && <LibraryView />}
         {activeSection === "settings" && <SettingsView />}
         {activeSection === "groups" && <GroupsView />}
