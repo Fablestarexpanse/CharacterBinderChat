@@ -28,6 +28,7 @@ import {
 import { comicSettings, makeComicPage } from "@/lib/chat/comic";
 import { sendPicture } from "@/lib/chat/userPictures";
 import { hasWhisperMark, parseTextIntent, parseWhispers } from "@/lib/chat/channel";
+import { HOW_TO_ROLL, hasRollMark, rollDice } from "@/lib/chat/dice";
 import { askForPhoto, contactSettings } from "@/lib/chat/photos";
 import { isGroupChat, privateTo, textAudience } from "@/lib/chat/attendance";
 import { useUiStore } from "@/lib/store/ui";
@@ -94,9 +95,12 @@ export function ChatInput() {
   const handleSend = async () => {
     if (!inputValue.trim() || !activeChatId || isGenerating || !activePersona) return;
 
-    const userContent = inputValue.trim();
     setPictureError(null); setPictureNote(null);
     if (whisper && "error" in whisper) return; // said above the box; nothing is sent
+    // Dice are rolled here, once, and the result becomes part of the line (lib/chat/dice.ts)
+    const rolled = rollDice(inputValue.trim());
+    if ("error" in rolled || (whisper && hasRollMark(inputValue))) { setPictureError("error" in rolled ? rolled.error : `A roll cannot go in a line with a whisper. ${HOW_TO_ROLL}`); return; }
+    const userContent = rolled.text;
     setInputValue("");
     if (textareaRef.current) textareaRef.current.style.height = "auto";
 
@@ -504,7 +508,7 @@ export function ChatInput() {
 
       <div className="text-center mt-1.5">
         <span className="text-[10px] text-[var(--muted-fg)]">
-          Shift+Enter for new line · /image to generate{inGroup && !textMode && " · [whisper Name: words] for one person"} · FableChat v0.1
+          Shift+Enter for new line · /image to generate · [roll d20+3 vs 15] for dice{inGroup && !textMode && " · [whisper Name: words] for one person"} · FableChat v0.1
         </span>
       </div>
     </div>

@@ -17,6 +17,7 @@ import { matchLoreEntries, booksForChat } from "./lorebook";
 import { resolveGeneration } from "./settings";
 import { contextSizeFor, fitHistoryToBudget, replyRoom } from "./tokenBudget";
 import { RECALL, recallLines, recalledBlock } from "./recall";
+import { DICE, hasRolled } from "./dice";
 import { expandMacros } from "@/lib/cards/tavern";
 import { DEFAULT_GENERATION_PARAMS } from "@/lib/providers/params";
 import { LMStudioProvider } from "@/lib/providers/lmstudio";
@@ -295,6 +296,11 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
       `they still don't know it, unless a later line tells them. Unmarked lines were said in front of everyone here.` +
       `\nOther characters' lines appear in the conversation prefixed with their name. ` +
       `Speak and act ONLY as ${character.name} — never write dialogue or actions for anyone else.`;
+  }
+
+  // A roll made by the app (lib/chat/dice.ts) is final: models otherwise let a confident line succeed
+  if (DICE.note && character && hasRolled(seen.findLast((m) => m.role === "user" && !m.error)?.content ?? "")) {
+    notes += "\n\n" + renderTemplate(await clientPromptTemplate("chat.dice"), { character_name: character.name, user_label: persona?.name ?? "User" });
   }
 
   const worn = wornOut(seen.filter((m) => m.role === "assistant" && !m.error && (!m.characterId || m.characterId === character?.id)).map((m) => m.content));

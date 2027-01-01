@@ -76,7 +76,8 @@ npm run dev
 
 | Area | What it does |
 |------|-------------|
-| **Chat** | Streaming from Ollama, LM Studio or OpenRouter. Stop mid-reply, regenerate, retry after a failure; rename, clear, delete. |
+| **Chat** | Streaming from Ollama, LM Studio or OpenRouter. Stop mid-reply, regenerate, retry after a failure; rename, delete, or clear (which also forgets what was remembered from those lines). |
+| **Dice** | Write `[roll d20+3 vs 15]` in a line (or `/roll d20 …`) and the app rolls before it is sent: the line goes out as `[rolled d20+3 vs 15: 9 + 3 = 12, fails]`. The number is never the model's to choose; it only tells what happens. |
 | **Library** | One screen for every card: characters, personas, lorebooks and scenarios in tabs, with search, sort, tag filter and multi-select. Export a selection or the whole library as one .zip that imports back; bulk delete warns which chats are affected. Editors ask before discarding unsaved changes. |
 | **Card import & export** | Drop PNG or JSON cards (SillyTavern v1/v2, CharacterBinder, JanitorAI, Agnai, Backyard) or a CharacterBinder "Archive All" .zip anywhere in the window. Export any character as a Tavern PNG card (art embedded) or JSON for SillyTavern, JanitorAI, Chub, Agnai, Venus, Backyard, RisuAI or generic JSON, and see which fields that site will drop. Example dialogue, system prompt, post-history instructions, alternate greetings and creator notes round-trip; a character's lorebook travels inside its card. |
 | **Cards to share** | **Card** on any character makes a collectible card the size of a Magic card (63 × 88 mm at 300 DPI, so it prints true). ComfyUI draws it from options you pick: MOSS-Image letters the name (and a line about them) into the art, or your own picture settings draw it most like them and the name is laid over. Choose the art style, border, text, name position and background, or write your own. The PNG holds the whole character (any SillyTavern-style reader opens it), and FableChat also carries the plain portrait, reference pictures and chosen first messages. |
@@ -271,8 +272,20 @@ went wrong.
 
 Everything above works end to end. Each character's image look (tags, avoid, LoRA, seed) is applied to their pictures.
 
-The current plan is [`docs/plan-2026-11.md`](docs/plan-2026-11.md), drawn from the audit in
-[`docs/audit-2026-11.md`](docs/audit-2026-11.md). Next up:
+The engine work is logged, with every measurement, in [`docs/cognition-plan.md`](docs/cognition-plan.md), and the
+whole engine is drawn in [`docs/engine-map.html`](docs/engine-map.html). Plans for what other roleplay apps have and
+FableChat does not yet (bringing chats over, memory across chats, story packages, a game master) are in
+[`docs/plan-missing-features.md`](docs/plan-missing-features.md). The older list is
+[`docs/plan-2026-11.md`](docs/plan-2026-11.md). Next up:
+
+- [ ] Story recall: old lines shown to the model again word for word once they have left its view. Built and measured
+      (45 of 52 lost details reach the model, against 28), switched off until ordinary play with it has been checked
+- [ ] Passing states that end (a storm, a mood, what somebody is wearing)
+- [ ] World events and a narrator, after dice
+- [x] Dice rolled by the app, narrated by the model
+- [x] Clear chat also forgets what was remembered from it
+- [x] A yardstick for long stories: four 60-exchange test stories that say how far each old detail gets (stored, in
+      the prompt, answered)
 
 - [ ] Browser smoke tests in CI
 - [ ] Sync engine ordering rules under unit test

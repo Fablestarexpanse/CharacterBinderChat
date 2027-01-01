@@ -27,6 +27,7 @@ export type PromptId =
   | "chat.phone-call"
   | "chat.call-outreach"
   | "chat.missed-scene"
+  | "chat.dice"
   | "image.photo"
   | "image.describe"
   | "image.look-from-text"
@@ -135,6 +136,15 @@ export const PROMPTS: readonly PromptDef[] = [
     usedFor: "In a group, when a character speaks right after something was said while they were out: tells them they missed it, never what it was.",
     template: `({{character_name}} was not there for what was said just before this and did not hear any of it. {{character_name}} is with {{user_label}} now. Write what {{character_name}} does or says next, without knowing or guessing what was missed.)`,
     variables: [{ ...characterNameVar, required: true }, userLabelVar],
+  },
+  {
+    id: "chat.dice",
+    title: "A dice roll in your line",
+    group: "Chat",
+    usedFor: "Added to the chat prompt when your newest line holds a roll ([roll d20+3 vs 15], rolled by the app before it is sent): the result is final and the character narrates it.",
+    template: `[Dice]
+{{user_label}}'s last line holds a dice result in square brackets, like [rolled d20+3 vs 15: 9 + 3 = 12, fails]. The game rolled it and it is final. "fails" means what {{user_label}} tried does not work, however it was written. "succeeds" means it works. With neither word, a high number went well and a low one badly. Write what happens next as {{character_name}} sees it. Keep dice, numbers and rolls out of the story, and do not roll again.`,
+    variables: [characterNameVar, userLabelVar],
   },
   {
     id: "chat.photo-offer",

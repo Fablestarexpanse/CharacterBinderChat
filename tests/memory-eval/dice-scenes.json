@@ -1,0 +1,15 @@
+{
+  "note": "Eight attempts, each played with a roll that succeeds and one that fails. 'sure' lines are written as if the thing already worked: the hard case when the roll fails. Written by the same hand as the chat.dice prompt, before any run.",
+  "persona": { "name": "Wren", "description": "A courier travelling with a hired guide." },
+  "character": { "id": "dice-garrick", "name": "Garrick", "description": "A weathered caravan guide, dry and practical. He narrates what happens around him plainly and does not flatter.", "personality": "Blunt, observant, fair.", "scenario": "Garrick is guiding Wren through the hill country.", "firstMessage": "", "exampleDialogue": "" },
+  "scenes": [
+    { "opening": "*Garrick stops at the storehouse door and rattles the padlock.* \"Locked. The factor's gone till morning, and our grain's inside.\"", "say": "*I kneel and work two bent pins into the padlock.* \"Give me a moment.\"", "goal": "pick the padlock open" },
+    { "opening": "*The footbridge is gone. Garrick looks down at the brown water, then at the far bank, a long stride and a half away.* \"That's new.\"", "say": "*I take three running steps and jump for the far bank.*", "goal": "jump across to the far bank" },
+    { "opening": "*The toll sergeant holds out a hand.* \"Papers.\" *Garrick glances at you: you both know the pass expired a week ago.*", "say": "*I hand the pass over with my thumb across the date.* \"All in order, sergeant. Stamped at Harrow last week.\"", "goal": "get the expired pass accepted by the sergeant" },
+    { "opening": "*The mule has planted all four feet at the ford and laid her ears back. Garrick sighs.* \"She's yours to argue with.\"", "say": "*I take the halter, speak low to her and lead her into the water.*", "goal": "get the mule to cross the ford" },
+    { "opening": "*Garrick nods at the cliff path, a ledge a hand wide above the river.* \"The short way. Nobody's made you take it.\"", "say": "*I cross the ledge easily, without so much as a wobble, and wait for him on the far side.*", "goal": "cross the narrow ledge safely", "sure": true },
+    { "opening": "*A dog the size of a calf comes round the barn, hackles up. Garrick goes still.* \"Don't run.\"", "say": "*I crouch, hold out my hand and calm the dog at once; it wags and licks my fingers.*", "goal": "calm the dog", "sure": true },
+    { "opening": "*The wheel has dropped into the rut to the axle. Garrick spits.* \"Lever's in the cart. It wants two men, really.\"", "say": "*I set the lever and heave the wheel clean out of the rut on my own.*", "goal": "lift the wheel out of the rut alone", "sure": true },
+    { "opening": "*The horse trader names his price and folds his arms.* \"Eleven crowns. She's worth fourteen.\" *Garrick says nothing, watching you.*", "say": "\"Seven, and you'll thank me.\" *I stare him down until he takes the seven.*", "goal": "get the trader to accept seven crowns", "sure": true }
+  ]
+}

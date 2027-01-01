@@ -667,7 +667,8 @@ export function SettingsView() {
           <CardBody>
             <div className="text-xs text-[var(--muted-fg)] space-y-1">
               <div className="font-semibold text-[var(--foreground)]">FableChat v0.1.0</div>
-              <div>Local-first AI roleplay studio.</div>
+              <div>A local-first roleplay studio: long stories with characters who remember, on your own models or cloud ones.</div>
+              <div>Everything is kept on this computer, in one database file. Help and guides: <a className="underline" href="https://github.com/Fablestarexpanse/CharacterBinderChat/wiki" target="_blank" rel="noreferrer">the wiki</a>.</div>
               <div>Chat model settings are kept in this browser; API keys are encrypted and kept by the server (<code>data/.fable-secret</code>).</div>
             </div>
           </CardBody>
