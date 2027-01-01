@@ -21,6 +21,8 @@ export interface CoreMemoryGetResponse {
   sharedLanguage: string[];
   /** Toward others in the story, not you */
   feelings:       string[];
+  /** From chats linked to this one (?linked=), in the order asked; only what this character knows there */
+  elsewhere?:     Array<{ chatId: string; facts: string[]; scenes: string[] }>;
 }
 
 /** One row of GET /api/drawer/stats — null when the stat has never been set. */

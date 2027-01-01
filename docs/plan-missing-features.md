@@ -51,7 +51,7 @@ Story recall's overnight check and the expiry trial stay ahead of all of these.
 
 **Risks.** Two stories that contradict each other (a character dead in one). The block must say these are other conversations, and the user picks what is linked; it is never automatic.
 
-**Open question for Ronan.** Link by hand per chat, or one switch per character that links all of its chats?
+**Status, 1 Jan 2027: built**, by hand per chat (the inspector's Memory tab, "Other conversations"), not one switch per character: two stories can contradict each other, so the person picks. Results in the last entry of `cognition-plan.md`. Ronan can still ask for the per-character switch.
 
 ## 3. Story package: share a whole experience
 

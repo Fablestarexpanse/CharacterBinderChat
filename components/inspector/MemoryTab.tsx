@@ -11,6 +11,8 @@ import { PromisesView }      from "./memory/PromisesView";
 import { EntitiesView }      from "./memory/EntitiesView";
 import { saveBlob } from "@/lib/utils";
 import { getJson } from "@/lib/api/client";
+import { Section } from "./Section";
+import { linkable } from "@/lib/chat/linkedChats";
 
 type MemorySubTab = "facts" | "relationships" | "promises" | "entities";
 
@@ -38,6 +40,7 @@ export function MemoryTab() {
 
   return (
     <div className="p-4 space-y-4">
+      <LinkedChats />
 
       {/* Knowledge graph section */}
       <div>
@@ -131,5 +134,29 @@ export function MemoryTab() {
         <p className="text-[10px] text-red-600">Export failed — {exportError}</p>
       )}
     </div>
+  );
+}
+
+/** Other chats this one reads memory from (lib/chat/linkedChats.ts). Shown only when there is one to link. */
+function LinkedChats() {
+  const { chats, activeChatId, setChatLinks } = useFableStore();
+  const chat = chats.find((c) => c.id === activeChatId);
+  if (!chat) return null;
+  const others = linkable(chat, chats);
+  if (!others.length) return null;
+  const on = chat.linkedChatIds ?? [];
+  return (
+    <Section title={`Other conversations${on.length ? ` (${on.length} linked)` : ""}`} defaultOpen={on.length > 0}>
+      <div className="text-[10px] text-[var(--muted-fg)]">
+        Tick a chat and a character who is in both remembers a little of it here: a few facts and scenes, marked as another conversation. Nothing is copied, and unticking removes it at once. The first three ticked are read.
+      </div>
+      {others.map((c) => (
+        <label key={c.id} className="flex items-center gap-2 text-[11px] cursor-pointer">
+          <input type="checkbox" className="h-3.5 w-3.5 accent-[var(--purple)]" checked={on.includes(c.id)}
+            onChange={(e) => setChatLinks(chat.id, e.target.checked ? [...on, c.id] : on.filter((id) => id !== c.id))} />
+          <span className="truncate">{c.name}{c.archived ? " (archived)" : ""}</span>
+        </label>
+      ))}
+    </Section>
   );
 }

@@ -5,6 +5,7 @@
 
 import { expandMacros, formatExampleDialogue } from "@/lib/cards/tavern";
 import type { Character, Persona } from "@/lib/types";
+import { elsewhereBlock, type Elsewhere } from "./linkedChats";
 import type { CoreMemory } from "@/lib/db/models";
 import { normalizeText, topicWords } from "@/lib/text/overlap";
 
@@ -128,6 +129,8 @@ export interface SystemPromptInput {
   sharedLanguage?: string[];
   /** How they feel about others in the story */
   feelings?:   string[];
+  /** From chats linked to this one (lib/chat/linkedChats.ts) */
+  elsewhere?:  Elsewhere[];
   /** Standing instructions from the active preset and the global settings */
   globalPrompt?:   string;
   customPrompt?:   string;
@@ -153,7 +156,7 @@ export function buildSystemPrompt(input: SystemPromptInput): string {
  */
 export function buildPromptParts({
   character, coreMemory, recent, persona,
-  knownFacts, episodes, insights, lore, sharedLanguage, feelings,
+  knownFacts, episodes, insights, lore, sharedLanguage, feelings, elsewhere,
   globalPrompt, customPrompt, forbiddenWords,
 }: SystemPromptInput): { card: string; now: string } {
   if (!character) return { card: "You are a helpful assistant.", now: "" };
@@ -244,6 +247,10 @@ export function buildPromptParts({
   if (insights && insights.length > 0) {
     sections.push(`[What You Have Come To Understand]\n${insights.map((i) => `  - ${i}`).join("\n")}`);
   }
+
+  // ── Other conversations the person linked to this one ────────────────────
+  const other = elsewhereBlock(elsewhere ?? []);
+  if (other) sections.push(other);
 
   // ── Shared language: the texture of the relationship ─────────────────────
   if (sharedLanguage && sharedLanguage.length > 0) {

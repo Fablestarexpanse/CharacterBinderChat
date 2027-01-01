@@ -1,5 +1,6 @@
 // ─── Chats and their messages, plus the one-at-a-time generation flag. ──────────
 
+import { withoutLinksTo } from "@/lib/chat/linkedChats";
 import type { StateCreator } from "zustand";
 import type { FableStore } from "../index";
 import { groupAttendance } from "@/lib/chat/attendance";
@@ -38,6 +39,8 @@ export interface ChatsSlice {
   setChatReadAloud: (chatId: string, on: boolean) => void;
   /** Groups: let a second character answer a line said to more than one person */
   setChatChimeIn: (chatId: string, on: boolean) => void;
+  /** The other chats this one reads memory from (lib/chat/linkedChats.ts) */
+  setChatLinks: (chatId: string, ids: string[]) => void;
   /** Change one attachment on a message (status, url, prompt…); adds it if new */
   setAttachment: (chatId: string, messageId: string, attachment: Attachment) => void;
   /** Drop an attachment; a message left with nothing at all is removed too */
@@ -268,6 +271,8 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
     set((state) => patchChat(state, chatId, (c) => ({ ...c, readAloud: on || undefined }))),
   setChatChimeIn: (chatId, on) =>
     set((state) => patchChat(state, chatId, (c) => ({ ...c, chimeIn: on || undefined }))),
+  setChatLinks: (chatId, ids) =>
+    set((state) => patchChat(state, chatId, (c) => ({ ...c, linkedChatIds: ids.length ? ids : undefined }))),
 
   setAttachment: (chatId, messageId, attachment) =>
     set((s) => patchMessage(s, chatId, messageId, (m) => {
@@ -455,7 +460,8 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
 
   deleteChat: (chatId) => {
     set((state) => {
-      const chats = state.chats.filter((c) => c.id !== chatId);
+      // A link to a chat that is gone reads nothing: take it out of the lists that name it
+      const chats = withoutLinksTo(state.chats.filter((c) => c.id !== chatId), chatId);
       return {
         chats,
         activeChatId:

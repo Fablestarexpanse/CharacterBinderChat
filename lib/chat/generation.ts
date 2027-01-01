@@ -20,6 +20,7 @@ import { RECALL, recallLines, recalledBlock } from "./recall";
 import { DICE, hasRolled } from "./dice";
 import { useGameSettings } from "@/lib/store/gameSettings";
 import { WORLD, worldNow } from "./worldEvents";
+import { linkedFor } from "./linkedChats";
 import { cleanNarration, narratorLine, sceneLines, transcript } from "./narrator";
 import { expandMacros } from "@/lib/cards/tavern";
 import { DEFAULT_GENERATION_PARAMS } from "@/lib/providers/params";
@@ -88,13 +89,14 @@ async function fetchCoreMemory(
   chatId:        string,
   characterId:   string,
   characterName: string,
-  context = ""
+  context = "",
+  linked: string[] = []
 ): Promise<CoreMemoryGetResponse> {
   try {
     // Context lets retrieval rank facts by relevance to what's being discussed.
     const ctxParam = context ? `&context=${encodeURIComponent(context)}` : "";
     const data = await getJson<CoreMemoryGetResponse>(
-      `/api/chat/core-memory?chatId=${encodeURIComponent(chatId)}&characterId=${encodeURIComponent(characterId)}&name=${encodeURIComponent(characterName)}${ctxParam}`
+      `/api/chat/core-memory?chatId=${encodeURIComponent(chatId)}&characterId=${encodeURIComponent(characterId)}&name=${encodeURIComponent(characterName)}${ctxParam}${linked.length ? `&linked=${linked.map(encodeURIComponent).join(",")}` : ""}`
     );
     // The ?? [] guards stay: this is JSON off the wire that nothing validates.
     return {
@@ -214,9 +216,12 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   // The last few turns act as the relevance signal for fact retrieval
   const recentLines = seen.slice(-3).map((m) => m.content);
   const recentText = recentLines.join(" ");
-  const { coreMemory, knownFacts, episodes, insights, sharedLanguage, feelings } = character
-    ? await fetchCoreMemory(chatId, character.id, character.name, searchText(recentLines))
+  // Chats linked to this one that this character is also in: read there, never copied here
+  const links = linkedFor(chat, store.chats, character?.id);
+  const { coreMemory, knownFacts, episodes, insights, sharedLanguage, feelings, elsewhere: fromLinks } = character
+    ? await fetchCoreMemory(chatId, character.id, character.name, searchText(recentLines), links.map((c) => c.id))
     : NO_MEMORY;
+  const elsewhere = links.map((c) => ({ name: c.name, ...(fromLinks?.find((e) => e.chatId === c.id) ?? { facts: [], scenes: [] }) }));
 
   // ── Build message history within the model's token budget ──────────────
   const persona = store.personas.find((p) => p.id === store.activePersonaId) ?? null;
@@ -243,7 +248,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   const build = (less: Partial<SystemPromptInput>) => buildPromptParts({
     character: promptCharacter,
     coreMemory, recent: recentText, persona,
-    knownFacts, episodes, insights, lore, sharedLanguage,
+    knownFacts, episodes, insights, lore, sharedLanguage, elsewhere,
     feelings: feelingsToShow(feelings, present.filter((id) => id !== character?.id)
       .map((id) => store.characters.find((c) => c.id === id)?.name ?? ""), recentText),
     globalPrompt:   resolved.globalPrompt,
@@ -253,7 +258,7 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   });
   // Half of what is left after the reply is the conversation's. In a small window memory took
   // it all, and a character could not see their own last line. The least needed goes first.
-  const parts = [{}, { episodes: [], insights: [] }, { episodes: [], insights: [], sharedLanguage: [], knownFacts: knownFacts.slice(0, 10) }].map(build)
+  const parts = [{}, { episodes: [], insights: [], elsewhere: [] }, { episodes: [], insights: [], elsewhere: [], sharedLanguage: [], knownFacts: knownFacts.slice(0, 10) }].map(build)
     .find((p, i) => i === 2 || estimateTokens(p.card) + estimateTokens(p.now) <= (window - reserve) / 2)!;
   let notes = parts.now;
 

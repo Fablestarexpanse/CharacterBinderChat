@@ -246,6 +246,8 @@ export interface Chat {
   readAloud?: boolean;
   /** Groups: a line said to more than one person may get a second reply (off unless set) */
   chimeIn?: boolean;
+  /** Other chats a character here also reads memory from, chosen by hand (lib/chat/linkedChats.ts). Read, never copied. */
+  linkedChatIds?: string[];
   /** Put away: hidden from Chats and Recent Chats until you show archived chats. Nothing is deleted */
   archived?: boolean;
   /** Comic-it: the last message the previous comic page covered, and what that page told (lib/chat/comic.ts) */

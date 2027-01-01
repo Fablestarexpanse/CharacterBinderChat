@@ -6,6 +6,7 @@ import type { CoreMemory } from "@/lib/db/models";
 import { feelingsToward, liveCore } from "@/lib/server/coreMemory";
 import { routeError, badRequest } from "@/lib/api/server";
 import type { CoreMemoryGetResponse } from "@/lib/api/dto";
+import { LINKS } from "@/lib/chat/linkedChats";
 import { retrieveEpisodesForPrompt, retrieveFactsForPrompt } from "@/lib/server/retrieval";
 
 export const dynamic = "force-dynamic";
@@ -46,9 +47,18 @@ export async function GET(req: NextRequest) {
       .slice(0, 2).map((c) => c.content);
     // Shared language: nicknames / running jokes / rituals, strongest first
     const sharedLanguage = store.listSharedLanguageCards(chatId, characterId, 6).map((c) => c.content);
+    // Linked chats (lib/chat/linkedChats.ts): read with this character's own eyes there
+    // (known_to holds), a few of each, and never written. No document is made for them.
+    const elsewhere = (searchParams.get("linked") ?? "").split(",").filter((id) => id && id !== chatId).slice(0, LINKS.chats).map((id) => ({
+      chatId: id,
+      facts: retrieveFactsForPrompt(store, id, characterId, { limit: LINKS.facts, context, queryEmbedding: queryVec }),
+      scenes: retrieveEpisodesForPrompt(store, id, characterId, { limit: Infinity, context, queryEmbedding: queryVec })
+        .filter((c) => c.tags.includes("episode")).slice(0, LINKS.scenes).map((c) => `${c.title} — ${c.content}`),
+    }));
     const body: CoreMemoryGetResponse = {
       coreMemory: liveCore(chatId, characterId, cm.data), version: cm.version, updatedAt: cm.updatedAt,
       knownFacts, episodes, insights, sharedLanguage, feelings: feelingsToward(chatId, characterId),
+      ...(elsewhere.length ? { elsewhere } : {}),
     };
     return Response.json(body);
   } catch (err) {

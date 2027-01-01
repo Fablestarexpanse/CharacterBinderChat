@@ -78,6 +78,7 @@ npm run dev
 |------|-------------|
 | **Chat** | Streaming from Ollama, LM Studio or OpenRouter. Stop mid-reply, regenerate, retry after a failure; rename, delete, or clear (which also forgets what was remembered from those lines). |
 | **World events** (optional) | Off until you turn it on in Settings → Game. `/event a storm rolls in for 6` starts something that lasts six of your lines; the app says when it is over, so the model neither forgets it nor keeps it going for ever. A list of your own can start by itself now and then. |
+| **Memory across chats** (by link) | Memory belongs to one chat. In the side panel's Memory tab you can tick other chats with the same character, and they then remember a little of those here, marked as another conversation. Nothing is copied; untick and it is gone. |
 | **Narrator** (optional) | Off until you turn it on in Settings → Game. `/narrate` writes what happens next in the world, `/narrate the ferry arrives` says what; it can also tell a world event as it begins or speak by itself every so many lines. It is nobody in the story, reads only what was said aloud, and never writes for you. |
 | **Start here** | A first-time guide that opens by itself once and stays in the sidebar: what to set up (chat model, memory model, who you are), whether each is ready on your computer, a button to the right place, and what every part of the app is for. |
 | **Dice** (optional) | Off until you turn it on in Settings → Game. Write `[roll d20+3 vs 15]` in a line (or `/roll d20 …`) and the app rolls before it is sent: the line goes out as `[rolled d20+3 vs 15: 9 + 3 = 12, fails]`. The number is never the model's to choose; it only tells what happens. |
@@ -277,7 +278,7 @@ Everything above works end to end. Each character's image look (tags, avoid, LoR
 
 The engine work is logged, with every measurement, in [`docs/cognition-plan.md`](docs/cognition-plan.md), and the
 whole engine is drawn in [`docs/engine-map.html`](docs/engine-map.html). Plans for what other roleplay apps have and
-FableChat does not yet (bringing chats over, memory across chats, story packages, a game master) are in
+FableChat does not yet (bringing chats over, story packages, a model for each character) are in
 [`docs/plan-missing-features.md`](docs/plan-missing-features.md). The older list is
 [`docs/plan-2026-11.md`](docs/plan-2026-11.md). Next up:
 
