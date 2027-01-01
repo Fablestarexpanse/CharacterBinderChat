@@ -9,6 +9,8 @@
 //   options: --model <LM Studio id>  --base http://127.0.0.1:3987 (a server on a THROWAWAY database)
 //            --lm http://127.0.0.1:1234  --thinking on  --context 8192
 //
+//   --recall 4   story recall on (lib/chat/recall.ts); "echo" is then how much of a reply is an old line shown again
+//
 // Needs a FableChat server: FABLE_DB_PATH=<temp>.db npx next start -p 3987. Never point it at your own.
 
 import fs from "node:fs";
@@ -50,6 +52,7 @@ globalThis.fetch = async (u, init = {}) => {
 const warn = console.warn; console.warn = (...a) => String(a[0]).includes("persist middleware") || warn(...a);
 const { useFableStore: store } = await import("../../lib/store/index.ts");
 const G = await import("../../lib/chat/generation.ts");
+if (arg("recall")) Object.assign((await import("../../lib/chat/recall.ts")).RECALL, { on: true, places: Number(arg("recall")) });
 const C = await import("../../lib/chat/calls.ts");
 const { useUiStore: ui } = await import("../../lib/store/ui.ts");
 const { privateTo } = await import("../../lib/chat/attendance.ts");
@@ -125,6 +128,9 @@ for (let i = 0; i < turns; i++) {
     others: story.characters.filter((x) => x.id !== m.characterId).map((x) => x.name).concat(story.persona.name).filter((n) => new RegExp(`^\\W*${n}\\W*:`, "m").test(m.content)),
     memoryError: store.getState().lastExtractionError,
   };
+  // Story recall: the old lines shown, and how much of the reply is them said again
+  row.recalled = (sys.split("[Said earlier in this story")[1] ?? "").split("\n\n")[0];
+  const shown = grams(row.recalled); row.echo = mine.size ? +([...mine].filter((g) => shown.has(g)).length / mine.size).toFixed(2) : 0;
   rows.push({ ...row, prompt: sys });
   fs.writeFileSync(out, JSON.stringify(rows, null, 1));
   console.log(`${String(i).padStart(2)}${k ? "+" : " "}${row.who} ${row.channel} ${row.secs}s first ${row.firstWord}s think ${row.thought} read ${row.read}/${row.guessed} kept ${row.kept}/${row.had} wrote ${row.wrote} rep ${row.repeated}` +
@@ -133,5 +139,7 @@ for (let i = 0; i < turns; i++) {
 }
 const mid = (k) => rows.map((r) => r[k]).filter((x) => x != null).sort((a, b) => a - b)[rows.length >> 1];
 const asked = rows.filter((r) => r.ask);
-console.log(`\nmedian: ${mid("secs")} s a reply, first word ${mid("firstWord")} s, thinking ${mid("thought")}, repeated ${mid("repeated")}; knew ${asked.filter((r) => r.right).length} of ${asked.length}; failed ${rows.filter((r) => r.error).length}, cut off ${rows.filter((r) => r.cutOff).length}\n${out}`);
+console.log(`\nmedian: ${mid("secs")} s a reply, first word ${mid("firstWord")} s, thinking ${mid("thought")}, repeated ${mid("repeated")}; knew ${asked.filter((r) => r.right).length} of ${asked.length}; failed ${rows.filter((r) => r.error).length}, cut off ${rows.filter((r) => r.cutOff).length}` +
+  `\nrepeated over a fifth: ${rows.filter((r) => r.repeated > 0.2).length} of ${rows.length}; lines in view at the end ${rows.at(-1)?.kept} of ${rows.at(-1)?.had}` +
+  (arg("recall") ? `; old lines shown on ${rows.filter((r) => r.recalled).length} replies, echoed (over a tenth) in ${rows.filter((r) => r.echo > 0.1).length}` : "") + `\n${out}`);
 process.exit(0);
