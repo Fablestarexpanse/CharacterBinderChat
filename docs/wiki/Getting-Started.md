@@ -46,7 +46,8 @@ air; you are Nora, a photographer new in town. Elias the baker is in the Library
 2. Type a reply and press **Enter**.
 3. Open the inspector (the panel icon at the top right) and watch **Core Mem** and **Memory** fill in as the story goes.
 
-Edit or delete any of the demo. Once deleted it stays deleted; **Library → Add the demo story** brings it back.
+Edit or delete any of the demo. Once deleted it stays deleted; **Library → Add the demo story** (also in
+Settings → Data & backup) brings it back.
 
 ## Your own story
 
@@ -55,8 +56,8 @@ Edit or delete any of the demo. Once deleted it stays deleted; **Library → Add
 2. **Library → Personas** → create who *you* are and choose **Use as me**.
 3. On the character's card, press **Chat**.
 
-## Updating
+## Before you update
 
-Download the new version over the old folder (your `data/` folder is kept) or `git pull`, then start the launcher
-again: it notices the update and rebuilds. Take a backup first if you like
-(**Settings → Data & backup → Download full backup**).
+Take a backup first if you like (**Settings → Data & backup → Download full backup**), then update as described
+under **Getting a new version** above. Starting FableChat never updates or rebuilds it: after new code arrives it
+tells you to run update.

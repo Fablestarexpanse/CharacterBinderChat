@@ -23,6 +23,8 @@ The inspector's **Memory** tab:
   kept as history (**Show history**) and the new one replaces it, so you can see what a character believed before.
 - **Entities** — the people, places and things in the story. **Merge** joins duplicates.
 - **Relationships** — the stats between characters.
+- **Promises** — what was promised and is still open. A promise closed or left open wrongly can be settled or
+  reopened here.
 
 The **Web** tab draws the story as a map; click a node to focus on it.
 

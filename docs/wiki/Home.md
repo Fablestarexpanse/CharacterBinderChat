@@ -11,13 +11,13 @@ remembers what happens in each story, and can give characters faces, voices and 
 |---|---|
 | [Getting started](Getting-Started.md) | Installing, the first run, the demo story, updating |
 | [Choosing a chat model](Chat-Models.md) | Ollama, LM Studio, OpenRouter, custom model ids, the picture reader |
-| [Characters and personas](Characters-and-Personas.md) | The Library, making and editing characters, who *you* are, importing and exporting cards |
+| [Characters and personas](Characters-and-Personas.md) | The Library, making and editing characters, who *you* are, importing and exporting cards, cards to share |
 | [Lorebooks and scenarios](Lorebooks-and-Scenarios.md) | World details that appear when they are mentioned, and reusable scene setups |
 | [How memory works](Memory.md) | Core Memory, the knowledge graph, pinning and locking facts, Peek Prompt, branching |
 | [Stories, sharing and game tools](Stories-and-Game.md) | Reading a chat back in chapters, story packages, chats and presets from other apps, dice, world events, the story narrator |
 | [Texts, calls and pictures](Texts-Calls-and-Pictures.md) | Characters who text and call you, photos both ways, the picture reader |
-| [Images and video](Images-and-Video.md) | ComfyUI, workflows, a character's look, likeness, Image Studio, clips |
-| [Voice and the narrator](Voice-and-Narrator.md) | Setting up voice, giving characters a voice, Play, Read aloud, the narrator |
+| [Images and video](Images-and-Video.md) | ComfyUI, workflows, a character's look, likeness, Image Studio, comic pages, clips |
+| [Voice and the narrator](Voice-and-Narrator.md) | Setting up voice, giving characters a voice, Play, Read aloud, the narrator, spoken calls and voice notes |
 | [Settings, data and backup](Settings-and-Backup.md) | The Settings tabs, backups, using FableChat from another device |
 | [AI agents (MCP)](AI-Agents-MCP.md) | Letting Claude or another agent build your characters |
 | [Troubleshooting](Troubleshooting.md) | When something does not work |

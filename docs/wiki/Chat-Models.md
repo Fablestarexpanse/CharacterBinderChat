@@ -54,5 +54,9 @@ it in **Settings → Chat models → Picture reader**:
 ## Which model is good?
 
 Bigger models keep characters more consistent and follow the memory better. For local use, a 7–14B instruction model
-is a good start; for long stories, a larger cloud model on OpenRouter helps. Memory is written after each reply by the
-same model, so a very slow model makes the inspector update slowly.
+is a good start; for long stories, a larger cloud model on OpenRouter helps. Memory is not written by
+the chat model: a small free model on your computer does that after each reply ([How memory works](Memory.md)).
+
+Replies crawling in LM Studio? It may have put most of the model in ordinary memory. Raise **GPU offload** in the
+model's load settings, but leave a gigabyte or two of the graphics card free for the memory model. When ComfyUI is
+running, the **System** box shows graphics memory and warns when the card is nearly full.

@@ -106,12 +106,12 @@ npm run dev
 | **Agents (MCP)** | Claude Code, Claude Desktop or any MCP client can create and edit cards, portraits included. Changes appear in open tabs within seconds, with **Undo**. |
 | **Backup & restore** | One file holds everything, memory included. Restore shows what a file contains first and keeps the database it replaces. |
 | **Image generation** | `/image <prompt>` renders through your local ComfyUI, proxied by the server. Bundled workflows include **Krea2 photo** and **MOSS photo**, which keep their own tuned sampling; import your own ComfyUI "Export (API)" files on the Workflows screen. |
-| **Comic it** (opt-in) | Turns the story since the last page into a comic page: the local memory model writes up to six panels with speech balloons and narration, FableChat lays the page out, and MOSS-Image draws it with the lettering spelled exactly. Each page carries on where the last ended, even after a branch or a deleted message. A page can be redone (new script) or re-drawn (same script); deleting the latest page lets that stretch be made again. Optional style LoRA, and a comic LoRA per character. |
-| **Texts and calls** (opt-in) | Characters you allow can text you first, send photos, or **phone** you about what would not wait for a text. Texts read like a phone's (your bubbles green, theirs gray). An incoming call or text shows on its chat in Recent Chats (Answer / Decline right there, a red count for unread texts), with a ringtone and chime you can turn off. The call screen shows their lines as captions while you type back. |
+| **Comic it** (opt-in) | Turns the story since the last page into a comic page: the local memory model writes up to six panels with speech balloons and narration, FableChat lays the page out, and MOSS-Image draws it with the lettering spelled exactly. A phone call is drawn as two places, one person to a panel. Each page carries on where the last ended, even after a branch or a deleted message. A page can be redone (new script) or re-drawn (same script); deleting the latest page lets that stretch be made again. Optional style LoRA, and a comic LoRA per character. |
+| **Texts and calls** (opt-in) | Characters you allow can text you first, send photos, or **phone** you about what would not wait for a text. Texts read like a phone's (your bubbles green, theirs gray). An incoming call or text shows on its chat in Recent Chats (Answer / Decline right there, a red count for unread texts), with a ringtone and chime you can turn off. The call screen shows their lines as captions while you type back, and speaks them when the character has a voice. A character you allow can also send a **voice note** in their own voice. |
 | **Pictures you send** | Attach, paste or drop a picture into a message. A **picture reader** (any model that can see images, on LM Studio, Ollama or OpenRouter) describes it once, so every chat model understands it and memory keeps it. |
 | **Photos and clips** | A character's photo can become a ~5 s clip with sound through **MiniMax H3**: everyone in the scene (the character, your persona, others present) is given as a reference so faces hold. Cancel stops the ComfyUI job. Chat photos and clips can also be copied to a folder you choose. |
 | **Model selector** | Every model each provider reports, plus any ID typed by hand (see [Choosing a model](#choosing-a-model)). Per-chat temperature, top-p and max tokens behind the gear icon. |
-| **Appearance** | Slate greys, violet, Geist type. Light, dark or match system; nine accent colours or any custom one. Settings is split into tabs (Appearance, Chat models, Memory, Media, Contact, Prompts, Data & backup). |
+| **Appearance** | Slate greys, violet, Geist type. Light, dark or match system; nine accent colours or any custom one. Settings is split into tabs (Appearance, Chat models, Memory, Media, Contact, Game, Prompts, Data & backup). |
 | **Phones and narrow windows** | Below 768 px the sidebar becomes a drawer and the inspector a sheet over the chat. |
 | **Local access control** | Listens on `127.0.0.1` only. Other devices are refused unless you set `FABLE_PASSWORD`; cross-site writes are refused. |
 
@@ -196,18 +196,19 @@ you edit the same card at the same moment, the agent's version is kept and you a
 ### Texts, calls and pictures
 
 Everything here is **off until you turn it on** in **Settings → Contact**, and each character has its own switches
-(editor → Contact: *May send you photos*, *May contact you*, *May call you*).
+(editor → Contact: *May send you photos*, *May send you voice notes*, *May contact you*, *May call you*).
 
-- **Text** or **Call** a character from the right-hand panel. Calls show their lines as captions for now; spoken calls
-  come with voice (below).
+- **Text** or **Call** a character from the right-hand panel. Calls show their lines as captions, and speak them in
+  the character's voice once voice is set up (below).
 - **Voice** (optional, Settings → Media → Voice): FableChat sets up and runs [VibeVoice](https://github.com/SanDiegoDude/VibeVoice)
   1.5B locally, downloading nothing until you press Set up (about 11 GB with the runtime; an NVIDIA GPU with 6–7 GB free
   is best). Give a character or persona a voice in their editor: upload a sample of a voice you have the right to use (tick
   the consent box; it is cleaned by vocal isolation once) or pick a demo voice, and Preview it. Then press Play on any
   reply to hear it in their voice, or turn on **Read replies aloud** in the chat header. Add a **Narrator** (Settings →
   Media: a female and a male narrator, and which one reads) and replies play like an audiobook: the narrator reads the
-  story, each character speaks their own lines in quotes, in one clip. Voice notes and spoken calls are next
-  (`docs/plan-voice.md`).
+  story, each character speaks their own lines in quotes, in one clip. Phone calls are spoken too, a character you
+  allow can send **voice notes**, and in a group the list icon under a reply plays the scene from there, each
+  character in their own voice.
 - **Write a text into the story.** `I text June "you still on air?"` is sent as a real text, just the quoted words, and
   the conversation carries on by text.
 - **Calls now and then.** A character allowed to call can also ring at random times, up to a pace you set (1 to 8 a
@@ -303,16 +304,17 @@ FableChat did not have, and what came of each, are in
 - [ ] Persona, scenario and lorebook fields on a par with characters
 - [ ] Agent activity view and memory tools over MCP
 - [ ] Context-budget breakdown per prompt section
-- [ ] GPU / VRAM monitoring
+- [x] Graphics memory in the sidebar (read from ComfyUI), with a warning when the card is nearly full
 - [x] Comic it: comic pages from the story, with style and character LoRAs
 - [x] Shareable character cards drawn by ComfyUI, at Magic card size, with the whole character inside
-- [x] Export a chat: a story in chapters, web page, Markdown, text, SillyTavern or FableChat file, with or without pictures and clips
+- [x] Export a chat: a story in chapters, web page, Markdown, text, SillyTavern or FableChat file, with or without pictures, clips and voice notes
 - [x] Characters who text and call you, with photos and video clips that look like them (opt-in)
 - [x] Voices for characters and personas (local VibeVoice), Play and Read replies aloud, and a narrator
+- [x] Spoken phone calls, voice notes from characters, and group scenes played through in each character's voice
 - [x] Memory and image prompts on a free local model (Ollama, or a built-in llama.cpp model FableChat downloads and runs)
 - [x] Start a chat by choosing persona, scenario, lorebooks and first message; saved first messages; archive and delete chats
 - [x] Separate install, update and start scripts (start never installs)
-- [ ] Voice notes, spoken calls and group dialogue, and the rest of [`docs/plan-contact-media.md`](docs/plan-contact-media.md)
+- [ ] Your own voice notes by microphone, characters reaching out while FableChat is closed, and the rest of [`docs/plan-contact-media.md`](docs/plan-contact-media.md)
 
 ---
 
@@ -326,7 +328,7 @@ npm run dev        # dev server with hot reload
 npm run build      # production build
 npm run lint       # ESLint
 npm run typecheck  # tsc --noEmit
-npm test           # ~565 unit tests (node --test, no server, no API key)
+npm test           # ~920 unit tests (node --test, no server, no API key)
 npm run audit:prod # high/critical advisories in what ships
 npm run eval:gate  # offline check of the extraction gate against recorded soaks
 ```

@@ -26,12 +26,27 @@ seed and size inputs itself.
   settings (workflow, size, steps…) are kept for that chat. Every picture made in the chat uses them: `/image`, photo
   messages and clips. **Use Image Studio's settings** goes back to the shared ones. The **Image Studio** page keeps the
   shared settings that new chats start from.
-- **Comic it** (switch it on in Settings → Media → Comic-it) turns the story since the last comic page into a comic
-  page: the memory model writes up to six panels with speech balloons and narration, FableChat lays the page out, and
-  MOSS-Image draws it with the lettering spelled exactly. Each press continues from where the last page ended. The art
-  style is set on the same card. It needs ComfyUI with the MOSS photo workflow's models.
+- **Comic it** — see [Comic pages](#comic-pages) below.
 - **Gallery** keeps everything made. Deleting a chat keeps its pictures (under "Deleted chat") unless you tick "Also
   delete its pictures".
+
+## Comic pages
+
+Switch it on in **Settings → Media → Comic-it**; a **Comic it** button then sits beside the picture button in the
+message box. It needs ComfyUI with the MOSS photo workflow's models.
+
+- **What a page covers:** the story since the last page. The memory model writes up to six panels with speech balloons
+  and narration, FableChat lays the page out, and MOSS-Image draws it with the lettering spelled exactly. A phone
+  call or a text is drawn as two places: one person to a panel, the other as a voice from the phone.
+- **Each page carries on** where the last one ended, even after you branch the chat or delete a message. The persona
+  you played and anyone who keeps turning up (a ghost, a stranger) keep their look from page to page.
+- **On the page in the chat:** **Redo page** writes a new script for the same stretch and draws it; **Re-draw** draws
+  the same panels and lines again (with the current looks, LoRAs and style); the bin deletes it. Deleting the latest
+  page means the next one starts where it did, so you can make that stretch again.
+- **Pages are kept inside FableChat**, so they survive ComfyUI's output folder being cleared.
+- **Style:** describe the art style on the Comic-it card, and optionally pick a **style LoRA** (LoRAs made for
+  MOSS-Image are listed first; others won't work on MOSS). A character's own comic LoRA goes in their look (below).
+- MOSS sometimes misspells a word in a long balloon; Re-draw usually fixes it.
 
 ## A character's look
 
@@ -45,6 +60,8 @@ In the editor, **How images draw them** describes them for image models:
   undressed, these lead; otherwise the usual tags. Portraits always use the usual tags. For adult characters only.
 - **Avoid** — what to keep out.
 - **LoRA** — a LoRA trained on them, with its trigger word and weight.
+- **LoRA for comic pages** — a MOSS-Image LoRA of them for Comic it and MOSS-drawn cards, kept apart from the LoRA
+  above because that one is for a different image model.
 - **Fixed seed** — the same face more often, less variety.
 - **Reference pictures** — their portrait and any picture you **Keep as reference**.
 - **Make pictures look like** them — uses the reference pictures with a likeness workflow so faces stay consistent.

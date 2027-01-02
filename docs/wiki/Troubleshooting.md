@@ -23,9 +23,10 @@ Press **Regenerate** to try again.
 
 ## Memory does not update
 
-- Memory is written after each reply by the chat model. A slow or very small model can take a while, or produce
-  nothing usable; try a larger one.
-- Check the inspector's **Memory** tab after a reply or two, not straight away.
+- Memory is written after each reply by a small model on your computer, not by the chat model. **Settings → Memory**
+  says whether one is ready and how to get it; without one, memory waits and says why.
+- It is written when you send your next line, or after two quiet minutes, so check the inspector's **Memory** tab
+  after a reply or two, not straight away.
 
 ## Pictures
 
@@ -38,13 +39,18 @@ Press **Regenerate** to try again.
 
 ## Voice
 
-- **No speaker buttons** — voice is not set up yet: **Settings → Media → Voice → Download and set up**.
+- **No Read aloud button in the chat header, or Play says voice is not set up** — **Settings → Media → Voice →
+  Download and set up**.
+- **No voice notes arrive** — three things are needed: **Settings → Contact** on, the character's **May send you
+  voice notes**, and a voice chosen for them. Then ask for one in your own line.
 - **"… has no voice yet"** — pick a demo voice or upload a sample in their editor.
 - **The first line is slow** — the model loads on the first line after a start (half a minute or so). Later lines are
   much faster.
 - **"Something else is using port 7861"** — an older voice server is still running. Restart your computer, or stop the
   other program using that port.
-- **Out of graphics memory** — stop the voice server (**Stop and free the GPU**) while making video, or close other GPU
+- **Out of graphics memory, or everything suddenly very slow** — the graphics card is full. With ComfyUI running, the
+  **System** box at the bottom left shows graphics memory and turns amber when under 1 GB is free. Stop the voice
+  server (**Stop and free the GPU**) while making video, unload a chat model you are not using, or close other GPU
   programs.
 
 ## Texts and calls never come

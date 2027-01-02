@@ -9,7 +9,7 @@
 | **Appearance** | Light, dark or match system; nine accent colours or your own; chat text size. |
 | **Chat models** | Ollama, LM Studio and OpenRouter, and the picture reader ([Choosing a chat model](Chat-Models.md)). |
 | **Memory** | How memory is written and retrieved ([How memory works](Memory.md)). |
-| **Media** | Image, video and voice connections, voice setup, the narrator, saving media to a folder. |
+| **Media** | Image, video and voice connections, voice setup, the narrator, Comic-it, saving media to a folder. |
 | **Contact** | Texts, calls and photos: the master switch, quiet hours, limits, sounds ([Texts, calls and pictures](Texts-Calls-and-Pictures.md)). |
 | **Game** | Dice, world events and the story narrator, each off until switched on ([Stories, sharing and game tools](Stories-and-Game.md)). |
 | **Prompts** | The instructions FableChat sends behind the scenes, which you can edit and reset. |
@@ -33,12 +33,13 @@ backup.
 
 **One chat** can be exported from its row in **Chats** or **Archive** (the download button). Choose:
 
-- **Web page**: opens in any browser and prints to PDF; pictures and clips are inside the page.
+- **Story in chapters**: the chat to read, under the scene titles memory wrote ([Stories, sharing and game tools](Stories-and-Game.md)).
+- **Web page**: opens in any browser and prints to PDF; pictures, clips and voice notes are inside the page.
 - **Markdown** or **Plain text**: for notes apps and editors.
 - **SillyTavern chat** (.jsonl): imports into SillyTavern and apps that read its chat files (words only).
 - **FableChat (full)** (.json): every message and field, optionally with the chat's memory (facts and Core Memory).
 
-**Pictures** (and **Clips**, when the chat has any) are optional: untick them for the words only. Spoken replies are not exported. Apart from the web page, a chat with media comes as
+**Pictures** (and **Clips** and **Voice notes**, when the chat has any) are optional: untick them for the words only. The audio of replies read aloud is not exported. Apart from the web page, a chat with media comes as
 a .zip holding the file and a media folder. An image card's picture is fetched from ComfyUI, so ComfyUI must be running
 for it; anything that could not be fetched is left out and the dialog says how many.
 
