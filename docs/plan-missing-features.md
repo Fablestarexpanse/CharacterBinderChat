@@ -75,6 +75,8 @@ Story recall's overnight check and the expiry trial stay ahead of all of these.
 
 ## 4. Story as chapters
 
+**Status: built 1 Jan 2027** (`lib/chat/chapters.ts`, the Story format in `lib/chat/chatExport.ts`; log in `cognition-plan.md`). The prose rewrite is not built and stays "only if wanted".
+
 **What people want.** The chat kept as a readable story in chapters.
 
 **What exists.** A scene summary every eighth exchange, each with a title. Chat export to HTML, Markdown and text. Comic pages.

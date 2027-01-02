@@ -16,8 +16,9 @@
 
 import type { CallEvent, Chat, Character, ImageJob, Message } from "@/lib/types";
 import { callNote } from "@/lib/chat/channel";
+import { chaptersOf, type Chapter, type ChapterRows } from "@/lib/chat/chapters";
 
-export type ChatExportFormat = "html" | "markdown" | "text" | "jsonl" | "json";
+export type ChatExportFormat = "story" | "html" | "markdown" | "text" | "jsonl" | "json";
 
 export interface ChatExportOptions {
   format: ChatExportFormat;
@@ -27,9 +28,12 @@ export interface ChatExportOptions {
   clips: boolean;
   /** FableChat format only: facts and Core Memory */
   memory: boolean;
+  /** Story format only: as Markdown, not a web page */
+  storyMarkdown?: boolean;
 }
 
 export const FORMATS: Array<{ id: ChatExportFormat; label: string; ext: string; note: string }> = [
+  { id: "story",    label: "Story in chapters", ext: "html", note: "To read: the lines under the scene titles memory wrote, no times. A web page, or Markdown." },
   { id: "html",     label: "Web page",          ext: "html",  note: "Opens in any browser; print it to make a PDF. Pictures are inside the page." },
   { id: "markdown", label: "Markdown",          ext: "md",    note: "Text with formatting, for notes apps and editors." },
   { id: "text",     label: "Plain text",        ext: "txt",   note: "Just the words." },
@@ -198,6 +202,73 @@ ${body}
 `;
 }
 
+// ── Story ────────────────────────────────────────────────────────────────────
+// The chat to read, not to look things up in: chapters (lib/chat/chapters.ts), who
+// speaks, the words, pictures in place. No times. With no chapters it is one piece.
+
+/** Lines by chapter. A line belongs to the chapter its message falls in. */
+function byChapter(ctx: ExportContext, lines: Line[], chapters: Chapter[]): Array<{ chapter?: Chapter; lines: Line[] }> {
+  if (!chapters.length) return [{ lines }];
+  const at = new Map(ctx.chat.messages.map((m, i) => [m.id, i]));
+  return chapters.map((chapter) => ({ chapter, lines: lines.filter((l) => { const i = at.get(l.id) ?? -1; return i >= chapter.from && i <= chapter.to; }) }))
+    .filter((c) => c.lines.length);
+}
+
+export function toStoryMarkdown(ctx: ExportContext, lines: Line[], media: Map<string, MediaItem>, chapters: Chapter[]): string {
+  const out = [`# ${title(ctx)}`, "", `*${[...people(ctx), ctx.userName].join(", ")}*`, ""];
+  for (const part of byChapter(ctx, lines, chapters)) {
+    if (part.chapter) out.push(`## ${part.chapter.title}`, "");
+    for (const l of part.lines) {
+      if (l.event) { out.push(`> ${l.event}`, ""); continue; }
+      if (l.text.trim()) out.push(`**${l.who}**${l.how ? ` (${l.how})` : ""}: ${l.text.trim()}`, "");
+      for (const m of l.media) {
+        const file = media.get(m.url)?.file;
+        const label = oneLine(m.caption ?? "Picture", 120).replace(/[[\]]/g, "");
+        if (file) out.push(m.kind === "image" ? `![${label}](${file})` : `[Clip: ${label}](${file})`, "");
+      }
+    }
+  }
+  return out.join("\n");
+}
+
+export function toStoryHtml(ctx: ExportContext, lines: Line[], media: Map<string, MediaItem>, chapters: Chapter[]): string {
+  const parts = byChapter(ctx, lines, chapters);
+  const body = parts.map((part, n) => {
+    const text = part.lines.map((l) => {
+      if (l.event) return `<p class="event">${esc(l.event)}</p>`;
+      const items = l.media.map((m) => {
+        const src = media.get(m.url)?.dataUrl ?? media.get(m.url)?.file;
+        if (!src) return "";
+        return m.kind === "image" ? `<figure><img src="${esc(src)}" alt="${esc(oneLine(m.caption ?? "Picture", 120))}"></figure>` : `<figure><video src="${esc(src)}" controls></video></figure>`;
+      }).join("");
+      return `${l.text.trim() ? `<p><b>${esc(l.who)}</b>${l.how ? ` <i>${esc(l.how)}</i>` : ""}<br>${prose(l.text)}</p>` : ""}${items}`;
+    }).join("\n");
+    return part.chapter ? `<section id="c${n + 1}"><h2>${esc(part.chapter.title)}</h2>\n${text}</section>` : text;
+  }).join("\n");
+  const contents = parts.length > 1 ? `<nav><ol>${parts.map((p, n) => `<li><a href="#c${n + 1}">${esc(p.chapter?.title ?? "")}</a></li>`).join("")}</ol></nav>` : "";
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title(ctx))}</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf8;--fg:#1f1d1a;--muted:#6b665e;--line:#e5e1da}
+@media (prefers-color-scheme:dark){:root{--bg:#161514;--fg:#ece8e1;--muted:#a39d93;--line:#34312d}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.7 Georgia,"Times New Roman",serif}
+main{max-width:680px;margin:0 auto;padding:48px 20px 96px}
+h1{font-size:32px;line-height:1.25;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 32px;font-style:italic}
+h2{font-size:24px;margin:56px 0 20px;padding-top:24px;border-top:1px solid var(--line);break-after:avoid}
+nav ol{margin:0 0 24px;padding-left:24px;color:var(--muted)}nav a{color:inherit}
+p{margin:0 0 18px}p b{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}p i{font-size:13px;color:var(--muted)}
+em{color:var(--muted)}.event{text-align:center;color:var(--muted);font-size:14px}
+figure{margin:0 0 18px}img,video{max-width:100%;border-radius:6px;display:block}
+@media print{body{background:#fff;color:#000}nav,video{display:none}section{break-before:page}}
+</style></head>
+<body><main><h1>${esc(title(ctx))}</h1><p class="sub">${esc([...people(ctx), ctx.userName].join(", "))}</p>
+${contents}
+${body}
+</main></body></html>
+`;
+}
+
 /** SillyTavern's chat file: a header line, then one line per message */
 export function toSillyTavern(ctx: ExportContext, lines: Line[]): string {
   const character = people(ctx)[0] ?? "Character";
@@ -249,7 +320,7 @@ const toDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => {
   r.readAsDataURL(blob);
 });
 
-export interface ExportResult { file: string; included: number; missing: number }
+export interface ExportResult { file: string; included: number; missing: number; /** Story format: how many chapters it found */ chapters?: number }
 
 /** Build the chosen export and download it. */
 export async function exportChat(ctx: ExportContext, opts: ChatExportOptions, onProgress?: (done: number, total: number) => void): Promise<ExportResult> {
@@ -257,6 +328,8 @@ export async function exportChat(ctx: ExportContext, opts: ChatExportOptions, on
   const lines = transcript(ctx, opts);
   const items = opts.format === "jsonl" ? [] : mediaOf(lines);
   const bytes = new Map<string, Uint8Array>();
+  /** Media goes inside the page, not beside it */
+  const inPage = opts.format === "html" || (opts.format === "story" && !opts.storyMarkdown);
   let missing = 0;
   for (const [i, m] of items.entries()) {
     onProgress?.(i, items.length);
@@ -266,7 +339,7 @@ export async function exportChat(ctx: ExportContext, opts: ChatExportOptions, on
       const blob = await res.blob();
       const ext = EXT[blob.type.split(";")[0]] ?? (m.kind === "image" ? "png" : "mp4");
       m.file = `media/${String(i + 1).padStart(3, "0")}.${ext}`;
-      if (opts.format === "html") m.dataUrl = await toDataUrl(blob);
+      if (inPage) m.dataUrl = await toDataUrl(blob);
       else bytes.set(m.file, new Uint8Array(await blob.arrayBuffer()));
     } catch { missing++; }
   }
@@ -285,14 +358,21 @@ export async function exportChat(ctx: ExportContext, opts: ChatExportOptions, on
     memory = { facts, coreMemory: core };
   }
 
+  let chapters: Chapter[] = [];
+  if (opts.format === "story") {
+    const rows = await fetch(`/api/drawer/chapters?chatId=${encodeURIComponent(ctx.chat.id)}`).then((r) => (r.ok ? r.json() as Promise<ChapterRows> : null)).catch(() => null);
+    if (rows) chapters = chaptersOf(ctx.chat.messages.map((m) => m.id), rows);
+  }
+
   const fmt = FORMATS.find((f) => f.id === opts.format)!;
-  const text = opts.format === "html" ? toHtml(ctx, lines, map)
+  const text = opts.format === "story" ? (opts.storyMarkdown ? toStoryMarkdown : toStoryHtml)(ctx, lines, map, chapters)
+    : opts.format === "html" ? toHtml(ctx, lines, map)
     : opts.format === "markdown" ? toMarkdown(ctx, lines, map)
     : opts.format === "text" ? toText(ctx, lines, map)
     : opts.format === "jsonl" ? toSillyTavern(ctx, lines)
     : toFableJson(ctx, map, memory);
   const base = `${fileSafe(title(ctx))}_${new Date().toISOString().slice(0, 10)}`;
-  const main = `${base}.${fmt.ext}`;
+  const main = `${base}.${opts.format === "story" && opts.storyMarkdown ? "md" : fmt.ext}`;
 
   let blob: Blob, file: string;
   if (bytes.size > 0) {
@@ -300,7 +380,7 @@ export async function exportChat(ctx: ExportContext, opts: ChatExportOptions, on
     blob = new Blob([zip as BlobPart], { type: "application/zip" });
     file = `${base}.zip`;
   } else {
-    blob = new Blob([text], { type: opts.format === "html" ? "text/html" : opts.format === "json" ? "application/json" : "text/plain" });
+    blob = new Blob([text], { type: inPage ? "text/html" : opts.format === "json" ? "application/json" : "text/plain" });
     file = main;
   }
   const url = URL.createObjectURL(blob);
@@ -308,5 +388,5 @@ export async function exportChat(ctx: ExportContext, opts: ChatExportOptions, on
   a.href = url; a.download = file;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return { file, included: items.length - missing, missing };
+  return { file, included: items.length - missing, missing, ...(opts.format === "story" ? { chapters: chapters.length } : {}) };
 }

@@ -22,6 +22,7 @@ import {
 import { listMemorySources, transferMemory } from "./transfer";
 import { dropCopiesOfClosed, memoryImage, turnChanges, undoChanges, type TurnChange } from "./turnUndo";
 import { correctPresence, type PresenceChange } from "./presence";
+import type { ChapterRows } from "@/lib/chat/chapters";
 import { saveMemorySnapshot, branchMemory, type BranchMemoryInput } from "./branch";
 import type {
   DbEntity,
@@ -1297,6 +1298,19 @@ export class FableStore {
            (SELECT rowid FROM memory_receipts WHERE chat_id = ? ORDER BY rowid DESC LIMIT ?)`
       ).run(chatId, chatId, UNDO_TURNS);
     }).immediate();
+  }
+
+  /** Scene cards and what each settled reply's snapshot held, for lib/chat/chapters.ts. Reflections and bond cards are not scenes. */
+  chapterRows(chatId: string): ChapterRows {
+    const scenes = (this.db.prepare(`SELECT id, title, content, created_at AS at FROM memory_cards WHERE chat_id = ? AND tags LIKE '%"episode"%' ORDER BY id`)
+      .all(chatId) as ChapterRows["scenes"]);
+    const snaps = (this.db.prepare("SELECT message_id, created_at, data FROM memory_snapshots WHERE chat_id = ?")
+      .all(chatId) as Array<{ message_id: string; created_at: number; data: string }>).map((s) => {
+        let card: unknown;
+        try { card = JSON.parse(s.data)?.marks?.card; } catch { /* unreadable: its time still counts */ }
+        return { messageId: s.message_id, at: s.created_at, ...(typeof card === "number" ? { card } : {}) };
+      });
+    return { scenes, snaps };
   }
 
   /** Put right who was there for lines already remembered. null: no such group chat. See lib/db/presence.ts. */

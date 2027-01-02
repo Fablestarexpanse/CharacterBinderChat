@@ -33,14 +33,15 @@ export function ExportChatDialog({ chat, open, onClose }: { chat: Chat; open: bo
   const fmt = FORMATS.find((f) => f.id === opts.format)!;
   /** Media that will actually go in: ticked, and the chat has some */
   const anyMedia = (opts.pictures && has.image > 0) || (opts.clips && has.video > 0);
-  const withFiles = !noMedia && opts.format !== "html" && anyMedia;
+  const inPage = opts.format === "html" || (opts.format === "story" && !opts.storyMarkdown);
+  const withFiles = !noMedia && !inPage && anyMedia;
 
   const run = async () => {
     setResult(null);
     setBusy("Getting ready");
     try {
       const r = await exportChat(ctx, opts, (done, total) => setBusy(total ? `Collecting media ${done}/${total}` : "Writing the file"));
-      setResult({ kind: r.missing ? "error" : "ok", text: `Saved ${r.file}.${r.missing ? ` ${r.missing} picture${r.missing === 1 ? "" : "s"} or clip${r.missing === 1 ? "" : "s"} could not be fetched (an image card's picture needs ComfyUI running) and ${r.missing === 1 ? "is" : "are"} left out.` : ""}` });
+      setResult({ kind: r.missing ? "error" : "ok", text: `Saved ${r.file}.${r.chapters === undefined ? "" : r.chapters ? ` ${r.chapters} chapter${r.chapters === 1 ? "" : "s"}.` : " Memory has written no scenes for this chat yet, so it is in one piece."}${r.missing ? ` ${r.missing} picture${r.missing === 1 ? "" : "s"} or clip${r.missing === 1 ? "" : "s"} could not be fetched (an image card's picture needs ComfyUI running) and ${r.missing === 1 ? "is" : "are"} left out.` : ""}` });
     } catch (e) {
       setResult({ kind: "error", text: `Export failed: ${e instanceof Error ? e.message : String(e)}` });
     } finally {
@@ -97,9 +98,16 @@ export function ExportChatDialog({ chat, open, onClose }: { chat: Chat; open: bo
             {box("pictures", "Pictures", has.image)}
             {has.video > 0 && box("clips", "Clips", has.video)}
             {opts.format === "json" && box("memory", "Memory (facts and Core Memory)")}
+            {opts.format === "story" && (
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="checkbox" checked={!!opts.storyMarkdown} onChange={(e) => setOpts({ ...opts, storyMarkdown: e.target.checked })}
+                  className="h-4 w-4 accent-[var(--purple)]" aria-label="As Markdown" />
+                <span>As Markdown, not a web page</span>
+              </label>
+            )}
             <p className="text-[11px] text-[var(--muted-fg)]">
               {!anyMedia ? "Words only, one file."
-                : opts.format === "html" ? "One file: pictures and clips are inside the page."
+                : inPage ? "One file: pictures and clips are inside the page."
                 : withFiles ? "A .zip: the file plus a media folder." : "One file."}
             </p>
           </div>
