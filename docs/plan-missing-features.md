@@ -103,7 +103,7 @@ Story recall's overnight check and the expiry trial stay ahead of all of these.
 
 ## 6. Journals and set wake-up times
 
-**Status: built 1 Jan 2027** (`lib/chat/journal.ts`, `decideWakeUp` in `lib/outreach/rules.ts`; log in `cognition-plan.md`). The journal switch is per character per chat, in the inspector. About one event in ten of an entry is wrong on the 4B model; a set-time text was not watched going out in a browser.
+**Status: built 1 Jan 2027** (`lib/chat/journal.ts`, `decideWakeUp` in `lib/outreach/rules.ts`; log in `cognition-plan.md`). The journal switch is per character per chat, in the inspector. About one event in ten of an entry is wrong on the 4B model; a set-time text was then watched going out through the real tick (`set-time.mjs`, same day).
 
 **What people want.** Characters with their own lives: they wake at set times, write a journal, and the journal can be found later.
 
