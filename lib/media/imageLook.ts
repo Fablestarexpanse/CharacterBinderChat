@@ -15,6 +15,7 @@
 // what the photo shows, so the choice follows the story without another model
 // call. These are fictional adult characters on the user's own machine.
 
+import { ASSET_URL } from "@/lib/media/assetUrl";
 import type { ImageGenerationSettings } from "@/lib/types";
 
 export interface ImageLook {
@@ -150,8 +151,8 @@ export const MAX_REFERENCES = 4;
  */
 export function referencesFor(who: { avatar?: string; referenceImages?: string[] } | undefined): string[] {
   if (!who) return [];
-  const own = (who.referenceImages ?? []).filter((u) => u.startsWith("/api/assets/"));
-  const list = own.length ? own : who.avatar?.startsWith("/api/assets/") ? [who.avatar.split("?")[0]] : [];
+  const own = (who.referenceImages ?? []).filter((u) => ASSET_URL.test(u));
+  const list = own.length ? own : who.avatar && ASSET_URL.test(who.avatar) ? [who.avatar.split("?")[0]] : [];
   return [...new Set(list)].slice(0, MAX_REFERENCES);
 }
 

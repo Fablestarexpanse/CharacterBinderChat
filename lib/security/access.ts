@@ -23,6 +23,8 @@ export interface AccessInput {
   host:           string | null;
   origin:         string | null;
   secFetchSite:   string | null;
+  /** The path asked for; without it only writes are checked for another site's hand */
+  path?:          string;
   authorization:  string | null;
   /** FABLE_PASSWORD, if set. */
   password:       string | undefined;
@@ -79,6 +81,12 @@ export function checkAccess(i: AccessInput): AccessDecision {
       allow: false, status: 403,
       message: "FableChat only answers on localhost. To use it from another device, set FABLE_PASSWORD and start the server bound to that device's network.",
     };
+  }
+
+  // Another site's page may open FableChat (a link, a bookmark page), but not call its API, reads
+  // included: a read can still make the server fetch an address or write a backup copy.
+  if (i.secFetchSite === "cross-site" && i.path?.startsWith("/api/")) {
+    return { allow: false, status: 403, message: "Cross-site request refused" };
   }
 
   if (MUTATING.has(i.method.toUpperCase())) {

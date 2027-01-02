@@ -54,9 +54,12 @@ export function saveConnection(raw: unknown, key?: string): { ok: true; connecti
   const v = validateConnection(raw);
   if (!v.ok) return v;
   const store = getStore();
+  const before = listConnections().find((c) => c.id === v.value.id);
   const list = listConnections().filter((c) => c.id !== v.value.id);
   list.push(v.value);
   store.setKv(LIST_KEY, JSON.stringify(list));
+  // A key was entered for one service at one address. Moved elsewhere, the connection needs it given again.
+  if (key === undefined && before && (before.baseUrl !== v.value.baseUrl || before.provider !== v.value.provider)) store.setKv(secretKey(v.value.id), null);
   if (key !== undefined) {
     const k = key.trim();
     store.setKv(secretKey(v.value.id), k ? encryptSecret(k, loadKey(keyDir())) : null);
@@ -179,6 +182,8 @@ export async function testConnection(c: MediaConnection, key: string | null): Pr
       }
       case "vibevoice": {
         // FableChat's own server: start it if it is not running, then speak a real sentence
+        // The token opens FableChat's own voice server, so it goes nowhere else
+        if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/i.test(c.baseUrl)) return { ok: false, label: "FableChat's voice is its own server on this computer; it cannot be at another address." };
         try { await ensureRunning(); } catch (e) { return { ok: false, label: e instanceof Error ? e.message : String(e) }; }
         const started = Date.now();
         const res = await fetch(`${c.baseUrl}/audio/speech`, {

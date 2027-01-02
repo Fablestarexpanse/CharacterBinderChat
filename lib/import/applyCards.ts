@@ -30,12 +30,20 @@ export interface ImportResult {
   archive?: boolean;
 }
 
+/** The largest file the window-wide import reads */
+export const MAX_IMPORT_BYTES = 512 * 1024 * 1024;
+
 export async function importCardFiles(files: File[]): Promise<ImportResult[]> {
   const results: ImportResult[] = [];
   let characterOpened = false;
 
   for (const file of files) {
     try {
+      // No card, chat or archive is near this size; past it the browser would only run out of memory reading it
+      if (file.size > MAX_IMPORT_BYTES) {
+        results.push({ file: file.name, ok: false, message: `too large to import (${Math.round(file.size / 1e6)} MB; the limit is ${MAX_IMPORT_BYTES / (1024 * 1024)} MB).` });
+        continue;
+      }
       // A CharacterBinder archive is a whole collection, not a card
       if (/\.zip$/i.test(file.name) || isZip(new Uint8Array(await file.slice(0, 4).arrayBuffer()))) {
         results.push(await importArchive(file));
@@ -200,9 +208,11 @@ async function applyCard(
 
     case "persona": {
       const id = store.addPersona({ name: card.name, description: card.description, ...(card.image ? { image: card.image } : {}) });
-      store.setActivePersona(id);
+      // Yours stays yours: a persona from a file becomes who you are only when you had none
+      const first = !useFableStore.getState().activePersonaId;
+      if (first) store.setActivePersona(id);
       ui.setActiveSection("characters");
-      return { file: file.name, ok: true, message: `persona "${card.name}" imported and set active.` };
+      return { file: file.name, ok: true, message: `persona "${card.name}" imported${first ? " and set active" : ". Choose it in Library → Personas to play as them"}.` };
     }
 
     case "scenario": {

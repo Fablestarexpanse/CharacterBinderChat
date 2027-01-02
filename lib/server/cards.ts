@@ -8,6 +8,7 @@
 // previous version, and an event the tab announces with an Undo. An agent that
 // misjudges can be reversed; nothing here is a one-way door.
 
+import { importedPicture } from "@/lib/media/assetUrl";
 import { cleanImageLook } from "@/lib/media/imageLook";
 import type { FableStore } from "@/lib/db/store";
 import type { Character, LoreEntry, Lorebook, LorebookSettings } from "@/lib/types";
@@ -171,7 +172,7 @@ export function createCard(store: FableStore, type: CardType, payload: unknown, 
         if (!here) sidekick = bookRow(store, imported.embeddedBook);
         lorebookId = here ?? sidekick!.id;
       }
-      primary = { ...stripUndefined(d), id, name: d.name ?? "", description: d.description ?? "", tags: d.tags ?? [], ...(lorebookId ? { lorebookId } : {}), createdAt: nowIso(), updatedAt: nowIso() };
+      primary = { ...stripUndefined({ ...d, avatar: importedPicture(d.avatar) }), id, name: d.name ?? "", description: d.description ?? "", tags: d.tags ?? [], ...(lorebookId ? { lorebookId } : {}), createdAt: nowIso(), updatedAt: nowIso() };
       touches.push({ collection: "characters", id, row: primary });
       if (sidekick) touches.push({ collection: "lorebooks", id: sidekick.id, row: sidekick });
       break;

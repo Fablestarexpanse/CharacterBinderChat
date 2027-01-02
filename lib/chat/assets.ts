@@ -2,13 +2,15 @@
 // Upload an image to the asset store and get back the /api/assets/<hash> URL to put
 // in a row, and ask for a size-appropriate copy when displaying one. Client-safe.
 
+import { ASSET_URL } from "@/lib/media/assetUrl";
 import { downscaleImage } from "@/lib/image/downscale";
 
 /** The style that puts a chat's picture behind its lines, under a wash of the surface colour so words stay readable; none without a stored picture */
 export const backgroundStyle = (url: string | undefined): { backgroundImage: string } | undefined =>
   isAssetUrl(url) ? { backgroundImage: `linear-gradient(color-mix(in srgb, var(--card) 80%, transparent), color-mix(in srgb, var(--card) 80%, transparent)), url("${url.replace(/[^\w/.-]/g, "")}")` } : undefined;
 
-export const isAssetUrl = (src: string | undefined): src is string => !!src && src.startsWith("/api/assets/");
+/** A picture the asset store holds: the prefix, then its 64-character hash, and nothing that could lead elsewhere ("/api/assets/../secrets" is not one) */
+export const isAssetUrl = (src: string | undefined): src is string => !!src && ASSET_URL.test(src);
 
 /**
  * The URL to display `src` at about `px` CSS pixels. Asset URLs get a resized copy

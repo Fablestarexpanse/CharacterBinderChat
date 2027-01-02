@@ -10,6 +10,7 @@
 
 import { cleanImageLook, type ImageLook } from "@/lib/media/imageLook";
 import { splitKeys } from "@/lib/cards/loreKeys";
+import { importedPicture } from "@/lib/media/assetUrl";
 import type { Character, LoreEntry, LorebookSettings } from "@/lib/types";
 
 export interface CharacterBookEntry {
@@ -181,7 +182,7 @@ export function cardToCharacterDraft(json: unknown): Partial<Character> | null {
     personality:  str(data, "personality"),
     scenario:     str(data, "scenario"),
     firstMessage: str(data, "first_mes") ?? str(data, "firstMessage") ?? str(data, "first_message"),
-    avatar:       avatar && avatar !== "none" ? avatar : undefined,
+    avatar:       importedPicture(avatar),
     tags:         strList(data.tags),
     exampleDialogue:         nonEmpty(str(data, "mes_example") ?? str(data, "example_dialogs")),
     systemPrompt:            nonEmpty(str(data, "system_prompt")),

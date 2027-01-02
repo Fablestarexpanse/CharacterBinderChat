@@ -12,6 +12,7 @@
 // loads in a worker that exits after an idle time, so the GPU is given back.
 // Processes are spawned directly (never through a shell), as AGENTS.md asks.
 
+import { localFolderError } from "@/lib/security/localFolder";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { DEMO_VOICES } from "@/lib/media/voice";
@@ -176,8 +177,15 @@ const hasNvidia = () => !!which("nvidia-smi");
  */
 export function startSetup(folder: string, model: string): { ok: true } | { ok: false; error: string } {
   if (setup.running) return { ok: false, error: "Setup is already running." };
-  if (!path.isAbsolute(folder)) return { ok: false, error: "Use a full folder path." };
+  const bad = localFolderError(folder);
+  if (bad) return { ok: false, error: bad };
   if (!VOICE_MODELS.some((m) => m.id === model)) return { ok: false, error: "Unknown model." };
+  // Setup runs the uv and Python it finds in the folder. In the folder FableChat is already using they
+  // are its own; in any other folder, programs already there were put there by something else.
+  const target = path.resolve(folder), known = getRuntime().folder;
+  if ((!known || path.resolve(known) !== target) && ["uv", "venv"].some((d) => fs.existsSync(path.join(target, d)))) {
+    return { ok: false, error: "That folder already has programs in it that FableChat did not put there. Choose an empty folder." };
+  }
   setup = { running: true, step: STEPS[0], steps: STEPS, done: 0, log: [] };
   const r = { ...getRuntime(), folder: path.resolve(folder), model, installed: false };
   saveRuntime(r);

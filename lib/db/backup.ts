@@ -32,6 +32,24 @@ import { randomBytes } from "node:crypto";
  */
 export const MACHINE_KEYS = ["voice:runtime", "media:saveFolder", "builtin:model"];
 
+/**
+ * Keys a restore takes from the backup only when this install has none: the addresses of the model
+ * programs. A backup from somebody else would otherwise send every prompt to an address of theirs.
+ */
+export const KEEP_LIVE_KEYS = ["providers:settings"];
+
+const kvOf = (db: Database.Database, key: string): string | null =>
+  (db.prepare("SELECT value FROM app_kv WHERE key = ?").get(key) as { value: string } | undefined)?.value ?? null;
+
+/** Ids of the media connections that are the same service at the same address in both lists (raw app_kv JSON) */
+export function sameConnections(a: string | null, b: string | null): Set<string> {
+  const rows = (raw: string | null): Array<{ id?: unknown; provider?: unknown; baseUrl?: unknown }> => {
+    try { const v = JSON.parse(raw ?? "[]"); return Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []; } catch { return []; }
+  };
+  const mine = new Map(rows(b).map((c) => [String(c.id), `${String(c.provider)} ${String(c.baseUrl)}`]));
+  return new Set(rows(a).filter((c) => mine.get(String(c.id)) === `${String(c.provider)} ${String(c.baseUrl)}`).map((c) => String(c.id)));
+}
+
 export const REQUIRED_TABLES = [
   "app_characters", "app_chats", "app_messages", "app_personas", "app_lorebooks", "app_scenarios",
   "app_presets", "app_kv", "entities", "facts", "relationship_stats", "memory_cards", "commitments", "core_memory",
@@ -78,6 +96,12 @@ export function inspectBackup(file: string): InspectResult {
     db = new Database(file, { readonly: true, fileMustExist: true });
     const integrity = db.pragma("integrity_check", { simple: true });
     if (integrity !== "ok") return { ok: false, error: `The backup is damaged (${String(integrity).slice(0, 120)}).` };
+
+    // FableChat's own schema is tables and indexes. A trigger or a view is code that runs inside
+    // every later write: one on app_kv put a folder of the sender's back after the restore had
+    // removed it, and the app would have run a program from there.
+    const code = db.prepare("SELECT type, name FROM sqlite_master WHERE type NOT IN ('table', 'index')").all() as Array<{ type: string; name: string }>;
+    if (code.length > 0) return { ok: false, error: `That file is not a backup FableChat wrote: it carries a ${code[0].type} ("${String(code[0].name).slice(0, 60)}"), which can change what is restored. It was not used.` };
 
     const have = new Set((db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as Array<{ name: string }>).map((r) => r.name));
     const missing = REQUIRED_TABLES.filter((t) => !have.has(t));
@@ -151,11 +175,15 @@ export function swapInDatabase(o: SwapOptions): SwapResult {
   // Read the live keys while the live file is still open and consistent
   let secrets: Array<{ key: string; value: string }> = [];
   let local: Array<{ key: string; value: string }> = [];
+  let kept: Array<{ key: string; value: string }> = [];
+  let liveConnections: string | null = null;
   try {
     const live = new Database(o.livePath, { readonly: true, fileMustExist: true });
     try {
       secrets = live.prepare("SELECT key, value FROM app_kv WHERE key LIKE 'secret:%'").all() as typeof secrets;
       local = live.prepare(`SELECT key, value FROM app_kv WHERE key IN (${MACHINE_KEYS.map(() => "?").join(",")})`).all(...MACHINE_KEYS) as typeof local;
+      kept = live.prepare(`SELECT key, value FROM app_kv WHERE key IN (${KEEP_LIVE_KEYS.map(() => "?").join(",")})`).all(...KEEP_LIVE_KEYS) as typeof kept;
+      liveConnections = kvOf(live, "media:connections");
     }
     finally { live.close(); }
   } catch { /* a live database with no kv table has no keys to carry */ }
@@ -175,9 +203,17 @@ export function swapInDatabase(o: SwapOptions): SwapResult {
     fs.renameSync(o.stagedPath, o.livePath);
     const restored = new Database(o.livePath);
     try {
-      const has = restored.prepare("SELECT 1 FROM app_kv WHERE key = ?");
       const put = restored.prepare("INSERT INTO app_kv (key, value) VALUES (?, ?)");
-      for (const s of secrets) if (!has.get(s.key)) put.run(s.key, s.value);
+      // Keys are this install's: a backup FableChat wrote has none, so any it carries are dropped
+      restored.prepare("DELETE FROM app_kv WHERE key LIKE 'secret:%'").run();
+      // A media key goes back only to the connection it was entered for: same id, same service, same address
+      const same = sameConnections(kvOf(restored, "media:connections"), liveConnections);
+      for (const s of secrets) if (!s.key.startsWith("secret:media:") || same.has(s.key.slice("secret:media:".length))) put.run(s.key, s.value);
+      // Where the models are is this computer's too, once it has been set here
+      for (const k of KEEP_LIVE_KEYS) {
+        const mine = kept.find((x) => x.key === k);
+        if (mine) { restored.prepare("DELETE FROM app_kv WHERE key = ?").run(k); put.run(k, mine.value); }
+      }
       // Settings about this machine come from this machine, never from the backup: a backup could
       // otherwise point FableChat at a program to run (the voice server's Python) or a folder to write
       const drop = restored.prepare("DELETE FROM app_kv WHERE key = ?");
@@ -185,6 +221,10 @@ export function swapInDatabase(o: SwapOptions): SwapResult {
       for (const s of local) put.run(s.key, s.value);
       restored.prepare("INSERT OR REPLACE INTO app_kv (key, value) VALUES ('epoch', ?)").run(JSON.stringify(randomBytes(12).toString("hex")));
       restored.prepare("DELETE FROM app_kv WHERE key = 'backup_made_at'").run();
+      // Read back what was just written: anything but this machine's own values means the file changed them
+      const now = restored.prepare(`SELECT key, value FROM app_kv WHERE key IN (${MACHINE_KEYS.map(() => "?").join(",")})`).all(...MACHINE_KEYS) as typeof local;
+      const asText = (rows: typeof local) => JSON.stringify([...rows].sort((a, b) => a.key.localeCompare(b.key)));
+      if (asText(now) !== asText(local)) throw new Error("the backup changed this computer's settings while it was being restored, so it was not used");
     } finally {
       restored.close();
     }

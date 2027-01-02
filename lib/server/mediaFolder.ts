@@ -6,6 +6,7 @@
 // that cannot be written never fails the photo or clip: the reason is
 // returned so the app can show it.
 
+import { localFolderError } from "@/lib/security/localFolder";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { getStore } from "@/lib/db";
@@ -38,6 +39,8 @@ export async function checkFolder(raw: string): Promise<{ ok: true; folder: stri
   const p = raw.trim().replace(/^["']|["']$/g, "");
   if (!p) return { ok: false, error: "Give a folder path." };
   if (!path.isAbsolute(p)) return { ok: false, error: "Use a full path, for example F:\\FableChat media or /home/you/FableChat." };
+  const bad = localFolderError(p);
+  if (bad) return { ok: false, error: bad };
   const folder = path.resolve(p);
   try {
     await fs.mkdir(folder, { recursive: true });

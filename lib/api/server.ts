@@ -22,6 +22,7 @@ export function guard(req: Request): Response | null {
     host:          req.headers.get("host"),
     origin:        req.headers.get("origin"),
     secFetchSite:  req.headers.get("sec-fetch-site"),
+    path:          (() => { try { return new URL(req.url).pathname; } catch { return undefined; } })(),
     authorization: req.headers.get("authorization"),
     password:      process.env.FABLE_PASSWORD || undefined,
   });

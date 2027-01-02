@@ -1,6 +1,15 @@
 import { NextRequest } from "next/server";
 import { parseProviderBase } from "@/lib/llm/callers";
 import { badRequest, guardPassThrough, passThroughHeaders } from "@/lib/api/server";
+import { getStore } from "@/lib/db";
+import { cleanProviderPrefs } from "@/lib/settings/providerPrefs";
+
+/** The ComfyUI address kept in Settings (the server's copy), or the usual one on this computer */
+function savedComfyBase(): string | null {
+  let saved: string | undefined;
+  try { saved = cleanProviderPrefs(JSON.parse(getStore().getKv("providers:settings") ?? "null"))?.comfyui.baseUrl; } catch { /* none saved */ }
+  return parseProviderBase(saved || "http://127.0.0.1:8188");
+}
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +35,11 @@ async function proxy(
     req.nextUrl.searchParams.get("base") ?? "http://127.0.0.1:8188");
   if (!base) {
     return badRequest("base must be an http(s) URL");
+  }
+  // Opened to other devices with a password, this route would reach anything this computer can.
+  // There it forwards only to the ComfyUI address saved in Settings.
+  if (process.env.FABLE_PASSWORD && base !== savedComfyBase()) {
+    return Response.json({ ok: false, error: "That is not the ComfyUI address saved in Settings." }, { status: 403 });
   }
 
   const search = new URLSearchParams(req.nextUrl.searchParams);

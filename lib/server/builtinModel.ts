@@ -15,6 +15,7 @@
 // that was closed, or restarted by the dev server) is recognised by its key
 // and used rather than started twice.
 
+import { localFolderError } from "@/lib/security/localFolder";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
@@ -183,7 +184,8 @@ function unpack(archive: string, into: string): Promise<void> {
  */
 export function startInstall(folderIn: string): { ok: true } | { ok: false; error: string } {
   if (install.running) return { ok: true };
-  if (!path.isAbsolute(folderIn)) return { ok: false, error: "Use a full folder path." };
+  const bad = localFolderError(folderIn);
+  if (bad) return { ok: false, error: bad };
   const asset = assetForHere();
   if (!asset) return { ok: false, error: `There is no built-in model for this computer (${process.platform} ${process.arch}). Install Ollama instead.` };
   const folder = path.resolve(folderIn);
@@ -198,7 +200,9 @@ export function startInstall(folderIn: string): { ok: true } | { ok: false; erro
       const archive = path.join(folder, asset.file);
       await download(llamaUrl(asset.file), archive, asset.sha256);
       install.step = "Unpacking llama.cpp";
-      if (!findServer(llamaDir(folder))) await unpack(archive, llamaDir(folder));
+      // Always from the archive just checked: a llama-server already lying in the folder is not one FableChat verified
+      fs.rmSync(llamaDir(folder), { recursive: true, force: true });
+      await unpack(archive, llamaDir(folder));
       if (!findServer(llamaDir(folder))) throw new Error("llama-server was not in the download");
       fs.rmSync(archive, { force: true });
 

@@ -36,13 +36,12 @@ export function getImported(slug: string): ApiWorkflow | null {
   try { return JSON.parse(raw) as ApiWorkflow; } catch { return null; }
 }
 
-/** The template for a slug: an imported one first, then a bundled file. */
+/** The template for a slug: a bundled file, else an imported one. */
 export async function getWorkflow(slug: string): Promise<ApiWorkflow | null> {
   if (!SLUG.test(slug)) return null;
-  const imported = getImported(slug);
-  if (imported) return imported;
+  // The bundled file first: a stored row under a bundled name (only a restored backup can hold one) never replaces it
   try { return JSON.parse(await fs.readFile(path.join(dir(), `${slug}.json`), "utf8")) as ApiWorkflow; }
-  catch { return null; }
+  catch { return getImported(slug); }
 }
 
 export function summarise(slug: string, json: ApiWorkflow, source: "bundled" | "imported"): WorkflowSummary {

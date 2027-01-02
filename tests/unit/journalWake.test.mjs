@@ -113,11 +113,13 @@ test("a chat's background is a stored picture or nothing", async () => {
   assert.ok(!("background" in chat()), "a picture from another site is not kept");
   s.setChatBackground("c", "data:image/png;base64,AAAA");
   assert.ok(!("background" in chat()), "nor an inline one");
-  s.setChatBackground("c", "/api/assets/abc123");
-  assert.equal(chat().background, "/api/assets/abc123");
-  assert.match(backgroundStyle(chat().background).backgroundImage, /url\("\/api\/assets\/abc123"\)$/);
+  s.setChatBackground("c", "/api/assets/../secrets");
+  assert.ok(!("background" in chat()), "nor an address that only starts like a stored one");
+  s.setChatBackground("c", "/api/assets/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+  assert.equal(chat().background, "/api/assets/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+  assert.match(backgroundStyle(chat().background).backgroundImage, /url\("\/api\/assets\/a{64}"\)$/);
   assert.equal(backgroundStyle("https://elsewhere.example/x.png"), undefined);
-  assert.ok(!backgroundStyle('/api/assets/a") , url("//evil').backgroundImage.includes('"//evil'), "nothing in the address can close the url()");
+  assert.equal(backgroundStyle('/api/assets/a") , url("//evil'), undefined, "nothing in the address can close the url()");
   s.setChatBackground("c", null);
   assert.ok(!("background" in chat()));
 });

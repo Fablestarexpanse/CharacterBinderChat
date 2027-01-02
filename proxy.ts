@@ -11,6 +11,7 @@ export function proxy(request: NextRequest) {
     host:          request.headers.get("host"),
     origin:        request.headers.get("origin"),
     secFetchSite:  request.headers.get("sec-fetch-site"),
+    path:          request.nextUrl.pathname,
     authorization: request.headers.get("authorization"),
     password:      process.env.FABLE_PASSWORD || undefined,
   });
