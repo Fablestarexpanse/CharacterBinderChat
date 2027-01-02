@@ -211,6 +211,8 @@ Everything here is **off until you turn it on** in **Settings → Contact**, and
   character in their own voice.
 - **Write a text into the story.** `I text June "you still on air?"` is sent as a real text, just the quoted words, and
   the conversation carries on by text.
+- **Texts in real time** (optional, Settings → Contact). A text sent hours or days after the last one is told to the
+  character as that much later, with the day and time of day; FableChat reads the clock, no model guesses it.
 - **Calls now and then.** A character allowed to call can also ring at random times, up to a pace you set (1 to 8 a
   day, at least 1 to 12 hours apart), as well as when the story calls for it.
 - **Send a picture** with the paperclip in the message box (or paste / drop one). Set a **Picture reader** in

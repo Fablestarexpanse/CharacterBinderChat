@@ -9,6 +9,7 @@ import { modelFor } from "./speakerModel";
 import { cleanChannelReply, dropOwnName, hasHistoryContent, historyContent, justPickedUp, memoryContent } from "@/lib/chat/channel";
 import { clientPromptTemplate } from "@/lib/chat/promptOverrides";
 import { contactSettings, startPhoto, takePhotoMarkers } from "@/lib/chat/photos";
+import { clockPhrase, dropTimeMark, gapMarks, gapSince } from "@/lib/chat/timeGap";
 import { mayOfferPhotos, mayOfferVoiceNotes } from "@/lib/media/contact";
 import { startVoiceNote, takeVoiceNote } from "@/lib/chat/voiceNotes";
 import { renderTemplate } from "@/lib/prompts/render";
@@ -248,9 +249,18 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
     : providerId === "lmstudio" ? await new LMStudioProvider(store.providerSettings.lmstudio.baseUrl).contextLength(modelId) : undefined;
   const window = contextSizeFor(providerId, modelId, contextSize, known);
   const reserve = replyRoom(maxTokens ?? DEFAULT_GENERATION_PARAMS.maxTokens, window, resolved.params.thinking);
+  // Texts and calls by the real clock (Settings → Contact): the time is read here, in code
+  const contact = await contactSettings();
+  const timed = contact.enabled && contact.realTime && !!character
+    && (outreach ? outreach.channel ?? "text" : replyMode(chat, character.id).channel) !== "scene";
+  const timeNow = Date.now();
+  const said = seen.filter((m) => hasHistoryContent(m) && !m.imageJobId && !m.error);
+  const marks = timed ? gapMarks(said) : new Map<string, string>();
   const build = (less: Partial<SystemPromptInput>) => buildPromptParts({
     character: promptCharacter,
-    coreMemory, recent: recentText, persona,
+    // The story clock was written from older lines: on the phone the real one stands in its place
+    coreMemory: timed && coreMemory ? { ...coreMemory, story_time: clockPhrase(timeNow) } : coreMemory,
+    recent: recentText, persona,
     knownFacts, episodes, insights, lore, sharedLanguage, elsewhere,
     feelings: feelingsToShow(feelings, present.filter((id) => id !== character?.id)
       .map((id) => store.characters.find((c) => c.id === id)?.name ?? ""), recentText),
@@ -337,6 +347,13 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
     notes += "\n\n" + renderTemplate(await clientPromptTemplate("chat.event-over"), { character_name: character!.name, events: world.over.map((e) => `- ${e.text}`).join("\n") });
   }
 
+  if (timed && character) {
+    const gap = outreach ? gapSince(said, timeNow) : marks.get(said.at(-1)?.id ?? "") ?? null;
+    notes += "\n\n" + renderTemplate(await clientPromptTemplate("chat.time-passed"), {
+      character_name: character.name, user_label: persona?.name ?? "User", now: clockPhrase(timeNow),
+      gap: gap ? ` The message before this one was a while ago: this is ${gap}. Both of them lived through the time in between, so do not carry on as if it were the same moment.` : "",
+    });
+  }
   const worn = wornOut(seen.filter((m) => m.role === "assistant" && !m.error && (!m.characterId || m.characterId === character?.id)).map((m) => m.content));
   if (worn.length) {
     notes += "\n\nLines you have already used more than once. Do not say or do them again, in these words or close to them:\n" + worn.map((w) => `  - ${w}`).join("\n");
@@ -352,13 +369,13 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
       : store.characters.find((c) => c.id === m.characterId)?.name ?? "Narrator";
   // Texts are marked "(by text)" and attachments described ("[sent a photo: …]"),
   // so the model knows how each line arrived and what was shown.
-  const fullHistory: Array<{ role: MessageRole; content: string }> = seen
-    .filter((m) => hasHistoryContent(m) && !m.imageJobId && !m.error)
+  const fullHistory: Array<{ role: MessageRole; content: string }> = said
     .map((m) => {
-      const plain = historyContent(m);
+      const mark = marks.get(m.id);
+      const plain = mark ? `[${mark}] ${historyContent(m)}` : historyContent(m);
       if (!isGroup) return { role: m.role as MessageRole, content: plain };
       // Say so when nobody else saw it, or they bring it up in front of the others
-      const content = isPrivateLine(m) ? plain.replace(/^\((by text|on the phone|whispered)\)/, "($1, only between you two)") : plain;
+      const content = isPrivateLine(m) ? plain.replace(/\((by text|on the phone|whispered)\)/, "($1, only between you two)") : plain;
       const own = m.role === "assistant" && m.characterId === character?.id;
       const missed = isPrivateLine(m) ? "" : notThere((chat.memberIds ?? []).filter((id) => !heard(m, id))
         .map((id) => store.characters.find((c) => c.id === id)?.name).filter((n): n is string => !!n));
@@ -565,7 +582,7 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
       const written = accumulated;
       if (channel !== "scene" || outreach) {
         const lastUser = heardNow.findLast((m) => m.role === "user" && !m.error);
-        accumulated = cleanChannelReply(accumulated, lastUser?.content ?? "");
+        accumulated = cleanChannelReply(dropTimeMark(accumulated), lastUser?.content ?? "");
       }
       if (character && isGroupChat(now)) accumulated = dropOwnName(accumulated, character.name);
       if (accumulated !== written) store.updateMessageContent(chatId, assistantMsgId, accumulated);

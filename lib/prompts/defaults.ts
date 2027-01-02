@@ -29,6 +29,7 @@ export type PromptId =
   | "chat.phone-call"
   | "chat.call-outreach"
   | "chat.call-pickup"
+  | "chat.time-passed"
   | "chat.missed-scene"
   | "chat.dice"
   | "chat.event-now"
@@ -90,6 +91,17 @@ export const PROMPTS: readonly PromptDef[] = [
     template: `[Texting]
 {{character_name}} and {{user_label}} are not together right now: this exchange is by phone text message. Reply as {{character_name}} would text: short and in their own voice, a few lines at most. No narration of actions or surroundings and no *asterisks*, only what they would type. Never repeat or quote {{user_label}}'s message, and never start with a label like (by text).`,
     variables: [characterNameVar, userLabelVar],
+  },
+  {
+    id: "chat.time-passed",
+    title: "Texts and calls by the real clock",
+    group: "Chat",
+    usedFor: "Added to the chat prompt for a text or a call when \"Texts and calls happen in real time\" is on (Settings → Contact): says what time it is, and how long it has been when the last message was hours or days ago.",
+    template: `[Time]
+It is now {{now}} for {{character_name}} and {{user_label}}.{{gap}} Lines in the conversation marked like [the next morning] say how much later they were sent.`,
+    variables: [characterNameVar, userLabelVar,
+      { name: "now", description: "The day and part of the day by this computer's clock, for example \"Friday evening\"", sample: "Friday evening" },
+      { name: "gap", description: "A sentence on how long it has been since the message before, or nothing when it was recent", sample: " The message before this one was a while ago: this is the next morning." }],
   },
   {
     id: "chat.whisper",

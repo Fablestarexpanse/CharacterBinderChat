@@ -18,11 +18,13 @@ export interface ContactSettings extends OutreachSettings {
   notifications: boolean;
   /** A ringtone for calls and a chime for texts (made in the browser, no sound files) */
   sounds: boolean;
+  /** Texts and calls happen by this computer's clock: a text hours later is told as later (lib/chat/timeGap.ts) */
+  realTime: boolean;
 }
 
 export const DEFAULT_CONTACT: ContactSettings = {
   enabled: false, reviewMedia: true, paused: false, userStatus: "available", userNote: "",
-  quietStart: 23 * 60, quietEnd: 8 * 60, dailyLimit: 3, notifications: false, sounds: true,
+  quietStart: 23 * 60, quietEnd: 8 * 60, dailyLimit: 3, notifications: false, sounds: true, realTime: false,
 };
 
 const minutes = (v: unknown, d: number) => (Number.isInteger(v) && (v as number) >= 0 && (v as number) < 1440 ? (v as number) : d);
@@ -41,6 +43,7 @@ export function cleanContactSettings(raw: unknown): ContactSettings {
     dailyLimit: Number.isInteger(limit) && limit >= 0 && limit <= 20 ? limit : DEFAULT_CONTACT.dailyLimit,
     notifications: r.notifications === true,
     sounds: r.sounds !== false,
+    realTime: r.realTime === true,
   };
 }
 

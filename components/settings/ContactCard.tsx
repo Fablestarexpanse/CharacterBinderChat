@@ -100,6 +100,8 @@ export function ContactCard() {
                 </div>)}
               {row("Daily limit", "Most messages characters may start in a day, all together. 0 stops them.",
                 <input type="number" min={0} max={20} aria-label="Daily limit" value={v.dailyLimit} onChange={(e) => change({ dailyLimit: Number(e.target.value) })} className={`${input} w-20`} />)}
+              {row("Texts and calls happen in real time", "A text sent hours or days after the last one is told to the character as that much later, and they know what day and time it is. Off: a text carries on from the moment before, whenever you write it.",
+                <input type="checkbox" checked={v.realTime} onChange={(e) => change({ realTime: e.target.checked })} aria-label="Texts and calls happen in real time" className="h-4 w-4 accent-[var(--purple)] cursor-pointer" />)}
               {row("Notifications", "A browser notification when a character messages you in a chat you are not looking at.",
                 <input type="checkbox" checked={v.notifications} onChange={(e) => askNotifications(e.target.checked)} aria-label="Notifications" className="h-4 w-4 accent-[var(--purple)] cursor-pointer" />)}
               {row("Sounds", "A ringtone when a character calls and a chime when a text arrives. The browser plays them only after you have clicked somewhere in FableChat.",

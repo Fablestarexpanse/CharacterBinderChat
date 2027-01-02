@@ -27,6 +27,13 @@ settings.
   story after the closing quote is left as you wrote it.
 - A reply comes back the way you wrote: text for text, in person for in person.
 
+## Texts in real time (optional)
+
+**Settings → Contact → Texts and calls happen in real time.** With it on, a text you send hours or days after the
+last one is told to the character as that much later ("the next morning", "3 days later"), and they know what day
+and time of day it is. Off, a text carries on from the moment before, whenever you write it. It only affects texts
+and calls: a scene you come back to next week is still the same scene.
+
 ## Set times
 
 A character you allow to contact you can write at times of day you choose. In the character editor, under
