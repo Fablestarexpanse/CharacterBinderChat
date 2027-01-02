@@ -1,3 +1,4 @@
+import { today } from "@/lib/text/today";
 import { NextRequest } from "next/server";
 import { getStore } from "@/lib/db";
 import { routeError, badRequest, guard } from "@/lib/api/server";
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
     const state = store.getAppState();
 
     if (req.nextUrl.searchParams.get("download") === "1") {
-      const stamp = new Date().toISOString().slice(0, 10);
+      const stamp = today();
       return new Response(JSON.stringify(state, null, 2), {
         headers: {
           "Content-Type":        "application/json",

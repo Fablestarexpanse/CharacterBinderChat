@@ -14,6 +14,7 @@
 // fetched, as a map from URL to file), so they are unit-tested; fetching and
 // downloading is exportChat at the bottom.
 
+import { today } from "@/lib/text/today";
 import type { CallEvent, Chat, Character, ImageJob, Message } from "@/lib/types";
 import { callNote } from "@/lib/chat/channel";
 import { chaptersOf, type Chapter, type ChapterRows } from "@/lib/chat/chapters";
@@ -381,7 +382,7 @@ export async function exportChat(ctx: ExportContext, opts: ChatExportOptions, on
     : opts.format === "text" ? toText(ctx, lines, map)
     : opts.format === "jsonl" ? toSillyTavern(ctx, lines)
     : toFableJson(ctx, map, memory);
-  const base = `${fileSafe(title(ctx))}_${new Date().toISOString().slice(0, 10)}`;
+  const base = `${fileSafe(title(ctx))}_${today()}`;
   const main = `${base}.${opts.format === "story" && opts.storyMarkdown ? "md" : fmt.ext}`;
 
   let blob: Blob, file: string;

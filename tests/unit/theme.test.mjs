@@ -70,3 +70,10 @@ test("chat text size is one variable, in both schemes of the pre-paint cache; an
   assert.equal(c.light["--chat-text"], "13px");
   assert.equal(c.dark["--chat-text"], "13px");
 });
+
+test("a file is dated by this computer's day, not the day in UTC", async () => {
+  const { today } = await import("../../lib/text/today.ts");
+  const evening = new Date(2027, 0, 1, 23, 30);
+  assert.equal(today(evening), "2027-01-01");
+  assert.equal(today(new Date(2027, 8, 9, 0, 5)), "2027-09-09");
+});

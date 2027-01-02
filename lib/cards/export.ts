@@ -3,6 +3,7 @@
 // pure parts (card shape, PNG bytes) are in tavern.ts and png.ts; this adds the
 // image handling and the download, which need a DOM.
 
+import { today } from "@/lib/text/today";
 import { STORY_FILE, type StoryParts } from "./story";
 import type { Character, Lorebook, Persona, Scenario } from "@/lib/types";
 import { BLANK_PNG, asciiJson, encodeCardPng, isPng, withTextChunk } from "./png";
@@ -163,7 +164,7 @@ export interface LibrarySelection {
 export async function exportArchive(sel: LibrarySelection, allLorebooks: Lorebook[]): Promise<{ count: number; skipped: string[] }> {
   const { items, skipped } = await archiveItems(sel, allLorebooks);
   const zip = buildArchive(items);
-  download(new Blob([zip as BlobPart], { type: "application/zip" }), `FableChat_Library_${new Date().toISOString().slice(0, 10)}.zip`);
+  download(new Blob([zip as BlobPart], { type: "application/zip" }), `FableChat_Library_${today()}.zip`);
   return { count: items.length, skipped };
 }
 

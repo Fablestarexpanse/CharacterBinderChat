@@ -89,7 +89,15 @@ export function ChatHeader() {
   // model happened to be first in the list.
   const defaultModel = providerSettings.openrouter.defaultModel;
   const preferred = defaultModel && realModelsLoaded ? chatModels.find((m) => m.id === defaultModel && m.providerId === "openrouter") : undefined;
-  const firstAvailable = preferred ?? customModels[0] ?? (realModelsLoaded ? chatModels[0] : undefined);
+  // With no default, the model you last chatted with: the first in the list is whichever
+  // sorts first, which was a half-billion-parameter one on a computer that had better.
+  const lastUsedKey = useFableStore((st) => {
+    let best: { updatedAt: string; providerId?: string; modelId?: string } | undefined;
+    for (const c of st.chats) if (c.modelId && c.providerId && c.id !== st.activeChatId && (!best || c.updatedAt > best.updatedAt)) best = c;
+    return best ? `${best.providerId}|${best.modelId}` : "";
+  });
+  const lastUsed = realModelsLoaded && lastUsedKey ? chatModels.find((m) => `${m.providerId}|${m.id}` === lastUsedKey) : undefined;
+  const firstAvailable = preferred ?? lastUsed ?? customModels[0] ?? (realModelsLoaded ? chatModels[0] : undefined);
   useEffect(() => {
     if (chat && !chat.modelId && firstAvailable) {
       setChatModel(chat.id, firstAvailable.id, firstAvailable.providerId);

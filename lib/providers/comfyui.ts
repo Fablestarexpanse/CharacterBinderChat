@@ -99,6 +99,22 @@ export class ComfyUIProvider {
     return `/api/comfyui/${path}?${search}`;
   }
 
+  /** Memory in use on this computer, as ComfyUI reports it (bytes); null when it does not answer */
+  async memory(): Promise<{ ramUsed: number; ramTotal: number; vramUsed: number | null; vramTotal: number | null } | null> {
+    try {
+      const res = await fetch(this.proxied("system_stats"), { signal: AbortSignal.timeout(5000), cache: "no-store" });
+      if (!res.ok) return null;
+      const j = await res.json() as { system?: { ram_total?: number; ram_free?: number }; devices?: Array<{ vram_total?: number; vram_free?: number }> };
+      const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+      const total = num(j.system?.ram_total), free = num(j.system?.ram_free);
+      if (total === null || free === null) return null;
+      const gpu = j.devices?.[0], vt = num(gpu?.vram_total), vf = num(gpu?.vram_free);
+      return { ramUsed: total - free, ramTotal: total, vramUsed: vt !== null && vf !== null ? vt - vf : null, vramTotal: vt };
+    } catch {
+      return null;
+    }
+  }
+
   async checkConnection(): Promise<boolean> {
     try {
       const res = await fetch(this.proxied("system_stats"), {

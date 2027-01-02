@@ -35,3 +35,41 @@ export function promisorOf(lines: PromiseLine[], description: string, names: str
   // Someone else saying it back in the same words leaves it open
   return [...best].every(([by, share]) => by === who || share <= best.get(who)! - 0.3) ? who : null;
 }
+
+const OATH = /\bI (?:promise|swear|vow)\b|\bI give you my word\b|\byou have my word\b/i;
+const OATH_ALONE = /^(?:and )?(?:that(?:'s| is) a promise|you have my word|I (?:promise|swear)(?: it| you)?|I give you my word|my word on it)$/i;
+const WILL = /\bI(?:'ll| will| shall)\s+(.+)$/i;
+// "If you touch it again I swear I'll …" is a threat or a bargain, not something owed
+const HEDGED = /\b(?:if|unless|again|or else|maybe|might|try to)\b/i;
+
+/**
+ * Promises said in so many words in these lines: "I promise I'll bring lamp oil on Friday",
+ * or "I'll keep it lit. That's a promise." The memory model misses about half of yours when the
+ * character says something promise-like in reply, and a promise you gave in those words is the
+ * one you will expect to be held to. Only the plain oath counts: a bare "I'll" is left to the model.
+ */
+export function saidOutright(lines: PromiseLine[]): Array<{ by: string; description: string }> {
+  const out: Array<{ by: string; description: string }> = [];
+  for (const { by, text } of lines) {
+    const sentences = text.replace(/’/g, "'").split(/[.!?\n*"“”]+/).map((x) => x.trim()).filter(Boolean);
+    sentences.forEach((sentence, i) => {
+      const oathHere = OATH.test(sentence), oathNext = OATH_ALONE.test(sentences[i + 1] ?? "");
+      if (!oathHere && !oathNext) return;
+      const what = WILL.exec(sentence)?.[1]?.replace(/,?\s*I (?:promise|swear|vow)\b.*$/i, "").trim();
+      if (!what || HEDGED.test(sentence) || topicWords(what).size < 2) return;
+      const description = what[0].toUpperCase() + what.slice(1);
+      if (!out.some((o) => o.by === by && o.description === description)) out.push({ by, description });
+    });
+  }
+  return out;
+}
+
+/** Whether a promise the model wrote down is that one: most of its words, from the same person */
+export const sameOath = (written: string, outright: string): boolean => {
+  const want = topicWords(outright);
+  return want.size > 0 && coverage(want, topicWords(written)) >= 0.6;
+};
+
+/** "Bring you lamp oil" read later says nothing of who: the listener's name goes where "you" was */
+export const toName = (description: string, listener: string): string => !listener.trim() ? description : description
+  .replace(/\byours\b/gi, `${listener}'s`).replace(/\byour\b/gi, `${listener}'s`).replace(/\byou\b/gi, listener);

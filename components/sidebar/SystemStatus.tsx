@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useFableStore } from "@/lib/store";
 import { OllamaProvider } from "@/lib/providers/ollama";
 import { LMStudioProvider } from "@/lib/providers/lmstudio";
 import { OpenRouterProvider } from "@/lib/providers/openrouter";
 import { ComfyUIProvider } from "@/lib/providers/comfyui";
 import type { ProviderId } from "@/lib/types";
-import { Cpu, MemoryStick, Activity } from "lucide-react";
+import { MemoryStick, Activity } from "lucide-react";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -17,6 +17,8 @@ function StatusDot({ connected, checking }: { connected: boolean; checking: bool
     <span className={`h-1.5 w-1.5 rounded-full flex-shrink-0 ${connected ? "bg-green-500" : "bg-[var(--border)]"}`} />
   );
 }
+
+const gb = (bytes: number) => (bytes / 1024 ** 3).toFixed(1);
 
 /** Shorten a model ID to fit in ~14 chars for the sidebar */
 function shortenModel(id: string): string {
@@ -29,6 +31,7 @@ function shortenModel(id: string): string {
 
 export function SystemStatus() {
   const { providerStatuses, setProviderStatus, providerSettings } = useFableStore();
+  const [memory, setMemory] = useState<Awaited<ReturnType<ComfyUIProvider["memory"]>>>(null);
 
   useEffect(() => {
     const check = async () => {
@@ -52,8 +55,9 @@ export function SystemStatus() {
           check: () => new LMStudioProvider(providerSettings.lmstudio.baseUrl).checkConnection(),
           getLabel: async () => {
             const models = await new LMStudioProvider(providerSettings.lmstudio.baseUrl).listModels();
-            if (models.length === 0) return "no model loaded";
-            return shortenModel(models[0].name ?? models[0].id);
+            if (models.length === 0) return "no models";
+            // The list is what LM Studio has, not what is loaded: naming the first one said a model was ready that was not
+            return models.length === 1 ? shortenModel(models[0].name ?? models[0].id) : `${models.length} models`;
           },
         },
         {
@@ -83,9 +87,11 @@ export function SystemStatus() {
       );
     };
 
-    check();
+    const readMemory = () => void new ComfyUIProvider(providerSettings.comfyui.baseUrl).memory().then(setMemory);
+    check(); readMemory();
+    const memoryEvery = setInterval(readMemory, 30_000);
     const interval = setInterval(check, 30_000);
-    return () => clearInterval(interval);
+    return () => { clearInterval(interval); clearInterval(memoryEvery); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [providerSettings]);
 
@@ -120,30 +126,27 @@ export function SystemStatus() {
           </div>
         ))}
 
-        {/* Resource placeholders */}
-        <div className="pt-1.5 mt-0.5 border-t border-[var(--border)] space-y-1">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-[var(--muted-fg)]">
-              <Cpu className="h-3 w-3" />
-              <span className="text-[11px]">GPU</span>
+        {/* Memory in use, from ComfyUI: nothing else here can see the graphics card */}
+        {memory && (
+          <div className="pt-1.5 mt-0.5 border-t border-[var(--border)] space-y-1">
+            {memory.vramTotal !== null && memory.vramUsed !== null && (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-[var(--muted-fg)]">
+                  <MemoryStick className="h-3 w-3" />
+                  <span className="text-[11px]">VRAM</span>
+                </div>
+                <span className="text-[10px] text-[var(--muted-fg)]">{gb(memory.vramUsed)} / {gb(memory.vramTotal)} GB</span>
+              </div>
+            )}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-[var(--muted-fg)]">
+                <Activity className="h-3 w-3" />
+                <span className="text-[11px]">RAM</span>
+              </div>
+              <span className="text-[10px] text-[var(--muted-fg)]">{gb(memory.ramUsed)} / {gb(memory.ramTotal)} GB</span>
             </div>
-            <span className="text-[10px] text-[var(--muted-fg)]">— %</span>
           </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-[var(--muted-fg)]">
-              <MemoryStick className="h-3 w-3" />
-              <span className="text-[11px]">VRAM</span>
-            </div>
-            <span className="text-[10px] text-[var(--muted-fg)]">— GB</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-[var(--muted-fg)]">
-              <Activity className="h-3 w-3" />
-              <span className="text-[11px]">RAM</span>
-            </div>
-            <span className="text-[10px] text-[var(--muted-fg)]">— GB</span>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

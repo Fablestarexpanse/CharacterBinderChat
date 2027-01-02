@@ -17,7 +17,7 @@ import { embedTexts, vecToBuffer } from "@/lib/llm/embeddings";
 import { familyWasSaid, kinBelongsTo, placeAsSaid } from "@/lib/db/kinship";
 import { factText } from "@/lib/server/embedMissing";
 import { saidOfAnother } from "@/lib/server/aboutWhom";
-import { promisorOf, type PromiseLine } from "@/lib/server/promisor";
+import { promisorOf, type PromiseLine, saidOutright, sameOath, toName } from "@/lib/server/promisor";
 import { syncToCore } from "@/lib/server/coreMemory";
 import { isEntityType, isWritableStatName } from "@/lib/db/models";
 import type { StatName } from "@/lib/db/models";
@@ -665,6 +665,18 @@ export async function prepareExtraction(input: MemoryTaskRequest, contextCount =
 
   const real = [];
   for (const c of extracted.commitments ?? []) if (text(c?.promisor) && text(c?.description) && await isPromise(c)) real.push(c);
+  // A promise given in so many words in the new lines stands whatever the model noticed:
+  // it wrote down half of yours when the character answered with an "I'll" of their own.
+  const newLines = messages.slice(contextCount).flatMap((m) => {
+    const by = m.role === "user" ? "player" : !present.length ? characterId : present.find((p) => p.name === m.speaker)?.id;
+    return by ? [{ by, text: m.content }] : [];
+  });
+  for (const o of saidOutright(newLines)) {
+    if (real.some((c) => resolver.resolve(text(c.promisor)) === o.by && sameOath(text(c.description), o.description))) continue;
+    // In a group who "you" is was not said, so the words stay as they were
+    const listener = present.length ? "" : o.by === "player" ? characterName ?? "" : personaName ?? "";
+    real.push({ promisor: o.by, promisee: o.by === "player" ? characterId : "player", description: toName(o.description, listener) });
+  }
   extracted.commitments = real;
 
   // As a side job of the long extraction prompt, trust went from -56 to +52 over runs of one

@@ -1,3 +1,4 @@
+import { today } from "@/lib/text/today";
 import { NextRequest } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
@@ -35,7 +36,7 @@ export async function GET(req: NextRequest) {
 
     const stream = fs.createReadStream(tmp);
     stream.on("close", () => fs.rm(tmp, { force: true }, () => {}));
-    const stamp = new Date().toISOString().slice(0, 10);
+    const stamp = today();
     return new Response(Readable.toWeb(stream) as ReadableStream, {
       headers: {
         "Content-Type":        "application/vnd.sqlite3",
