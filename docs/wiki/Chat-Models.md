@@ -28,6 +28,12 @@ Not listed? Choose **＋ Custom model ID…** and type the id exactly as the pro
 | Ollama | `name:tag` | `llama3.2:latest` |
 | LM Studio | as its `/v1/models` lists it | `local-model` |
 
+### A different model for one character in a group
+
+In a group chat, open the side panel's **Character** tab for a member and use **Model in this chat** to give them
+their own model: a small fast one for a minor character, say. Everyone else keeps the chat's model. The tab warns you
+when a group uses more than one local model, since they may not fit in memory together.
+
 ## Fine-tuning replies
 
 The **gear icon** in the chat header holds this chat's temperature, top-p and maximum reply length. **Presets** (in the

@@ -6,11 +6,12 @@
 
 | Tab | What is in it |
 |---|---|
-| **Appearance** | Light, dark or match system; nine accent colours or your own. |
+| **Appearance** | Light, dark or match system; nine accent colours or your own; chat text size. |
 | **Chat models** | Ollama, LM Studio and OpenRouter, and the picture reader ([Choosing a chat model](Chat-Models.md)). |
 | **Memory** | How memory is written and retrieved ([How memory works](Memory.md)). |
 | **Media** | Image, video and voice connections, voice setup, the narrator, saving media to a folder. |
 | **Contact** | Texts, calls and photos: the master switch, quiet hours, limits, sounds ([Texts, calls and pictures](Texts-Calls-and-Pictures.md)). |
+| **Game** | Dice, world events and the story narrator, each off until switched on ([Stories, sharing and game tools](Stories-and-Game.md)). |
 | **Prompts** | The instructions FableChat sends behind the scenes, which you can edit and reset. |
 | **Data & backup** | Backup, restore and export. |
 
@@ -43,6 +44,21 @@ for it; anything that could not be fetched is left out and the dialog says how m
 
 API keys are encrypted with a key in `data/.fable-secret`. Do not share that file.
 
+### Staying safe with files from other people
+
+- **Only restore backups you made yourself.** A backup replaces your whole database. FableChat refuses files that are
+  not its own backups and keeps your keys, folders and model addresses, but a backup is still the one file you should
+  not take from a stranger.
+- **Cards, archives, chats and story packages** from other people are safe to import: they are text and pictures, and
+  nothing in them can run. A card's picture is kept only when it is inside the file; a card that merely links to a
+  picture on a website is imported without one.
+
+## How it looks
+
+**Settings → Appearance**: light, dark or match the system, an accent colour, and **Chat text size** (the words of a
+chat only). To put a picture behind one chat, open that chat's side panel, **Character** tab, **Background picture**.
+Both are for your eyes only; no model is told about them.
+
 ## Using FableChat from another device
 
 By default FableChat only answers on the computer it runs on. To use it from your phone or another computer on your
@@ -53,7 +69,8 @@ FABLE_PASSWORD=choose-one npx next start -H 0.0.0.0
 ```
 
 Then open `http://<your computer's address>:3000` on the other device and sign in with that password. This is plain
-HTTP: fine at home, not on an untrusted network. Put it behind HTTPS (a reverse proxy or Tailscale) before going
+HTTP: fine at home, not on an untrusted network (the password travels readable). Wrong passwords are answered slowly,
+one at a time, so choose a long one and guessing gets nowhere. Put it behind HTTPS (a reverse proxy or Tailscale) before going
 further.
 
 ## Optional environment variables

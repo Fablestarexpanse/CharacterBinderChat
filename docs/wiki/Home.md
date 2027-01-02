@@ -14,6 +14,7 @@ remembers what happens in each story, and can give characters faces, voices and 
 | [Characters and personas](Characters-and-Personas.md) | The Library, making and editing characters, who *you* are, importing and exporting cards |
 | [Lorebooks and scenarios](Lorebooks-and-Scenarios.md) | World details that appear when they are mentioned, and reusable scene setups |
 | [How memory works](Memory.md) | Core Memory, the knowledge graph, pinning and locking facts, Peek Prompt, branching |
+| [Stories, sharing and game tools](Stories-and-Game.md) | Reading a chat back in chapters, story packages, chats and presets from other apps, dice, world events, the story narrator |
 | [Texts, calls and pictures](Texts-Calls-and-Pictures.md) | Characters who text and call you, photos both ways, the picture reader |
 | [Images and video](Images-and-Video.md) | ComfyUI, workflows, a character's look, likeness, Image Studio, clips |
 | [Voice and the narrator](Voice-and-Narrator.md) | Setting up voice, giving characters a voice, Play, Read aloud, the narrator |

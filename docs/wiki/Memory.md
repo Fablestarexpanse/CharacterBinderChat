@@ -62,6 +62,24 @@ FableChat tries Ollama first, then the built-in model.
 model is there, memory waits and tells you why. On: memory uses the chat's own model instead, which costs money on a
 paid model.
 
+## Journals
+
+A character can keep a journal in a chat. In the side panel's **Memory** tab open **Journal** and tick
+**… keeps a journal**. Once a day of talking at most, they write a few lines about that day from what was said, and
+remember it like a scene. You can read the entries there. An entry is written when you next talk on a later day, or at
+once with **Write today's entry now**, and it is never rewritten.
+
+The entry is written by the small memory model from that day's lines. It usually gets the day right, but now and then
+it gets a detail wrong; the chat itself is always the record.
+
+## Memory across chats
+
+Memory belongs to one chat. If you have several chats with the same character and want one to know what happened in
+another, open **Memory → Other conversations** and tick the chats to link. The character is then shown what they
+remember from those chats, marked as another conversation. Nothing is copied: untick it and it is gone.
+
+A chat you imported from a file starts with no memory. **Read this chat into memory** in the same tab builds it.
+
 ## Seeing the whole prompt
 
 The **eye icon** in the chat header (**Peek Prompt**) shows exactly what the model receives: the last prompt sent, or

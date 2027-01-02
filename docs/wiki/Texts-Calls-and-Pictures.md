@@ -26,6 +26,14 @@ settings.
   story after the closing quote is left as you wrote it.
 - A reply comes back the way you wrote: text for text, in person for in person.
 
+## Set times
+
+A character you allow to contact you can write at times of day you choose. In the character editor, under
+**May contact you**, open **Set times**, add a time and a short note on what it is for ("08:00, morning hello").
+
+They write once a day at each time, within half an hour of it. Quiet hours, Do not disturb, pause and the daily limits
+all still apply, and it only happens while FableChat is open in a tab.
+
 ## Calls
 
 - **Call** from the character's card on the right.
