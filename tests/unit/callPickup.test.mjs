@@ -18,3 +18,14 @@ test("no border is asked for in what to avoid, and only then", () => {
   assert.match(noBorder({ frame: "none" }), /border, frame/);
   assert.equal(noBorder({ frame: "ornate" }), "");
 });
+
+test("a line on a call that is still on is spoken without read aloud", async () => {
+  const { speaksUnasked } = await import("../../lib/chat/speech.ts");
+  const chat = { id: "c1" }, on = { chatId: "c1", phase: "connected" };
+  assert.equal(speaksUnasked(chat, { channel: "call" }, on), true);
+  assert.equal(speaksUnasked(chat, { channel: "call" }, null), false, "the call is over");
+  assert.equal(speaksUnasked(chat, { channel: "call" }, { chatId: "c2", phase: "connected" }), false, "another chat's call");
+  assert.equal(speaksUnasked(chat, { channel: "text" }, on), false, "a text during a call");
+  assert.equal(speaksUnasked(chat, {}, on), false);
+  assert.equal(speaksUnasked({ id: "c1", readAloud: true }, {}, null), true);
+});

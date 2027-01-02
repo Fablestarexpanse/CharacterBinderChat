@@ -16,6 +16,7 @@ import { useUiStore, type CallState } from "@/lib/store/ui";
 import { generateAssistantReply, stopGeneration, type OutreachRequest } from "@/lib/chat/generation";
 import { contactSettings } from "@/lib/chat/photos";
 import { startRingtone, stopRingtone } from "@/lib/chat/sounds";
+import { stopSpeaking } from "@/lib/chat/speech";
 import type { CallEvent } from "@/lib/types";
 
 /** An unanswered call stops ringing after this long and becomes a missed call. */
@@ -125,6 +126,7 @@ export function hangUp(): void {
   if (cur.phase === "incoming") { endIncoming("declined"); return; }
   const seconds = cur.connectedAt ? (Date.now() - cur.connectedAt) / 1000 : 0;
   stopGeneration();
+  stopSpeaking(); // their voice does not carry on after the line is cut
   logCall(cur.chatId, cur.characterId, true, cur.phase === "calling" ? { kind: "missed" } : { kind: "ended", seconds });
   setCall(null);
 }

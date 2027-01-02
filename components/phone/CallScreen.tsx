@@ -13,6 +13,7 @@ import { useFableStore } from "@/lib/store";
 import { useUiStore } from "@/lib/store/ui";
 import { hangUp, sayOnCall } from "@/lib/chat/calls";
 import { callLength } from "@/lib/chat/channel";
+import { hasVoice } from "@/lib/media/voice";
 import { unlockSounds } from "@/lib/chat/sounds";
 import { sizedSrc } from "@/lib/chat/assets";
 
@@ -103,7 +104,7 @@ export function CallScreen() {
         <div className="mt-8 flex items-center justify-center gap-16">
           <RoundButton label="Hang up" color="bg-red-500 hover:bg-red-600" onClick={hangUp}><PhoneOff className="h-7 w-7" /></RoundButton>
         </div>
-        {call.phase === "connected" && <div className="mt-3 text-[11px] text-white/50">Their words show as captions. Voice comes with a voice connection.</div>}
+        {call.phase === "connected" && !hasVoice(character.voice) && <div className="mt-3 text-[11px] text-white/50">Their words show as captions. To hear them, set up Voice in Settings → Media and give them a voice in their editor.</div>}
       </div>
     </div>
   );

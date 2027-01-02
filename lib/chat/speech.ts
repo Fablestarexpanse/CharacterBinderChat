@@ -16,7 +16,7 @@ import { useFableStore } from "@/lib/store";
 import { useUiStore } from "@/lib/store/ui";
 import { getJson, sendJson } from "@/lib/api/client";
 import { cleanNarrator, hasVoice, type CharacterVoice, type NarratorSettings } from "@/lib/media/voice";
-import type { Message } from "@/lib/types";
+import type { Chat, Message } from "@/lib/types";
 
 /** The voice server answers at most this much text per line */
 const MAX_SPOKEN = 4000;
@@ -206,6 +206,18 @@ export async function playMessage(chatId: string, messageId: string, whenOver?: 
   await a.play().catch((e: unknown) => { if (audio === a) stopSpeaking(); throw e; });
 }
 
+/**
+ * Is this reply spoken without Play being pressed? With read aloud on, always. And a line
+ * said on a phone call that is still on: a call is heard, whatever the chat's switch says.
+ */
+export function speaksUnasked(
+  chat: Pick<Chat, "id" | "readAloud">, msg: Pick<Message, "channel"> | undefined,
+  call: { chatId: string; phase: string } | null | undefined,
+): boolean {
+  if (chat.readAloud) return true;
+  return msg?.channel === "call" && call?.chatId === chat.id && call?.phase === "connected";
+}
+
 /** The last reply read aloud on its own, and whether it was heard out */
 let lastRead: { messageId: string; heardOut: Promise<boolean> } | null = null;
 
@@ -216,7 +228,7 @@ let lastRead: { messageId: string; heardOut: Promise<boolean> } | null = null;
  */
 export function readAloudIfOn(chatId: string, messageId: string): void {
   const chat = useFableStore.getState().chats.find((c) => c.id === chatId);
-  if (!chat?.readAloud) return;
+  if (!chat || !speaksUnasked(chat, chat.messages.find((m) => m.id === messageId), useUiStore.getState().call)) return;
   const before = chat.messages[chat.messages.findIndex((m) => m.id === messageId) - 1];
   const wait = before && lastRead?.messageId === before.id ? lastRead.heardOut : Promise.resolve(true);
   const heardOut = wait.then(async (go) => {

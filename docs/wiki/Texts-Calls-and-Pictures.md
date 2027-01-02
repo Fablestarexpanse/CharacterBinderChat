@@ -40,8 +40,9 @@ all still apply, and it only happens while FableChat is open in a tab.
 - When a character calls you, their chat in **Recent Chats** rings, with **Answer** and **Decline** right there.
   Nothing pops up over what you are doing.
 - Missed calls and unread texts show as a red count on the chat.
-- During a call their lines appear as captions while you type back. Spoken calls are coming (see
-  [Voice and the narrator](Voice-and-Narrator.md)).
+- During a call their lines appear as captions while you type back. If voice is set up and they have a
+  voice, each line is also spoken in it (see [Voice and the narrator](Voice-and-Narrator.md)); hanging
+  up stops it.
 
 ## Photos from a character
 
