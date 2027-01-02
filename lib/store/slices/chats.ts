@@ -1,5 +1,6 @@
 // ─── Chats and their messages, plus the one-at-a-time generation flag. ──────────
 
+import { withMemberModel, type SpeakerModel } from "@/lib/chat/speakerModel";
 import { withoutLinksTo } from "@/lib/chat/linkedChats";
 import type { StateCreator } from "zustand";
 import type { FableStore } from "../index";
@@ -57,6 +58,8 @@ export interface ChatsSlice {
   toggleMessageCollapsed: (chatId: string, messageId: string) => void;
   /** Update which model / provider a chat uses */
   setChatModel: (chatId: string, modelId: string, providerId: ProviderId) => void;
+  /** A group member's own model in this chat; null goes back to the chat's */
+  setMemberModel: (chatId: string, characterId: string, model: SpeakerModel | null) => void;
   /** Choose which lorebooks (worlds) apply to a chat; undefined = all */
   setChatLorebooks: (chatId: string, lorebookIds: string[] | undefined) => void;
   /** Update the real token accounting shown by the header context meter */
@@ -322,6 +325,14 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
 
   setChatModel: (chatId, modelId, providerId) => {
     set((state) => patchChat(state, chatId, (c) => ({ ...c, modelId, providerId })));
+  },
+
+  setMemberModel: (chatId, characterId, model) => {
+    set((state) => patchChat(state, chatId, (c) => {
+      const { memberModels, ...rest } = c;
+      const next = withMemberModel(memberModels, characterId, model);
+      return next ? { ...rest, memberModels: next } : rest;
+    }));
   },
 
   setChatContext: (chatId, contextUsed, contextMax) => {

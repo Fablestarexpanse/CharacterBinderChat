@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useFableStore } from "@/lib/store";
+import { useFableStore, DEFAULT_UTILITY_MODEL } from "@/lib/store";
+import { MEMORY_MODEL } from "@/lib/llm/memoryModel";
+import { chatModel, localModelsOf } from "@/lib/chat/speakerModel";
+import { isGroupChat } from "@/lib/chat/attendance";
 import { useInspectedCharacter, noCharacterText } from "@/lib/hooks/useInspectedCharacter";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -54,6 +57,49 @@ function StatBar({ name, value }: { name: StatName; value: number }) {
         {display}
       </span>
     </div>
+  );
+}
+
+// ─── A model of their own (group chats) ──────────────────────────────────────
+
+/** Which model this member answers with in this chat. Shown in groups only. */
+function MemberModel({ characterId, name }: { characterId: string; name: string }) {
+  const chat = useFableStore((s) => s.chats.find((c) => c.id === s.activeChatId));
+  const customModels = useFableStore((s) => s.customModels);
+  const utilityModel = useFableStore((s) => s.providerSettings.ollama.utilityModel ?? DEFAULT_UTILITY_MODEL);
+  const setMemberModel = useFableStore((s) => s.setMemberModel);
+  // The header's model picker keeps this list current (useModelCatalog)
+  const models = useFableStore((s) => s.availableModels);
+  if (!chat || !isGroupChat(chat) || !chat.memberIds?.includes(characterId)) return null;
+
+  const own = chat.memberModels?.[characterId];
+  const listed = [...customModels, ...models.filter((m) => m.id !== utilityModel && m.id !== MEMORY_MODEL.id && !/embed/i.test(m.id))];
+  // A choice whose model is not listed now (its program is closed) still shows, so the box tells the truth
+  const all = own && !listed.some((m) => m.id === own.modelId) ? [{ id: own.modelId, name: own.modelId, providerId: own.providerId }, ...listed] : listed;
+  const local = localModelsOf(chat);
+  return (
+    <Section title="Model in this chat" defaultOpen={!!own}>
+      <select
+        aria-label={`Model ${name} answers with`}
+        value={own?.modelId ?? ""}
+        onChange={(e) => {
+          const m = all.find((x) => x.id === e.target.value);
+          setMemberModel(chat.id, characterId, m ? { providerId: m.providerId ?? "ollama", modelId: m.id } : null);
+        }}
+        className="w-full rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 text-xs"
+      >
+        <option value="">Same as the chat ({chatModel(chat).modelId})</option>
+        {all.map((m) => <option key={`${m.providerId}:${m.id}`} value={m.id}>{m.name ?? m.id} · {m.providerId}</option>)}
+      </select>
+      <p className="text-[11px] text-[var(--muted-fg)] leading-snug">
+        {name} answers with this model here, the others with theirs. Memory and the narrator stay on the chat&apos;s model.
+      </p>
+      {local.length > 1 && (
+        <p role="alert" className="text-[11px] text-amber-700 leading-snug">
+          This group now uses {local.length} models on this computer ({local.join(", ")}). If they do not fit in memory together, each change of speaker waits for one to unload and the other to load.
+        </p>
+      )}
+    </Section>
   );
 }
 
@@ -157,6 +203,8 @@ export function CharacterTab() {
 
       {/* ...and the character, large, with Call and Text */}
       <CharacterHero character={character} />
+
+      <MemberModel characterId={character.id} name={character.name} />
 
       {drawerError && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] text-red-600">

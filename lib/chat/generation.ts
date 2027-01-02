@@ -4,6 +4,7 @@
 // a time; isGenerating lives in the store so every component sees it, while
 // the AbortController stays module-local (not serialisable).
 
+import { modelFor } from "./speakerModel";
 import { cleanChannelReply, dropOwnName, hasHistoryContent, historyContent, memoryContent } from "@/lib/chat/channel";
 import { clientPromptTemplate } from "@/lib/chat/promptOverrides";
 import { contactSettings, startPhoto, takePhotoMarkers } from "@/lib/chat/photos";
@@ -205,8 +206,8 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   const present = presentMemberIds(chat, store.characters);
   const isGroup = isGroupChat(chat);
   const character = store.characters.find((c) => c.id === speakerCharId);
-  const providerId = chat.providerId ?? "ollama";
-  const modelId    = chat.modelId    ?? "llama3.2:latest";
+  // A group member may answer with a model of their own (lib/chat/speakerModel.ts)
+  const { providerId, modelId } = modelFor(chat, speakerCharId);
 
   // Only what this character saw or heard. Taken before any window below is cut,
   // so a scene they missed reaches neither the prompt nor what is searched for it.
@@ -429,8 +430,8 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
     return false;
   }
   const character  = store.characters.find((c) => c.id === speakerCharId);
-  const providerId = chat.providerId ?? "ollama";
-  const modelId    = chat.modelId    ?? "llama3.2:latest";
+  // A group member may answer with a model of their own (lib/chat/speakerModel.ts)
+  const { providerId, modelId } = modelFor(chat, speakerCharId);
 
   // A chat whose character was deleted must say so. Carrying on would answer as a
   // generic assistant with no memory and no persona, with nothing to tell the person

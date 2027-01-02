@@ -229,6 +229,8 @@ export interface Chat {
   absentIds?: string[];
   modelId?: string;
   providerId?: ProviderId;
+  /** Group chats: members who answer with a model of their own, by character id (lib/chat/speakerModel.ts) */
+  memberModels?: Record<string, { providerId: ProviderId; modelId: string }>;
   messages: Message[];
   createdAt: string;
   updatedAt: string;

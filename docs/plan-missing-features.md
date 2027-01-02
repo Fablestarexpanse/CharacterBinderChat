@@ -89,6 +89,8 @@ Story recall's overnight check and the expiry trial stay ahead of all of these.
 
 ## 5. A model for each character
 
+**Status: built 1 Jan 2027** (`lib/chat/speakerModel.ts`; log in `cognition-plan.md`). The choice is kept on the chat per member, not on the character, and is made in the inspector's Character tab, not Settings.
+
 **What people want.** Characters in a group on different models, so they do not sound alike.
 
 **What exists.** One provider and model per chat (`chat.providerId`, `chat.modelId`).
