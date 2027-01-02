@@ -65,7 +65,7 @@ for (let i = 0; i < turns; i++) {
   if (!m || m.error) { none++; console.log(`${i} !! no reply${m ? `: ${m.content.slice(0, 120)}` : ""}`); continue; }
   const want = m.characterId === who ? OTHER : MODEL, c = calls[0];
   const ok = c?.asked === want && (c.answered ?? want) === want;
-  ok ? right++ : wrong++;
+  if (ok) right++; else wrong++;
   (by[name(m.characterId)] ??= []).push(c?.answered ?? c?.asked);
   console.log(`${String(i).padStart(2)} ${ok ? "ok" : "!!"} ${name(m.characterId).padEnd(8)} asked ${c?.asked} answered ${c?.answered} ${((Date.now() - t) / 1000).toFixed(1)}s | ${m.content.replace(/\s+/g, " ").slice(0, 110)}`);
 }
