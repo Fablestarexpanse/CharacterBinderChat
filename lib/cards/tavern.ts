@@ -66,9 +66,12 @@ export type TavernCardV2 = {
 };
 
 type Obj = Record<string, unknown>;
-const str = (o: Obj, k: string): string | undefined => (typeof o[k] === "string" ? (o[k] as string) : undefined);
+/** The most a card may bring in: far past any real card, short of one made to fill the database, the prompt and every sync */
+export const CARD_CAPS = { text: 200_000, list: 200, item: 20_000, extensions: 1_000_000, loreEntries: 5_000 };
+
+const str = (o: Obj, k: string): string | undefined => (typeof o[k] === "string" ? (o[k] as string).slice(0, CARD_CAPS.text) : undefined);
 const strList = (v: unknown): string[] =>
-  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, CARD_CAPS.list).map((x) => x.slice(0, CARD_CAPS.item)) : [];
 
 // ─── Character → card ─────────────────────────────────────────────────────────
 
@@ -170,8 +173,11 @@ export function cardToCharacterDraft(json: unknown): Partial<Character> | null {
   const name = str(data, "name");
   if (!name?.trim()) return null;
 
-  const avatar = str(data, "avatar");
+  // Not through `str`: an inline picture is longer than any text field may be
+  const avatar = data.avatar;
+  // What other apps keep on a card travels with it, unless it is big enough to be the point of the card
   const extensions = data.extensions && typeof data.extensions === "object" && !Array.isArray(data.extensions)
+    && JSON.stringify(data.extensions).length <= CARD_CAPS.extensions
     ? (data.extensions as Record<string, unknown>) : undefined;
   const nonEmpty = (v: string | undefined) => (v && v.trim() ? v : undefined);
   const greetings = strList(data.alternate_greetings).filter((g) => g.trim());

@@ -12,7 +12,7 @@
 import type { Character, LoreEntry, LorebookSettings } from "@/lib/types";
 import { decodeCardPng, isBlankArt, isPng } from "@/lib/cards/png";
 import { joinKeys } from "@/lib/cards/loreKeys";
-import { cardData, cardToCharacterDraft, splitImageLook } from "@/lib/cards/tavern";
+import { CARD_CAPS, cardData, cardToCharacterDraft, splitImageLook } from "@/lib/cards/tavern";
 import type { ImageLook } from "@/lib/media/imageLook";
 import { detectPlatform } from "@/lib/cards/platforms";
 import { convertCardFrom } from "@/lib/cards/convert";
@@ -113,6 +113,7 @@ export function parseLorebook(
   }
 
   const entries = rawEntries
+    .slice(0, CARD_CAPS.loreEntries)
     .map(convertLoreEntry)
     .filter((e): e is Omit<LoreEntry, "id" | "lorebookId"> => e !== null);
   if (!entries.some((e) => e.key)) return null;

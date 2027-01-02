@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import path from "node:path";
 import { getStore } from "@/lib/db";
 import { routeError, badRequest, guard } from "@/lib/api/server";
-import { decryptSecret, encryptSecret, loadKey } from "@/lib/server/secrets";
+import { decryptSecret, encryptSecret, isOldSecret, loadKey } from "@/lib/server/secrets";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +29,9 @@ export async function GET(req: NextRequest) {
     const out: Record<Name, string | null> = { openrouterApiKey: null };
     for (const name of NAMES) {
       const blob = store.getKv(kvKey(name));
-      out[name] = blob ? decryptSecret(blob, key) : null;
+      out[name] = blob ? decryptSecret(blob, key, kvKey(name)) : null;
+      // One saved before keys were bound to their name: keep it that way from now on
+      if (blob && out[name] && isOldSecret(blob)) store.setKv(kvKey(name), encryptSecret(out[name]!, key, kvKey(name)));
     }
     return Response.json(out);
   } catch (err) {
@@ -51,7 +53,7 @@ export async function PUT(req: NextRequest) {
     const key = loadKey(keyDir());
     for (const n of names) {
       const value = (body[n] as string).trim();
-      store.setKv(kvKey(n), value ? encryptSecret(value, key) : null);
+      store.setKv(kvKey(n), value ? encryptSecret(value, key, kvKey(n)) : null);
     }
     return Response.json({ ok: true });
   } catch (err) {

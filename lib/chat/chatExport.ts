@@ -148,12 +148,22 @@ export function toText(ctx: ExportContext, lines: Line[], media: Map<string, Med
 
 const oneLine = (s: string, n = 200) => s.replace(/\s+/g, " ").trim().slice(0, n);
 
+/**
+ * Story text made safe to open in a notes app that shows Markdown: what a model or a card wrote
+ * stays words. A tag cannot start, a picture cannot be fetched from another site, and a link
+ * cannot carry a script. Asterisks and the rest are left: they are how the story marks actions.
+ */
+export const md = (s: string): string => s
+  .replace(/<(?=[a-zA-Z/!?])/g, "&lt;")
+  .replace(/!\[/g, "!\\[")
+  .replace(/\]\(\s*(?:javascript|data|vbscript|file):/gi, "](#");
+
 export function toMarkdown(ctx: ExportContext, lines: Line[], media: Map<string, MediaItem>): string {
-  const out = [`# ${title(ctx)}`, "", `*With ${[...people(ctx), ctx.userName].join(", ")}. Started ${stamp(ctx.chat.createdAt)}.*`, ""];
+  const out = [`# ${md(title(ctx))}`, "", `*With ${[...people(ctx), ctx.userName].map(md).join(", ")}. Started ${stamp(ctx.chat.createdAt)}.*`, ""];
   for (const l of lines) {
-    if (l.event) { out.push(`> ${l.event}, ${stamp(l.time)}`, ""); continue; }
-    out.push(`**${l.who}**${l.how ? ` *(${l.how})*` : ""} · ${stamp(l.time)}`, "");
-    if (l.text.trim()) out.push(l.text.trim(), "");
+    if (l.event) { out.push(`> ${md(l.event)}, ${stamp(l.time)}`, ""); continue; }
+    out.push(`**${md(l.who)}**${l.how ? ` *(${l.how})*` : ""} · ${stamp(l.time)}`, "");
+    if (l.text.trim()) out.push(md(l.text.trim()), "");
     for (const m of l.media) {
       const file = media.get(m.url)?.file;
       const label = oneLine(m.caption ?? "Picture", 120).replace(/[[\]]/g, "");
@@ -215,12 +225,12 @@ function byChapter(ctx: ExportContext, lines: Line[], chapters: Chapter[]): Arra
 }
 
 export function toStoryMarkdown(ctx: ExportContext, lines: Line[], media: Map<string, MediaItem>, chapters: Chapter[]): string {
-  const out = [`# ${title(ctx)}`, "", `*${[...people(ctx), ctx.userName].join(", ")}*`, ""];
+  const out = [`# ${md(title(ctx))}`, "", `*${[...people(ctx), ctx.userName].map(md).join(", ")}*`, ""];
   for (const part of byChapter(ctx, lines, chapters)) {
-    if (part.chapter) out.push(`## ${part.chapter.title}`, "");
+    if (part.chapter) out.push(`## ${md(part.chapter.title)}`, "");
     for (const l of part.lines) {
-      if (l.event) { out.push(`> ${l.event}`, ""); continue; }
-      if (l.text.trim()) out.push(`**${l.who}**${l.how ? ` (${l.how})` : ""}: ${l.text.trim()}`, "");
+      if (l.event) { out.push(`> ${md(l.event)}`, ""); continue; }
+      if (l.text.trim()) out.push(`**${md(l.who)}**${l.how ? ` (${l.how})` : ""}: ${md(l.text.trim())}`, "");
       for (const m of l.media) {
         const file = media.get(m.url)?.file;
         const label = oneLine(m.caption ?? "Picture", 120).replace(/[[\]]/g, "");

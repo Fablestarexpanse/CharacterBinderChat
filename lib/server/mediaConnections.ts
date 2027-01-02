@@ -6,7 +6,7 @@
 
 import path from "node:path";
 import { getStore } from "@/lib/db";
-import { decryptSecret, encryptSecret, loadKey } from "@/lib/server/secrets";
+import { decryptSecret, encryptSecret, isOldSecret, loadKey } from "@/lib/server/secrets";
 import { testVideoClip } from "@/lib/server/videoTest";
 import { ensureRunning, voiceHeaders } from "@/lib/server/voiceRuntime";
 import { MAX_UPLOAD_BYTES, isWebUrl, readBodyCapped, readJsonCapped } from "@/lib/server/assets";
@@ -62,7 +62,7 @@ export function saveConnection(raw: unknown, key?: string): { ok: true; connecti
   if (key === undefined && before && (before.baseUrl !== v.value.baseUrl || before.provider !== v.value.provider)) store.setKv(secretKey(v.value.id), null);
   if (key !== undefined) {
     const k = key.trim();
-    store.setKv(secretKey(v.value.id), k ? encryptSecret(k, loadKey(keyDir())) : null);
+    store.setKv(secretKey(v.value.id), k ? encryptSecret(k, loadKey(keyDir()), secretKey(v.value.id)) : null);
   }
   // A connection whose kind changed must not stay the default for the old kind
   store.setKv(DEFAULTS_KEY, JSON.stringify(cleanDefaults(readJson<unknown>(DEFAULTS_KEY, {}), list)));
@@ -94,7 +94,10 @@ export function setDefaults(patch: unknown): MediaDefaults {
 
 export function connectionKey(id: string): string | null {
   const blob = getStore().getKv(secretKey(id));
-  return blob ? decryptSecret(blob, loadKey(keyDir())) : null;
+  if (!blob) return null;
+  const plain = decryptSecret(blob, loadKey(keyDir()), secretKey(id));
+  if (plain && isOldSecret(blob)) getStore().setKv(secretKey(id), encryptSecret(plain, loadKey(keyDir()), secretKey(id)));
+  return plain;
 }
 
 // ─── Testing a connection ─────────────────────────────────────────────────────

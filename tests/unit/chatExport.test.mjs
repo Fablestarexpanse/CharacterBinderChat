@@ -64,7 +64,7 @@ test("markdown links media files; a picture not fetched says so", () => {
   const lines = E.transcript(ctx, all);
   const media = new Map(E.mediaOf(lines).map((m, i) => [m.url, { ...m, file: i === 0 ? "media/001.png" : undefined }]));
   const md = E.toMarkdown(ctx, lines, media);
-  assert.match(md, /^# Rain <night>/);
+  assert.match(md, /^# Rain &lt;night>/);
   assert.match(md, /!\[a rainy street\]\(media\/001\.png\)/);
   assert.match(md, /\*\[picture not included\]\*/);
 });

@@ -30,6 +30,27 @@ export interface AccessInput {
   password:       string | undefined;
 }
 
+/**
+ * Wrong passwords are answered one at a time, `everyMs` apart, however many arrive together, so
+ * guessing runs at that pace and no faster. The right password is never slowed. When more than
+ * `queue` wrong answers are already waiting, nothing carrying a password is looked at until the
+ * queue drains: checking first would tell a guesser "wrong" at once, which is the thing being slowed.
+ */
+export class GuessLimit {
+  private next = 0;
+  readonly everyMs: number;
+  readonly queue: number;
+  constructor(everyMs = 500, queue = 20) { this.everyMs = everyMs; this.queue = queue; }
+  /** Too many wrong guesses are waiting: refuse without checking */
+  full(now: number): boolean { return this.next - now > this.everyMs * this.queue; }
+  /** A wrong guess just arrived: how long its answer waits */
+  wait(now: number): number {
+    const at = Math.max(now, this.next);
+    this.next = at + this.everyMs;
+    return at - now;
+  }
+}
+
 export type AccessDecision =
   | { allow: true }
   | { allow: false; status: 401 | 403; message: string; challenge?: boolean };

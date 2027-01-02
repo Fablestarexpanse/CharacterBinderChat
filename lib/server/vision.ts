@@ -19,7 +19,7 @@ export interface VisionBackend { providerType: ProviderType; providerBaseUrl: st
 export function openRouterKey(): string | null {
   const blob = getStore().getKv("secret:openrouterApiKey");
   const dir = path.dirname(process.env.FABLE_DB_PATH ?? path.join(process.cwd(), "data", "x"));
-  return blob ? decryptSecret(blob, loadKey(dir)) : null;
+  return blob ? decryptSecret(blob, loadKey(dir), "secret:openrouterApiKey") : null;
 }
 
 /** What a reasoning model wrote before its answer is not the answer. */

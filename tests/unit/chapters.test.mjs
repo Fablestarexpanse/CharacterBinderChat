@@ -60,7 +60,7 @@ test("the story page: a heading for each chapter, a contents list, every line on
 
 test("the story as Markdown: the same chapters and lines", () => {
   const md = X.toStoryMarkdown(ctx, X.transcript(ctx, { pictures: true, clips: true }), new Map(), chapters);
-  assert.match(md, /^# Storm <on> Quay Street/);
+  assert.match(md, /^# Storm &lt;on> Quay Street/);
   assert.deepEqual(md.match(/^## .+$/gm), ["## Rain & radio", "## Since then"]);
   assert.match(md, /\*\*June\*\* \(by text\): Line 5/);
   assert.ok(!md.includes("2026-11-05"));

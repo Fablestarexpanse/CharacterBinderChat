@@ -12,23 +12,33 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-const VERSION = "v1";
+// v1: the secret alone. v2: the secret sealed together with the name it is stored under, so a
+// blob copied to another name (one service's key under another service's row) does not open.
+// v1 blobs written before are still read; readers write them back as v2 (see `isOldSecret`).
+const V1 = "v1", V2 = "v2";
 
-export function encryptSecret(plain: string, key: Buffer): string {
+/** `name`: the app_kv key the blob will be stored under. Always give it; without one the old v1 form is written. */
+export function encryptSecret(plain: string, key: Buffer, name?: string): string {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
+  if (name) cipher.setAAD(Buffer.from(name, "utf8"));
   const ct = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
-  return `${VERSION}:${Buffer.concat([iv, cipher.getAuthTag(), ct]).toString("base64")}`;
+  return `${name ? V2 : V1}:${Buffer.concat([iv, cipher.getAuthTag(), ct]).toString("base64")}`;
 }
 
-/** Plaintext, or null when the blob is malformed, tampered with, or the key is wrong. */
-export function decryptSecret(blob: string, key: Buffer): string | null {
+/** A blob from before secrets were bound to their name: worth writing again once it has been read */
+export const isOldSecret = (blob: string) => blob.startsWith(`${V1}:`);
+
+/** Plaintext, or null when the blob is malformed, tampered with, stored under another name, or the key is wrong. */
+export function decryptSecret(blob: string, key: Buffer, name?: string): string | null {
   const [version, body] = blob.split(":", 2);
-  if (version !== VERSION || !body) return null;
+  if ((version !== V1 && version !== V2) || !body) return null;
+  if (version === V2 && !name) return null;
   try {
     const raw = Buffer.from(body, "base64");
     if (raw.length < 12 + 16) return null;
     const decipher = createDecipheriv("aes-256-gcm", key, raw.subarray(0, 12));
+    if (version === V2) decipher.setAAD(Buffer.from(name!, "utf8"));
     decipher.setAuthTag(raw.subarray(12, 28));
     return Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString("utf8");
   } catch {
