@@ -23,6 +23,7 @@ import { getStore } from "@/lib/db";
 /** The fork, pinned: its engine fixes (delayed end-of-speech, vocal isolation) are what we use */
 export const ENGINE_GIT = "git+https://github.com/SanDiegoDude/VibeVoice@6cd02ae62dc722bc616c893fed8c7aebecfcc02b";
 /** What the engine itself imports (its pyproject also lists gradio, av, aiortc, openai for the demo app) */
+// What they pull in is pinned too, in voice/constraints.txt.
 // Pinned to the versions setup was proven with (2026-11-05, Windows 11, CUDA 12.8): a new release of
 // any of them cannot change what gets installed. Raise them together, after a run.
 const ENGINE_NEEDS = [
@@ -202,13 +203,15 @@ export function startSetup(folder: string, model: string): { ok: true } | { ok: 
       if (!fs.existsSync(venvPython(r.folder!))) await run(uv, ["venv", "--python", "3.11", "--seed", path.join(r.folder!, "venv")]);
       const py = venvPython(r.folder!);
       step(2);
-      await run(uv, ["pip", "install", "--python", py, ...TORCH,
+      // Every package, whoever pulls it in, at the version in voice/constraints.txt
+      const pinned = ["-c", path.join(repoVoiceDir(), "constraints.txt")];
+      await run(uv, ["pip", "install", "--python", py, ...pinned, ...TORCH,
         ...(hasNvidia() ? ["--index-url", "https://download.pytorch.org/whl/cu128"] : [])]);
       step(3);
       // The engine alone, then only what the model needs: its package also lists the Gradio demo's
       // libraries, and one of them (aiortc) does not build on Windows. Versions are the ones it was made with.
       await run(uv, ["pip", "install", "--python", py, "--no-deps", ENGINE_GIT]);
-      await run(uv, ["pip", "install", "--python", py, ...ENGINE_NEEDS]);
+      await run(uv, ["pip", "install", "--python", py, ...pinned, ...ENGINE_NEEDS]);
       step(4);
       // Every download at a fixed revision: a change upstream cannot change what you get
       const revision = VOICE_MODELS.find((m) => m.id === model)!.revision;

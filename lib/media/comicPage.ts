@@ -20,7 +20,8 @@ const MAX_LINE = 110;
 const ACTION_ONLY = /^(a\s+)?(quiet\s+|soft\s+|small\s+)?(sigh|sighs|laugh|laughs|chuckle|chuckles|nod|nods|smile|smiles|shrug|shrugs|pause|gasp|gasps|sniff|sniffs|groan|groans)[.!…\s]*$/i;
 
 export interface ComicBalloon { speaker: string; text: string }
-export interface ComicPanel { shot: string; characters: string[]; balloons: ComicBalloon[]; caption?: string }
+/** apart: the people in it are not together, they are on the phone or texting (set by markApart, never by the model) */
+export interface ComicPanel { shot: string; characters: string[]; balloons: ComicBalloon[]; caption?: string; apart?: "call" | "text" }
 /** extras: people outside the cast the script introduced (a creature, a stranger), each with a short look */
 export interface ComicScript { title?: string; setting?: string; panels: ComicPanel[]; extras?: ComicPerson[] }
 export const MAX_EXTRAS = 4;
@@ -81,6 +82,42 @@ export function cleanComicScript(raw: unknown, people: ComicPerson[]): ComicScri
   const used = new Set(panels.flatMap((p) => p.characters));
   const onPage = extras.filter((e) => used.has(e.name));
   return { ...(title ? { title } : {}), ...(setting ? { setting } : {}), panels, ...(onPage.length ? { extras: onPage } : {}) };
+}
+
+/** A line of the chat the page was written from: who said it, and how it was sent */
+export interface SourceLine { speaker: string; text: string; channel?: string }
+
+const words = (t: string) => t.toLowerCase().match(/[\p{L}\p{N}']{3,}/gu) ?? [];
+
+/**
+ * Which panels show people who are not in one place. The script model is told that a call is two
+ * places and draws one room anyway, so code decides: a balloon is traced to the line it was taken
+ * from (same speaker, most words shared), and a panel with a balloon from a call or a text is
+ * "apart". When everything said in the stretch went by phone, every panel with two people is.
+ */
+export function markApart(script: ComicScript, lines: SourceLine[]): ComicScript {
+  const far = (c?: string): "call" | "text" | undefined => (c === "call" || c === "text" ? c : undefined);
+  const said = lines.filter((l) => l.text.trim());
+  const only = said.length > 0 && said.every((l) => far(l.channel) === far(said[0].channel)) ? far(said[0].channel) : undefined;
+  const sourceOf = (b: ComicBalloon) => {
+    const w = words(b.text);
+    let best: SourceLine | undefined, most = 0;
+    for (const l of said) {
+      if (l.speaker !== b.speaker) continue;
+      const have = new Set(words(l.text));
+      const n = w.filter((x) => have.has(x)).length;
+      if (n > most) { most = n; best = l; }
+    }
+    return w.length > 0 && most * 2 >= w.length ? best : undefined;
+  };
+  const panels = script.panels.map((p) => {
+    const rest: ComicPanel = { ...p };
+    delete rest.apart;
+    const traced = p.balloons.map(sourceOf).filter((l): l is SourceLine => !!l);
+    const apart = only ?? (traced.length ? far(traced[0].channel) : undefined);
+    return apart && p.characters.length > 1 ? { ...rest, apart } : rest;
+  });
+  return { ...script, panels };
 }
 
 export type Box = [number, number, number, number];
@@ -183,9 +220,14 @@ export function layoutComicPage(script: ComicScript, people: ComicPerson[], styl
     const prev = script.panels[i - 1];
     const samePeople = !!prev && prev.characters.length > 0 && prev.characters.length === pn.characters.length && prev.characters.every((c) => pn.characters.includes(c));
     const vary = samePeople ? " A clearly different camera angle and distance from the panel before it." : "";
-    items.push({ label: "object", caption: `Panel ${i + 1}: ${unnamed(pn.shot)}${vary}`, bbox: p });
+    // On the phone or texting, one person is in the panel: whoever speaks first. The other is a voice, or a message.
+    const here = pn.apart ? [pn.balloons[0]?.speaker ?? pn.characters[0]] : pn.characters;
+    const alone = pn.apart
+      ? ` Only one person is in this panel, alone, ${pn.apart === "call" ? "holding a phone to their ear" : "looking at the phone in their hand"}; whoever they are talking to is somewhere else and is not in the picture.`
+      : "";
+    items.push({ label: "object", caption: `Panel ${i + 1}:${alone} ${unnamed(pn.shot)}${vary}`, bbox: p });
     // Figures share the lower part of the panel, left to right
-    const figs = pn.characters;
+    const figs = here;
     figs.forEach((name, k) => {
       const w = 0.9 / figs.length;
       items.push({ label: "character", caption: look(name), bbox: within(p, 0.05 + k * w, 0.3, 0.05 + (k + 1) * w, 0.98) });
@@ -199,7 +241,11 @@ export function layoutComicPage(script: ComicScript, people: ComicPerson[], styl
       const [y1, y2] = sameSide ? [0.22, 0.4] : k === 0 ? [0.03, 0.24] : [0.12, 0.33];
       const box = side === "left" ? within(p, 0.03, y1, 0.55, y2) : side === "right" ? within(p, 0.45, y1, 0.97, y2) : within(p, 0.04, 0.04, 0.66, 0.27);
       const tail = side === "left" ? "down and to the left" : side === "right" ? "down and to the right" : "down";
-      items.push({ label: "text", caption: `White oval speech balloon with its tail pointing ${tail} to ${short(b.speaker)}, black hand-lettered comic font.`, text: wrap(b.text, box[2] - box[0]), bbox: box });
+      const absent = pn.apart && idx < 0;
+      const balloon = !absent ? `White oval speech balloon with its tail pointing ${tail} to ${short(b.speaker)}`
+        : pn.apart === "call" ? "White speech balloon with a jagged, zigzag outline and no tail, a voice coming out of the phone"
+        : "Rounded rectangular phone message bubble, pale grey, no tail";
+      items.push({ label: "text", caption: `${balloon}, black hand-lettered comic font.`, text: wrap(b.text, box[2] - box[0]), bbox: box });
     });
     if (pn.caption) {
       const box = within(p, 0.03, 0.84, 0.72, 0.97);

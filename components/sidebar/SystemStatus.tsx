@@ -5,7 +5,7 @@ import { useFableStore } from "@/lib/store";
 import { OllamaProvider } from "@/lib/providers/ollama";
 import { LMStudioProvider } from "@/lib/providers/lmstudio";
 import { OpenRouterProvider } from "@/lib/providers/openrouter";
-import { ComfyUIProvider } from "@/lib/providers/comfyui";
+import { ComfyUIProvider, cardIsFull } from "@/lib/providers/comfyui";
 import type { ProviderId } from "@/lib/types";
 import { MemoryStick, Activity } from "lucide-react";
 
@@ -135,7 +135,12 @@ export function SystemStatus() {
                   <MemoryStick className="h-3 w-3" />
                   <span className="text-[11px]">VRAM</span>
                 </div>
-                <span className="text-[10px] text-[var(--muted-fg)]">{gb(memory.vramUsed)} / {gb(memory.vramTotal)} GB</span>
+                <span className={`text-[10px] ${cardIsFull(memory.vramUsed, memory.vramTotal) ? "font-medium text-amber-700 dark:text-amber-300" : "text-[var(--muted-fg)]"}`}>{gb(memory.vramUsed)} / {gb(memory.vramTotal)} GB</span>
+              </div>
+            )}
+            {cardIsFull(memory.vramUsed, memory.vramTotal) && (
+              <div role="status" className="text-[10px] leading-snug text-amber-700 dark:text-amber-300">
+                The graphics card is nearly full. Replies, pictures and voice may be very slow or fail until a model is unloaded.
               </div>
             )}
             <div className="flex items-center justify-between">

@@ -85,6 +85,15 @@ export function dimensionsForRatio(
 type WorkflowNode = { inputs?: Record<string, unknown>; class_type?: string };
 type Workflow = Record<string, unknown>;
 
+/**
+ * Is the graphics card as good as full? Under 1 GB free (or under 5% on a big card): the next
+ * picture, clip or voice will spill into ordinary memory and crawl, or fail.
+ */
+export function cardIsFull(vramUsed: number | null, vramTotal: number | null): boolean {
+  if (vramUsed === null || vramTotal === null || vramTotal <= 0) return false;
+  return vramTotal - vramUsed < Math.max(1024 ** 3, vramTotal * 0.05);
+}
+
 export class ComfyUIProvider {
   readonly baseUrl: string;
   private clientId = "";

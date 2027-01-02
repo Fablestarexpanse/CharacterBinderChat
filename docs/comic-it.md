@@ -165,3 +165,14 @@ test, only unit tests.
 ## Test, 1 Jan 2027
 
 One page from a short chat that held a phone call (Muse chat, 4B script, MOSS): five panels, balloons lettered right, page stored, recap written, an extra ("The Wind") kept. New issue: **N. A phone call is drawn as one room.** Both people were put in the same panel, each holding a phone. The excerpt does mark the lines "(on the phone)"; the script model ignored it. Not fixed.
+
+## Phone calls (issue N), fixed 1 Jan 2027
+
+The script prompt has always said people on the phone are in different places, and the 4B script model drew one room anyway. So it is no longer the script's to decide: `markApart` (`lib/media/comicPage.ts`, called when a script comes back) traces each balloon to the chat line it was taken from (same speaker, most words shared) and marks a panel `apart: "call"` or `"text"` when that line went by phone, or when everything said in the stretch did. The layout then draws one person in that panel (whoever speaks first), says in the panel caption that they are alone with a phone, and letters the other one's words in a jagged balloon with no tail (a grey message bubble for a text).
+
+Two pages of the same chat (room lines, then a call), 4B script, MOSS:
+- Script as written: it happened to say "split screen" itself; the panel came out split, each with a phone, the far voice jagged.
+- Script forced to say "they sit together at the cabin table" for that panel: one person alone on the phone, the other's words in a jagged balloon. The room panels kept both people.
+
+Not tried: a text-only exchange, a call in a group, three people. Seen again on these pages: issue 3 (tails) and issue 8 (one misspelled word).
+

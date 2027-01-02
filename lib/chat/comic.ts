@@ -22,7 +22,7 @@ import { waitForJob } from "@/lib/chat/photos";
 import { storePicture } from "@/lib/chat/assets";
 import { historyContent } from "@/lib/chat/channel";
 import {
-  COMIC_NEGATIVE, MAX_EXTRAS, PAGE, compileLayout, layoutComicPage, lookFromDescription,
+  COMIC_NEGATIVE, MAX_EXTRAS, PAGE, compileLayout, layoutComicPage, lookFromDescription, markApart,
   type ComicPerson, type ComicScript,
 } from "@/lib/media/comicPage";
 import type { ImageLook } from "@/lib/media/imageLook";
@@ -131,7 +131,9 @@ async function writeScript(chat: Chat, msgs: Message[], recap: string): Promise<
       people: ctx.people, excerpt, recap,
       ollamaBaseUrl: ctx.st.providerSettings.ollama.baseUrl, utilityModel: ctx.st.providerSettings.ollama.utilityModel,
     });
-    return r.script ? { script: r.script, ctx } : { error: r.error ?? "no script came back", ctx };
+    // Who is together and who is on the phone is read from the lines, not left to the script
+    const lines = msgs.map((m) => ({ speaker: ctx.nameOf(m), text: m.content, channel: m.channel }));
+    return r.script ? { script: markApart(r.script, lines), ctx } : { error: r.error ?? "no script came back", ctx };
   } catch (e) {
     return { error: e instanceof Error ? e.message : String(e), ctx };
   }

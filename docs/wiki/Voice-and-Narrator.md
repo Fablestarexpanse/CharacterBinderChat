@@ -43,6 +43,7 @@ character speaks their quoted lines.
 
 Texts and phone calls are always the character alone.
 
-## Coming next
+## Also in their voice
 
-Voice notes from characters, spoken phone calls and group scenes in several voices.
+Phone calls are spoken, a character you allow can send voice notes, and a group scene can be played through from any
+reply: see [Texts, calls and pictures](Texts-Calls-and-Pictures.md). Voice notes go with a chat when you export it.

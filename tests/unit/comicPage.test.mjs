@@ -89,3 +89,31 @@ test("a panel with the same people as the one before asks for a different shot",
   assert.match(panels[1], /different camera angle/);
   assert.doesNotMatch(panels[2], /different camera angle/);
 });
+
+test("a phone call is two places: code marks the panel and draws one person in it", async () => {
+  const { markApart, layoutComicPage } = await import("../../lib/media/comicPage.ts");
+  const ppl = [{ name: "Maren Voss", look: "a woman, cropped black hair, grey coat" }, { name: "Corin", look: "a man, lean, green coat" }];
+  const script = { panels: [
+    { shot: "They face each other on the quay", characters: ["Maren Voss", "Corin"], balloons: [{ speaker: "Corin", text: "Has the wind dropped?" }] },
+    { shot: "Maren and Corin talk", characters: ["Maren Voss", "Corin"], balloons: [{ speaker: "Maren Voss", text: "Still hammering. Harbour's shut." }, { speaker: "Corin", text: "I'll pay double." }] },
+    { shot: "Maren alone at the rail", characters: ["Maren Voss"], balloons: [] },
+  ] };
+  const lines = [
+    { speaker: "Corin", text: "I come up on deck. \"Has the wind dropped?\"" },
+    { speaker: "Maren Voss", text: "Still hammering. Harbour's shut till it decides otherwise.", channel: "call" },
+    { speaker: "Corin", text: "I'll pay double. And I can read a chart.", channel: "call" },
+  ];
+  const marked = markApart(script, lines);
+  assert.deepEqual(marked.panels.map((p) => p.apart), [undefined, "call", undefined], "the room stays a room; one person alone is never apart");
+  const items = layoutComicPage(marked, ppl, "").items;
+  const from = items.findIndex((i) => i.caption.startsWith("Panel 2:")), to = items.findIndex((i) => i.caption.startsWith("Panel 3:"));
+  const panel2 = items.slice(from, to);
+  assert.equal(panel2.filter((i) => i.label === "character").length, 1, "one figure: whoever speaks first");
+  assert.match(panel2[0].caption, /alone, holding a phone to their ear/);
+  assert.match(panel2.filter((i) => i.label === "text")[1].caption, /voice coming out of the phone/);
+  assert.equal(items.slice(0, from).filter((i) => i.label === "character").length, 2, "in the room both are drawn");
+  // A stretch that is all one call: every shared panel is apart, with no balloon to trace
+  const allCall = markApart({ panels: [{ shot: "x", characters: ["Maren Voss", "Corin"], balloons: [] }] }, lines.slice(1));
+  assert.equal(allCall.panels[0].apart, "call");
+  assert.equal(markApart(marked, [{ speaker: "Corin", text: "Has the wind dropped?" }]).panels[1].apart, undefined, "marked again from lines in a room, it is cleared");
+});

@@ -20,7 +20,7 @@ export function ExportChatDialog({ chat, open, onClose }: { chat: Chat; open: bo
   const characters = useFableStore((s) => s.characters);
   const imageJobs = useFableStore((s) => s.imageJobs);
   const personaName = useFableStore((s) => s.personas.find((p) => p.id === s.activePersonaId)?.name);
-  const [opts, setOpts] = useState<ChatExportOptions>({ format: "html", pictures: true, clips: true, memory: true });
+  const [opts, setOpts] = useState<ChatExportOptions>({ format: "html", pictures: true, clips: true, voiceNotes: true, memory: true });
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
@@ -28,11 +28,11 @@ export function ExportChatDialog({ chat, open, onClose }: { chat: Chat; open: bo
   // What there is to include, so options with nothing behind them are not offered
   const all = mediaOf(transcript(ctx, { pictures: true, clips: true }));
   const count = (k: string) => all.filter((m) => m.kind === k).length;
-  const has = { image: count("image"), video: count("video") };
+  const has = { image: count("image"), video: count("video"), audio: count("audio") };
   const noMedia = opts.format === "jsonl";
   const fmt = FORMATS.find((f) => f.id === opts.format)!;
   /** Media that will actually go in: ticked, and the chat has some */
-  const anyMedia = (opts.pictures && has.image > 0) || (opts.clips && has.video > 0);
+  const anyMedia = (opts.pictures && has.image > 0) || (opts.clips && has.video > 0) || (opts.voiceNotes !== false && has.audio > 0);
   const inPage = opts.format === "html" || (opts.format === "story" && !opts.storyMarkdown);
   const withFiles = !noMedia && !inPage && anyMedia;
 
@@ -64,9 +64,9 @@ export function ExportChatDialog({ chat, open, onClose }: { chat: Chat; open: bo
     }
   };
 
-  const box = (key: "pictures" | "clips" | "memory", label: string, n?: number) => (
+  const box = (key: "pictures" | "clips" | "voiceNotes" | "memory", label: string, n?: number) => (
     <label className="flex items-center gap-2 text-sm cursor-pointer">
-      <input type="checkbox" checked={opts[key]} onChange={(e) => setOpts({ ...opts, [key]: e.target.checked })}
+      <input type="checkbox" checked={opts[key] !== false} onChange={(e) => setOpts({ ...opts, [key]: e.target.checked })}
         className="h-4 w-4 accent-[var(--purple)]" aria-label={label} />
       <span>{label}{n !== undefined && <span className="text-[11px] text-[var(--muted-fg)]"> ({n})</span>}</span>
     </label>
@@ -97,6 +97,7 @@ export function ExportChatDialog({ chat, open, onClose }: { chat: Chat; open: bo
             <div className="text-xs font-medium">Include</div>
             {box("pictures", "Pictures", has.image)}
             {has.video > 0 && box("clips", "Clips", has.video)}
+            {has.audio > 0 && box("voiceNotes", "Voice notes", has.audio)}
             {opts.format === "json" && box("memory", "Memory (facts and Core Memory)")}
             {opts.format === "story" && (
               <label className="flex items-center gap-2 text-sm cursor-pointer">
@@ -107,7 +108,7 @@ export function ExportChatDialog({ chat, open, onClose }: { chat: Chat; open: bo
             )}
             <p className="text-[11px] text-[var(--muted-fg)]">
               {!anyMedia ? "Words only, one file."
-                : inPage ? "One file: pictures and clips are inside the page."
+                : inPage ? "One file: pictures, clips and voice notes are inside the page."
                 : withFiles ? "A .zip: the file plus a media folder." : "One file."}
             </p>
           </div>

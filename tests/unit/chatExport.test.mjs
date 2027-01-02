@@ -85,3 +85,15 @@ test("FableChat's own file holds the whole chat, its media files and the memory"
   assert.deepEqual(j.mediaFiles, { "/api/assets/bbb": "media/001.png" });
   assert.ok("memory" in j);
 });
+
+test("a voice note a character sent goes with the chat, unless unticked", () => {
+  const withNote = { ...ctx, chat: { ...chat, messages: [{ id: "v1", chatId: "c1", role: "assistant", characterId: "june", content: "", timestamp: T,
+    attachments: [{ id: "a9", kind: "audio", status: "ready", url: "/api/assets/ddd", prompt: "Ten minutes out." }] }] } };
+  const lines = E.transcript(withNote, all);
+  assert.deepEqual(lines[0].media, [{ url: "/api/assets/ddd", kind: "audio", caption: "Ten minutes out." }]);
+  const media = new Map([["/api/assets/ddd", { url: "/api/assets/ddd", kind: "audio", file: "media/1.wav" }]]);
+  assert.match(E.toText(withNote, lines, media), /\[voice note: media\/1\.wav \(Ten minutes out\.\)\]/);
+  assert.match(E.toMarkdown(withNote, lines, media), /\[Voice note: Ten minutes out\.\]\(media\/1\.wav\)/);
+  assert.match(E.toHtml(withNote, lines, media), /<audio src="media\/1\.wav" controls>/);
+  assert.equal(E.transcript(withNote, { ...all, voiceNotes: false }).length, 0, "unticked, a note-only message drops out");
+});
