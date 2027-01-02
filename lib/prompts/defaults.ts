@@ -24,6 +24,7 @@ export type PromptId =
   | "chat.text-message"
   | "chat.whisper"
   | "chat.photo-offer"
+  | "chat.voice-note-offer"
   | "chat.outreach"
   | "chat.phone-call"
   | "chat.call-outreach"
@@ -204,6 +205,15 @@ Rules:
     usedFor: "Added to the chat prompt only for a character you allowed to send photos (and only while Contact & media is on).",
     template: `[Photos]
 {{character_name}} can send {{user_label}} a photo of themselves when it genuinely fits the moment: write it on its own line as [photo: what the photo shows]. At most one per reply, and only when {{character_name}} would actually send one.`,
+    variables: [characterNameVar, userLabelVar],
+  },
+  {
+    id: "chat.voice-note-offer",
+    title: "Offering to send a voice note",
+    group: "Chat",
+    usedFor: "Added to the chat prompt only for a character you allowed to send voice notes, who has a voice, while Voice is set up and Contact & media is on.",
+    template: `[Voice notes]
+{{character_name}} can send {{user_label}} a short voice note when hearing their voice would mean more than reading it: write it on its own line as [voice note: the exact words {{character_name}} says]. Spoken words only, a sentence or two, no actions. At most one per reply, and only when {{character_name}} would actually record one.`,
     variables: [characterNameVar, userLabelVar],
   },
   {

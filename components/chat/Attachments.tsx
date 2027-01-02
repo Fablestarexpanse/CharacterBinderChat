@@ -5,11 +5,12 @@
 // take it or skip it), being made, failed (try again), or ready (redo it).
 
 import { useState } from "react";
-import { AlertTriangle, Camera, Clapperboard, Loader2, RefreshCw, X } from "lucide-react";
+import { AlertTriangle, Camera, Clapperboard, Loader2, Mic, RefreshCw, X } from "lucide-react";
 import type { Attachment, Message } from "@/lib/types";
 import { useFableStore } from "@/lib/store";
 import { sizedSrc } from "@/lib/chat/assets";
 import { makePhoto } from "@/lib/chat/photos";
+import { makeVoiceNote } from "@/lib/chat/voiceNotes";
 import { cancelClip, makeClip, startClip } from "@/lib/chat/videos";
 import { isMaking } from "@/lib/chat/inflight";
 import { readPicture } from "@/lib/chat/userPictures";
@@ -41,6 +42,7 @@ function AttachmentView({ a, message, onView }: { a: Attachment; message: Messag
   const [draft, setDraft] = useState(a.prompt ?? "");
   const run = (prompt?: string) => message.characterId && void (a.kind === "video"
     ? makeClip(message.chatId, message.id, a.id, message.characterId, prompt)
+    : a.kind === "audio" ? makeVoiceNote(message.chatId, message.id, a.id, message.characterId, prompt)
     : makePhoto(message.chatId, message.id, a.id, message.characterId, prompt));
   const what = a.kind === "image" ? "photo" : a.kind === "video" ? "clip" : "voice note";
 
@@ -61,9 +63,10 @@ function AttachmentView({ a, message, onView }: { a: Attachment; message: Messag
         <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--foreground)]">
           {a.kind === "video"
             ? <><Clapperboard className="h-3.5 w-3.5" />A clip from this photo. What happens in it:</>
+            : a.kind === "audio" ? <><Mic className="h-3.5 w-3.5" />A voice note to send. What they say in it:</>
             : <><Camera className="h-3.5 w-3.5" />A {what} to send. Change the prompt if you like:</>}
         </div>
-        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} aria-label={`${what} prompt`}
+        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} aria-label={a.kind === "audio" ? "voice note words" : `${what} prompt`}
           className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] p-2 text-xs" />
         <div className="flex gap-2 justify-end">
           {/* Skipping a Redo keeps the picture you already have; skipping a first take removes it */}
@@ -71,12 +74,13 @@ function AttachmentView({ a, message, onView }: { a: Attachment; message: Messag
             <X className="h-3 w-3 mr-1" />{a.url ? "Keep this one" : "Skip"}
           </Button>
           <Button variant="purple" size="sm" onClick={() => run(draft)} disabled={!draft.trim()}>
-            {a.kind === "video" ? <><Clapperboard className="h-3 w-3 mr-1" />Make the clip</> : <><Camera className="h-3 w-3 mr-1" />Take the {what}</>}
+            {a.kind === "video" ? <><Clapperboard className="h-3 w-3 mr-1" />Make the clip</> : a.kind === "audio" ? <><Mic className="h-3 w-3 mr-1" />Record it</> : <><Camera className="h-3 w-3 mr-1" />Take the {what}</>}
           </Button>
         </div>
         <div className="text-[10px] text-[var(--muted-fg)]">
           {a.kind === "video"
             ? "The photo is the first frame, so say what happens rather than what it looks like. About 5 seconds, with sound."
+            : a.kind === "audio" ? "Spoken in their voice, word for word."
             : "Their image tags and look are added."} Turn off review in Settings → Contact &amp; media.
         </div>
       </figure>
@@ -98,7 +102,7 @@ function AttachmentView({ a, message, onView }: { a: Attachment; message: Messag
       {a.status === "pending" && !interrupted && (
         <div role="status" className="flex h-40 w-40 flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--muted)] text-[11px] text-[var(--muted-fg)]">
           <Loader2 className="h-5 w-5 animate-spin" />
-          {a.kind === "image" ? "Taking the photo…" : a.kind === "video" ? "Recording the clip… (a minute or two)" : "Recording…"}
+          {a.kind === "image" ? "Taking the photo…" : a.kind === "video" ? "Recording the clip… (a minute or two)" : "Recording the voice note…"}
           {a.kind === "video" && a.jobId && (
             <Button variant="outline" size="sm" onClick={() => void cancelClip(message.chatId, message.id, a.id)}>Cancel</Button>
           )}
@@ -123,6 +127,17 @@ function AttachmentView({ a, message, onView }: { a: Attachment; message: Messag
       )}
       {a.status === "ready" && a.url && a.kind === "audio" && (
         <audio src={a.url} controls className="h-9 w-64" aria-label={a.prompt ?? "Voice note"} />
+      )}
+      {a.status === "ready" && a.kind === "audio" && message.characterId && (
+        <>
+          {a.prompt && <figcaption className="text-[11px] leading-snug text-[var(--muted-fg)]">“{a.prompt}”</figcaption>}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[var(--muted-fg)]" role="toolbar" aria-label="Voice note actions">
+            <button onClick={() => { setDraft(a.prompt ?? ""); set({ awaitingReview: true }); }} className="flex items-center gap-1 hover:text-[var(--foreground)] cursor-pointer" title="Change the words and record it again">
+              <RefreshCw className="h-3 w-3" />Redo
+            </button>
+            <button className="hover:text-red-600 cursor-pointer" onClick={() => set({ status: "removed" })} title="Remove (you can undo)">Remove</button>
+          </div>
+        </>
       )}
       {a.status === "ready" && a.kind === "image" && message.characterId && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[var(--muted-fg)]" role="toolbar" aria-label="Photo actions">

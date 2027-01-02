@@ -8,6 +8,7 @@ Characters can text you, call you and send you photos. **All of it is off until 
    status (Available, Away, Do not disturb), sounds and notifications.
 2. In each character's editor, **Contact**:
    - **May send you photos**
+   - **May send you voice notes** (they need a voice, and Voice set up in Settings → Media)
    - **May contact you** — they may text you first after you have been quiet for a while (only while a FableChat tab is
      open). Choose when: when something in the story calls for it, on a routine, or both; how long to wait; and how
      many follow-ups.
@@ -52,6 +53,10 @@ Contact), you see the prompt first and can change it, take the photo or skip it.
 - **Redo** with a changed prompt (the earlier take is kept);
 - **Use as portrait** / **Keep as reference** for their image look;
 - **Make a clip** — a few seconds of video with sound (see [Images and video](Images-and-Video.md)).
+
+A character allowed to send voice notes may record one in a reply instead: a short clip in their voice, with the
+words written under it. With review on you see the words first and can change them. **Redo** under a note changes
+the words and records it again. Asking in your own line ("send me a voice note") is how you get one.
 
 You can also ask: the **camera icon** in the message box → **Ask for a photo**.
 

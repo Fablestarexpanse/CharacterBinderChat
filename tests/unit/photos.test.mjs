@@ -40,3 +40,19 @@ test("anything that is not a marker on its own line is left alone", () => {
     assert.equal(r.text, t);
   }
 });
+
+test("a voice note is offered only with both switches and a voice, and its marker is taken out of the reply", async () => {
+  const { takeVoiceNote } = await import("../../lib/chat/voiceNotes.ts");
+  const { mayOfferVoiceNotes } = await import("../../lib/media/contact.ts");
+  const on = { ...DEFAULT_CONTACT, enabled: true };
+  const voice = { demo: "en-Alice_woman" };
+  assert.equal(mayOfferVoiceNotes(on, { contact: { voiceNotes: true }, voice }), true);
+  assert.equal(mayOfferVoiceNotes(on, { contact: { voiceNotes: true } }), false, "no voice to say it in");
+  assert.equal(mayOfferVoiceNotes(on, { contact: { photos: true }, voice }), false, "photos allowed is not voice notes allowed");
+  assert.equal(mayOfferVoiceNotes({ ...on, enabled: false }, { contact: { voiceNotes: true }, voice }), false, "the master switch is off");
+  const r = takeVoiceNote("Can't type, driving.\n[voice note: \"I'm ten minutes out. Put the kettle on.\"]");
+  assert.equal(r.words, "I'm ten minutes out. Put the kettle on.");
+  assert.equal(r.text, "Can't type, driving.");
+  assert.equal(takeVoiceNote("[Voice message: a]\n[voicenote: b]").words, "a", "one note per reply");
+  assert.equal(takeVoiceNote("He left a [voice note: hi] on it").words, null, "only on a line of its own");
+});

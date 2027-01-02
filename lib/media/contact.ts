@@ -4,6 +4,7 @@
 // reaches out, and no prompt tells the model it could. Stored on the server
 // (app_kv) so a later server-side outreach reads the same switches.
 
+import { hasVoice, type CharacterVoice } from "@/lib/media/voice";
 import type { CharacterOutreach, OutreachSettings, RandomCalls, StoryTrigger, WakeUp } from "@/lib/outreach/rules";
 
 export interface ContactSettings extends OutreachSettings {
@@ -47,6 +48,8 @@ export function cleanContactSettings(raw: unknown): ContactSettings {
 export interface CharacterContact extends CharacterOutreach {
   /** May send you photos of themselves */
   photos?: boolean;
+  /** May send you voice notes in their voice (needs a voice, and Voice set up) */
+  voiceNotes?: boolean;
   /** May phone you (when they reach out about a rupture or a long absence) */
   calls?: boolean;
   /** Also phones now and then, at random times, as often as this allows (needs `calls`) */
@@ -65,3 +68,7 @@ export const STORY_TRIGGERS: ReadonlyArray<{ id: StoryTrigger; label: string; hi
 /** May this character offer photos? Both switches, and nothing else, decide. */
 export const mayOfferPhotos = (settings: ContactSettings, who: { contact?: CharacterContact } | undefined) =>
   settings.enabled && !!who?.contact?.photos;
+
+/** May this character offer voice notes? Both switches, and a voice to say them in. Whether voice is set up is the caller's to ask. */
+export const mayOfferVoiceNotes = (settings: ContactSettings, who: { contact?: CharacterContact; voice?: CharacterVoice } | undefined) =>
+  settings.enabled && !!who?.contact?.voiceNotes && hasVoice(who.voice);

@@ -9,7 +9,8 @@ import { modelFor } from "./speakerModel";
 import { cleanChannelReply, dropOwnName, hasHistoryContent, historyContent, justPickedUp, memoryContent } from "@/lib/chat/channel";
 import { clientPromptTemplate } from "@/lib/chat/promptOverrides";
 import { contactSettings, startPhoto, takePhotoMarkers } from "@/lib/chat/photos";
-import { mayOfferPhotos } from "@/lib/media/contact";
+import { mayOfferPhotos, mayOfferVoiceNotes } from "@/lib/media/contact";
+import { startVoiceNote, takeVoiceNote } from "@/lib/chat/voiceNotes";
 import { renderTemplate } from "@/lib/prompts/render";
 import { useFableStore } from "@/lib/store";
 import { getJson } from "@/lib/api/client";
@@ -38,7 +39,7 @@ import { alsoSpokenTo, carriesOnWith, spokenTo } from "./speaker";
 import { useUiStore } from "@/lib/store/ui";
 import { hoursText } from "@/lib/outreach/rules";
 import { useMemorySettings } from "@/lib/store/memorySettings";
-import { readAloudIfOn } from "@/lib/chat/speech";
+import { readAloudIfOn, voiceReady } from "@/lib/chat/speech";
 import type { Chat, Character, Message, MessageRole, MemoryTaskRequest, MemorySource } from "@/lib/types";
 import type { CoreMemoryGetResponse } from "@/lib/api/dto";
 
@@ -271,6 +272,12 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
   // Otherwise the model is never told it could send one.
   if (character && mayOfferPhotos(await contactSettings(), character)) {
     notes += "\n\n" + renderTemplate(await clientPromptTemplate("chat.photo-offer"), {
+      character_name: character.name, user_label: persona?.name ?? "User",
+    });
+  }
+  // Voice notes: the same two switches, a voice to say them in, and voice set up
+  if (character && mayOfferVoiceNotes(await contactSettings(), character) && await voiceReady()) {
+    notes += "\n\n" + renderTemplate(await clientPromptTemplate("chat.voice-note-offer"), {
       character_name: character.name, user_label: persona?.name ?? "User",
     });
   }
@@ -570,6 +577,15 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
         if (photo) {
           store.updateMessageContent(chatId, assistantMsgId, text);
           void startPhoto(chatId, assistantMsgId, character, photo);
+        }
+      }
+      // A "[voice note: …]" likewise, from a character allowed to and able to
+      if (character && mayOfferVoiceNotes(await contactSettings(), character) && await voiceReady()) {
+        const said = useFableStore.getState().chats.find((c) => c.id === chatId)?.messages.find((m) => m.id === assistantMsgId)?.content ?? accumulated;
+        const { text, words } = takeVoiceNote(said);
+        if (words) {
+          store.updateMessageContent(chatId, assistantMsgId, text);
+          void startVoiceNote(chatId, assistantMsgId, character, words);
         }
       }
       // Extraction waits until the exchange settles — see schedulePending.

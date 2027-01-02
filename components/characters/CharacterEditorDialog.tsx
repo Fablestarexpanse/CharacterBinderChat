@@ -98,7 +98,7 @@ function toCharacterData(form: FormState, source: Partial<Character> | null) {
     image:        fromLookDraft(form.image),
     referenceImages: form.referenceImages.length ? form.referenceImages : undefined,
     // Both switches off still keeps their calls, timing and limits, for when you turn them back on
-    contact:      form.contact.photos || form.contact.canContact || source?.contact ? form.contact : undefined,
+    contact:      form.contact.photos || form.contact.voiceNotes || form.contact.canContact || source?.contact ? form.contact : undefined,
     voice:        form.voice && (form.voice.sample || form.voice.demo) ? form.voice : undefined,
     characterVersion: source?.characterVersion,
     cardExtensions:   source?.cardExtensions,

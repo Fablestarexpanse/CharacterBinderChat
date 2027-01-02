@@ -25,6 +25,10 @@ export function ContactFields({ value, onChange, who }: { value: CharacterContac
         <span><span className="block text-xs font-medium">May send you photos</span><span className="block text-[11px] text-[var(--muted-fg)]">{who} may choose to send a photo in a reply, drawn as set above.</span></span>
       </label>
       <label className="flex items-start gap-3 cursor-pointer">
+        <input type="checkbox" checked={!!value.voiceNotes} onChange={(e) => set({ voiceNotes: e.target.checked })} aria-label="May send you voice notes" className="mt-0.5 h-4 w-4 accent-[var(--purple)] cursor-pointer" />
+        <span><span className="block text-xs font-medium">May send you voice notes</span><span className="block text-[11px] text-[var(--muted-fg)]">{who} may choose to record a short voice note in a reply. Needs a voice chosen under Voice, and Voice set up in Settings → Media.</span></span>
+      </label>
+      <label className="flex items-start gap-3 cursor-pointer">
         <input type="checkbox" checked={!!value.canContact} onChange={(e) => set({ canContact: e.target.checked })} aria-label="May contact you" className="mt-0.5 h-4 w-4 accent-[var(--purple)] cursor-pointer" />
         <span><span className="block text-xs font-medium">May contact you</span><span className="block text-[11px] text-[var(--muted-fg)]">{who} may text you first after you have been quiet a while, in your latest chat with them, while a FableChat tab is open.</span></span>
       </label>
