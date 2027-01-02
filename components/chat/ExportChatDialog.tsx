@@ -11,6 +11,8 @@ import { Download, Loader2 } from "lucide-react";
 import { useFableStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { storyFromChat } from "@/lib/cards/story";
+import { exportStory } from "@/lib/cards/export";
 import { FORMATS, exportChat, mediaOf, transcript, type ChatExportOptions } from "@/lib/chat/chatExport";
 import type { Chat } from "@/lib/types";
 
@@ -41,6 +43,21 @@ export function ExportChatDialog({ chat, open, onClose }: { chat: Chat; open: bo
       setResult({ kind: r.missing ? "error" : "ok", text: `Saved ${r.file}.${r.missing ? ` ${r.missing} picture${r.missing === 1 ? "" : "s"} or clip${r.missing === 1 ? "" : "s"} could not be fetched (an image card's picture needs ComfyUI running) and ${r.missing === 1 ? "is" : "are"} left out.` : ""}` });
     } catch (e) {
       setResult({ kind: "error", text: `Export failed: ${e instanceof Error ? e.message : String(e)}` });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const shareStory = async () => {
+    setResult(null);
+    const s = useFableStore.getState(), parts = storyFromChat(chat, s);
+    if ("error" in parts) return setResult({ kind: "error", text: `Not saved: ${parts.error}` });
+    setBusy("Writing the story");
+    try {
+      const r = await exportStory(parts, s.lorebooks);
+      setResult({ kind: r.skipped.length ? "error" : "ok", text: `Saved ${r.file}: ${r.count} card${r.count === 1 ? "" : "s"}.${r.skipped.length ? ` Left out: ${r.skipped.join("; ")}.` : ""}` });
+    } catch (e) {
+      setResult({ kind: "error", text: `Story not saved: ${e instanceof Error ? e.message : String(e)}` });
     } finally {
       setBusy(null);
     }
@@ -87,6 +104,14 @@ export function ExportChatDialog({ chat, open, onClose }: { chat: Chat; open: bo
             </p>
           </div>
         )}
+
+        <div className="rounded-lg border border-[var(--border)] p-2.5 space-y-1.5">
+          <div className="text-xs font-medium">Share as a story</div>
+          <p className="text-[11px] text-[var(--muted-fg)]">
+            One file with this chat&apos;s characters, who you play, its lorebooks, its setting and its first line, and none of what was said. Dropped into FableChat it opens ready to play; other apps still read the cards inside.
+          </p>
+          <Button variant="outline" size="sm" disabled={!!busy} onClick={() => void shareStory()}>Save story package</Button>
+        </div>
 
         {result && <div role="status" className={`text-xs ${result.kind === "error" ? "text-red-600" : "text-green-700"}`}>{result.text}</div>}
 

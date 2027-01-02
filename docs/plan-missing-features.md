@@ -57,6 +57,8 @@ Story recall's overnight check and the expiry trial stay ahead of all of these.
 
 ## 3. Story package: share a whole experience
 
+**Status: built 1 Jan 2027** (`lib/cards/story.ts`, `lib/import/story.ts`; log in `cognition-plan.md`). Import starts the chat at once, it does not stop to offer Start. Pictures beyond the cards' own and saved first messages are not in the package yet.
+
 **What people want.** The top comment: cards are a tenth of it. People want to hand over several characters, the world, opening messages, pictures and rules as one thing that opens without instructions.
 
 **What exists.** A card carries its portrait, reference pictures and chosen first messages. An archive carries the Library. Scenarios, lorebooks, personas and openers are all stored rows.

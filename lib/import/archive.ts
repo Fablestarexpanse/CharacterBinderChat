@@ -9,6 +9,8 @@
 // because people run a migration twice (a retry, or a second archive that
 // overlaps the first), anything already present is skipped, not duplicated.
 
+import { STORY_FILE, cleanStory, type StoryManifest } from "@/lib/cards/story";
+import { startStory } from "./story";
 import { useFableStore } from "@/lib/store";
 import { readZip } from "@/lib/cards/zip";
 import { imageToAvatar } from "@/lib/chat/assets";
@@ -34,7 +36,7 @@ export function planArchive(entries: Array<{ name: string; data: Uint8Array }>):
   const plan: ArchivePlan = { cards: [], skipped: [] };
   for (const { name, data } of entries) {
     const base = name.split("/").pop() ?? name;
-    if (base.toLowerCase() === "manifest.json") continue;       // an index, not a card
+    if (base.toLowerCase() === "manifest.json" || base.toLowerCase() === STORY_FILE) continue;       // an index or a story's list, not a card
     try {
       if (/\.json$/i.test(base)) {
         const card = convertPayload(JSON.parse(new TextDecoder().decode(data)), null);
@@ -135,5 +137,14 @@ export function describeTally(t: ArchiveTally): string {
 export async function importArchive(file: File): Promise<ImportResult> {
   const entries = await readZip(new Uint8Array(await file.arrayBuffer()));
   const tally = await applyArchive(planArchive(entries), (png) => imageToAvatar(new Blob([png as BlobPart], { type: "image/png" })));
-  return { file: file.name, ok: true, archive: true, message: describeTally(tally) };
+  // A story package (lib/cards/story.ts): once its cards are in, open it ready to play
+  const story = storyIn(entries);
+  return { file: file.name, ok: true, archive: true, message: describeTally(tally) + (story ? ` ${startStory(story)}` : "") };
+}
+
+/** The story.json of a story package, checked; null for a plain archive or one that cannot be read. */
+export function storyIn(entries: Array<{ name: string; data: Uint8Array }>): StoryManifest | null {
+  const file = entries.find((e) => e.name.toLowerCase() === STORY_FILE);
+  if (!file || file.data.length > 200_000) return null;
+  try { return cleanStory(JSON.parse(new TextDecoder().decode(file.data))); } catch { return null; }
 }

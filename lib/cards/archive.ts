@@ -33,7 +33,8 @@ export function uniqueName(name: string, id: string, used: Set<string>): string 
   return candidate;
 }
 
-export function buildArchive(items: ArchiveItem[]): Uint8Array {
+/** `extra`: files beside the cards, such as a story package's story.json (lib/cards/story.ts) */
+export function buildArchive(items: ArchiveItem[], extra: Array<{ name: string; data: Uint8Array }> = []): Uint8Array {
   const used = new Set<string>();
   const manifest: object[] = [];
   const files = items.map((it) => {
@@ -47,5 +48,6 @@ export function buildArchive(items: ArchiveItem[]): Uint8Array {
   return writeZip([
     ...files,
     { name: "manifest.json", data: new TextEncoder().encode(JSON.stringify(manifest, null, 2)) },
+    ...extra,
   ]);
 }

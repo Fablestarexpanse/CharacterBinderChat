@@ -3,6 +3,7 @@
 // pure parts (card shape, PNG bytes) are in tavern.ts and png.ts; this adds the
 // image handling and the download, which need a DOM.
 
+import { STORY_FILE, type StoryParts } from "./story";
 import type { Character, Lorebook, Persona, Scenario } from "@/lib/types";
 import { BLANK_PNG, asciiJson, encodeCardPng, isPng, withTextChunk } from "./png";
 import { BUNDLE_KEY, MAX_BUNDLE_OPENERS, MAX_BUNDLE_REFERENCES, bundleImage, bundleJson, type BundleImage } from "./bundle";
@@ -160,6 +161,25 @@ export interface LibrarySelection {
  * named in `skipped` rather than failing the whole archive.
  */
 export async function exportArchive(sel: LibrarySelection, allLorebooks: Lorebook[]): Promise<{ count: number; skipped: string[] }> {
+  const { items, skipped } = await archiveItems(sel, allLorebooks);
+  const zip = buildArchive(items);
+  download(new Blob([zip as BlobPart], { type: "application/zip" }), `FableChat_Library_${new Date().toISOString().slice(0, 10)}.zip`);
+  return { count: items.length, skipped };
+}
+
+/**
+ * Download a chat's story as one package (lib/cards/story.ts): its cast, the persona
+ * playing, the lorebooks it names, its setting and first line. None of what was said.
+ */
+export async function exportStory(parts: StoryParts, allLorebooks: Lorebook[]): Promise<{ file: string; count: number; skipped: string[] }> {
+  const { items, skipped } = await archiveItems({ characters: parts.characters, personas: parts.persona ? [parts.persona] : [], lorebooks: parts.lorebooks, scenarios: [] }, allLorebooks);
+  const zip = buildArchive(items, [{ name: STORY_FILE, data: new TextEncoder().encode(JSON.stringify(parts.manifest, null, 2)) }]);
+  const file = `${parts.manifest.name.replace(/[^\p{L}\p{N}_\- ]/gu, "").trim().slice(0, 60) || "Story"}.story.zip`;
+  download(new Blob([zip as BlobPart], { type: "application/zip" }), file);
+  return { file, count: items.length, skipped };
+}
+
+async function archiveItems(sel: LibrarySelection, allLorebooks: Lorebook[]): Promise<{ items: ArchiveItem[]; skipped: string[] }> {
   const items: ArchiveItem[] = [];
   const skipped: string[] = [];
   for (const c of sel.characters) {
@@ -183,9 +203,7 @@ export async function exportArchive(sel: LibrarySelection, allLorebooks: Loreboo
     const f = await buildScenarioFile(sc, "json");
     items.push({ id: sc.id, kind: "scenario", name: sc.name, createdAt: sc.createdAt, updatedAt: sc.updatedAt, bytes: f.bytes, ext: f.ext });
   }
-  const zip = buildArchive(items);
-  download(new Blob([zip as BlobPart], { type: "application/zip" }), `FableChat_Library_${new Date().toISOString().slice(0, 10)}.zip`);
-  return { count: items.length, skipped };
+  return { items, skipped };
 }
 
 // ─── Trading card ─────────────────────────────────────────────────────────────
