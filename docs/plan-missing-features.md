@@ -139,6 +139,8 @@ Story recall's overnight check and the expiry trial stay ahead of all of these.
 
 ## 8. Themes, styling, extensions, scripts
 
+**Status: part 1 built 1 Jan 2027** (chat text size, a background picture per chat; log in `cognition-plan.md`). No new built-in themes: light, dark and nine accents plus a custom colour were there already. Part 2 (extensions, scripts) stays not planned.
+
 **What people want.** Themes and custom CSS; SillyTavern's extensions and scripts.
 
 **What exists.** Colour themes (`lib/theme`). Every background prompt is editable. Outside agents can edit cards through the MCP tools.

@@ -231,6 +231,8 @@ export interface Chat {
   providerId?: ProviderId;
   /** Group chats: members who answer with a model of their own, by character id (lib/chat/speakerModel.ts) */
   memberModels?: Record<string, { providerId: ProviderId; modelId: string }>;
+  /** A picture shown behind this chat's lines: an asset URL (never inline). Display only, no model sees it. */
+  background?: string;
   /** Characters who keep a journal in this chat, and what they wrote (lib/chat/journal.ts). A key present is the switch. */
   journal?: Record<string, Array<{ day: string; text: string }>>;
   messages: Message[];

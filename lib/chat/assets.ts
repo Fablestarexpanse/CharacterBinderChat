@@ -4,6 +4,10 @@
 
 import { downscaleImage } from "@/lib/image/downscale";
 
+/** The style that puts a chat's picture behind its lines, under a wash of the surface colour so words stay readable; none without a stored picture */
+export const backgroundStyle = (url: string | undefined): { backgroundImage: string } | undefined =>
+  isAssetUrl(url) ? { backgroundImage: `linear-gradient(color-mix(in srgb, var(--card) 80%, transparent), color-mix(in srgb, var(--card) 80%, transparent)), url("${url.replace(/[^\w/.-]/g, "")}")` } : undefined;
+
 export const isAssetUrl = (src: string | undefined): src is string => !!src && src.startsWith("/api/assets/");
 
 /**

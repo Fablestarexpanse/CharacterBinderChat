@@ -13,9 +13,10 @@ export function ThemeApplier() {
   const mode = useThemeStore((s) => s.mode);
   const accentId = useThemeStore((s) => s.accentId);
   const customAccent = useThemeStore((s) => s.customAccent);
+  const textSize = useThemeStore((s) => s.textSize);
 
   useEffect(() => {
-    const prefs = { mode, accentId, customAccent };
+    const prefs = { mode, accentId, customAccent, textSize };
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
 
     const apply = () => {
@@ -33,7 +34,7 @@ export function ThemeApplier() {
     if (mode !== "system") return;
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);
-  }, [mode, accentId, customAccent]);
+  }, [mode, accentId, customAccent, textSize]);
 
   return null;
 }

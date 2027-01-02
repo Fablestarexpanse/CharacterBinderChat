@@ -5,6 +5,7 @@ import { useFableStore, DEFAULT_UTILITY_MODEL } from "@/lib/store";
 import { MEMORY_MODEL } from "@/lib/llm/memoryModel";
 import { chatModel, localModelsOf } from "@/lib/chat/speakerModel";
 import { isGroupChat } from "@/lib/chat/attendance";
+import { uploadImage } from "@/lib/chat/assets";
 import { useInspectedCharacter, noCharacterText } from "@/lib/hooks/useInspectedCharacter";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,35 @@ function StatBar({ name, value }: { name: StatName; value: number }) {
 // ─── A model of their own (group chats) ──────────────────────────────────────
 
 /** Which model this member answers with in this chat. Shown in groups only. */
+/** A picture behind this chat's lines: display only, kept as an asset on the chat */
+function ChatBackground() {
+  const { chats, activeChatId, setChatBackground } = useFableStore();
+  const [said, setSaid] = useState<string | null>(null);
+  const chat = chats.find((c) => c.id === activeChatId);
+  if (!chat) return null;
+  return (
+    <Section title="Background picture" defaultOpen={!!chat.background}>
+      <div className="text-[10px] text-[var(--muted-fg)]">A picture behind the lines of this chat, faded so the words stay readable. Only you see it; no model does.</div>
+      <div className="flex items-center gap-2">
+        <label className="inline-flex h-7 cursor-pointer items-center rounded-md border border-[var(--border)] px-2.5 text-[11px] hover:bg-[var(--muted)]">
+          {chat.background ? "Change picture" : "Choose a picture"}
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" aria-label="Choose a background picture for this chat"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              setSaid("Saving…");
+              try { setChatBackground(chat.id, await uploadImage(file)); setSaid(null); }
+              catch (err) { setSaid(`That picture could not be saved: ${err instanceof Error ? err.message : String(err)}`); }
+            }} />
+        </label>
+        {chat.background && <Button variant="ghost" size="sm" className="h-7 text-[11px]" onClick={() => setChatBackground(chat.id, null)}>Remove</Button>}
+      </div>
+      {said && <div role="status" className="text-[10px] text-[var(--muted-fg)]">{said}</div>}
+    </Section>
+  );
+}
+
 function MemberModel({ characterId, name }: { characterId: string; name: string }) {
   const chat = useFableStore((s) => s.chats.find((c) => c.id === s.activeChatId));
   const customModels = useFableStore((s) => s.customModels);
@@ -205,6 +235,7 @@ export function CharacterTab() {
       <CharacterHero character={character} />
 
       <MemberModel characterId={character.id} name={character.name} />
+      <ChatBackground />
 
       {drawerError && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] text-red-600">

@@ -121,7 +121,7 @@ export function MessageItem({ message }: MessageItemProps) {
     return (
       <div role="note" className="mx-auto max-w-2xl py-2 text-center">
         <div className="text-[10px] font-semibold uppercase tracking-wide text-[var(--muted-fg)]">Narrator · {formatTime(message.timestamp)}</div>
-        <div className="mt-1 whitespace-pre-wrap text-sm italic leading-relaxed text-[var(--foreground)]">{narratorText(message.content)}</div>
+        <div className="mt-1 whitespace-pre-wrap text-[length:var(--chat-text,0.875rem)] italic leading-relaxed text-[var(--foreground)]">{narratorText(message.content)}</div>
       </div>
     );
   }
@@ -213,7 +213,7 @@ export function MessageItem({ message }: MessageItemProps) {
         )}
         {(message.content.length > 0 || !message.attachments?.length) && (
         <div
-          className={`prose-chat text-sm text-[var(--foreground)] max-w-2xl ${
+          className={`prose-chat text-[length:var(--chat-text,0.875rem)] text-[var(--foreground)] max-w-2xl ${
             isText
               // A phone's texts: yours green on the right, theirs gray on the left, each with a tail corner
               ? `px-3.5 py-2 rounded-[20px] ${isUser

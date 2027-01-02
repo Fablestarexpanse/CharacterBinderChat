@@ -14,7 +14,7 @@ import { OpenRouterProvider } from "@/lib/providers/openrouter";
 import { ComfyUIProvider } from "@/lib/providers/comfyui";
 import { useThemeStore } from "@/lib/store/theme";
 import { useMemorySettings } from "@/lib/store/memorySettings";
-import { ACCENT_PRESETS, accentHex, normalizeHex, type ThemeMode } from "@/lib/theme";
+import { ACCENT_PRESETS, TEXT_SIZES, accentHex, normalizeHex, type ThemeMode } from "@/lib/theme";
 import { CheckCircle, XCircle, Loader2, ChevronDown, ChevronUp } from "lucide-react";
 import { PromptsCard } from "@/components/settings/PromptsCard";
 import { MediaConnectionsCard } from "@/components/settings/MediaConnectionsCard";
@@ -205,6 +205,22 @@ function AppearanceCard() {
               );
             })}
           </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-xs font-medium text-[var(--foreground)]">Chat text size</label>
+          <div role="radiogroup" aria-label="Chat text size" className="inline-flex rounded-lg border border-[var(--border)] overflow-hidden">
+            {TEXT_SIZES.map((t) => {
+              const on = (theme.textSize ?? "normal") === t.id;
+              return (
+                <button key={t.id} type="button" role="radio" aria-checked={on} onClick={() => theme.setTextSize(t.id)}
+                  className={`px-3 py-1.5 text-xs ${on ? "bg-[var(--purple)] text-white" : "bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)]"}`}>
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] text-[var(--muted-fg)]">The words of a chat only. A picture behind one chat is set in that chat&apos;s side panel, on the Character tab.</p>
         </div>
 
         <div className="space-y-1.5">

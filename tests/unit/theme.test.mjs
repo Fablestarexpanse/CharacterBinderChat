@@ -60,3 +60,13 @@ test("the cache carries both schemes so the pre-paint script needs no maths", ()
   assert.ok(c.light["--purple"] && c.dark["--purple-light"]);
   assert.notEqual(c.light["--purple-light"], c.dark["--purple-light"]);
 });
+
+test("chat text size is one variable, in both schemes of the pre-paint cache; an unknown size is Normal", async () => {
+  const T = await load("lib/theme.ts");
+  assert.equal(T.resolveTheme({ ...T.DEFAULT_THEME, textSize: "larger" }, false).vars["--chat-text"], "18px");
+  assert.equal(T.resolveTheme(T.DEFAULT_THEME, true).vars["--chat-text"], "14px");
+  assert.equal(T.chatTextPx("huge; color:red"), "14px");
+  const c = T.buildThemeCache({ ...T.DEFAULT_THEME, textSize: "small" });
+  assert.equal(c.light["--chat-text"], "13px");
+  assert.equal(c.dark["--chat-text"], "13px");
+});

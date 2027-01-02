@@ -15,7 +15,20 @@ export interface ThemePrefs {
   accentId: string;
   /** #rrggbb, used when accentId === "custom" */
   customAccent: string;
+  /** How big the words of a chat are; the rest of the app keeps its size */
+  textSize?: TextSize;
 }
+
+export type TextSize = "small" | "normal" | "large" | "larger";
+export const TEXT_SIZES: readonly { id: TextSize; label: string; px: number }[] = [
+  { id: "small",  label: "Small",  px: 13 },
+  { id: "normal", label: "Normal", px: 14 },
+  { id: "large",  label: "Large",  px: 16 },
+  { id: "larger", label: "Larger", px: 18 },
+];
+/** The CSS size of chat text; anything unknown (an old or edited setting) is Normal */
+export const chatTextPx = (size: unknown): string => `${(TEXT_SIZES.find((t) => t.id === size) ?? TEXT_SIZES[1]).px}px`;
+export type ThemeVars = AccentVars & { "--chat-text": string };
 
 export interface AccentPreset {
   id: string;
@@ -139,7 +152,7 @@ export function isDark(mode: ThemeMode, systemPrefersDark: boolean): boolean {
 /** Everything the DOM needs for a given preference, as plain data. */
 export function resolveTheme(prefs: ThemePrefs, systemPrefersDark: boolean) {
   const dark = isDark(prefs.mode, systemPrefersDark);
-  return { dark, vars: accentVars(accentHex(prefs), dark) };
+  return { dark, vars: { ...accentVars(accentHex(prefs), dark), "--chat-text": chatTextPx(prefs.textSize) } as ThemeVars };
 }
 
 // ─── Pre-paint script ─────────────────────────────────────────────────────────
@@ -153,13 +166,14 @@ export const THEME_CACHE_KEY = "fablechat-theme-cache";
 
 export interface ThemeCache {
   mode: ThemeMode;
-  light: AccentVars;
-  dark: AccentVars;
+  light: ThemeVars;
+  dark: ThemeVars;
 }
 
 export function buildThemeCache(prefs: ThemePrefs): ThemeCache {
   const hex = accentHex(prefs);
-  return { mode: prefs.mode, light: accentVars(hex, false), dark: accentVars(hex, true) };
+  const text = { "--chat-text": chatTextPx(prefs.textSize) };
+  return { mode: prefs.mode, light: { ...accentVars(hex, false), ...text }, dark: { ...accentVars(hex, true), ...text } };
 }
 
 export const THEME_INIT_SCRIPT = `(function(){try{

@@ -2,6 +2,7 @@
 
 import { withMemberModel, type SpeakerModel } from "@/lib/chat/speakerModel";
 import { withoutLinksTo } from "@/lib/chat/linkedChats";
+import { isAssetUrl } from "@/lib/chat/assets";
 import type { StateCreator } from "zustand";
 import type { FableStore } from "../index";
 import { groupAttendance } from "@/lib/chat/attendance";
@@ -58,6 +59,8 @@ export interface ChatsSlice {
   toggleMessageCollapsed: (chatId: string, messageId: string) => void;
   /** Update which model / provider a chat uses */
   setChatModel: (chatId: string, modelId: string, providerId: ProviderId) => void;
+  /** The picture behind a chat's lines (an asset URL), or null for none */
+  setChatBackground: (chatId: string, url: string | null) => void;
   /** Switch a character's journal in this chat on or off (off forgets what you can read of it here, not their memory) */
   setJournal: (chatId: string, characterId: string, on: boolean) => void;
   addJournalEntry: (chatId: string, characterId: string, entry: { day: string; text: string }) => void;
@@ -328,6 +331,15 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
 
   setChatModel: (chatId, modelId, providerId) => {
     set((state) => patchChat(state, chatId, (c) => ({ ...c, modelId, providerId })));
+  },
+
+  setChatBackground: (chatId, url) => {
+    set((state) => patchChat(state, chatId, (c) => {
+      const rest = { ...c };
+      delete rest.background;
+      // Only a picture the asset store holds: anything else would bloat the row or load from elsewhere
+      return url && isAssetUrl(url) ? { ...rest, background: url } : rest;
+    }));
   },
 
   setJournal: (chatId, characterId, on) => {

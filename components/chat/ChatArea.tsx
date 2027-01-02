@@ -6,6 +6,7 @@ import { ChatHeader } from "./ChatHeader";
 import { MessageItem } from "./MessageItem";
 import { ChatInput } from "./ChatInput";
 import { MessageSquare } from "lucide-react";
+import { backgroundStyle } from "@/lib/chat/assets";
 
 export function ChatArea() {
   const { activeChatId, chats } = useFableStore();
@@ -58,7 +59,9 @@ export function ChatArea() {
       <ChatHeader />
 
       {/* Messages */}
-      <div ref={scrollerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto py-4 space-y-1">
+      <div ref={scrollerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto py-4 space-y-1 bg-cover bg-center"
+        // The picture stays put while the lines scroll, under a wash of the surface colour so words stay readable in both modes
+        style={backgroundStyle(chat.background)}>
         {chat.messages.length === 0 ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center space-y-2">

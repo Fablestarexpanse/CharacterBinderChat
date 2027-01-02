@@ -105,3 +105,19 @@ test("the journal on the chat: on, an entry a day, never replaced, emptied by Cl
   s.setJournal("c", "a", false);
   assert.ok(!("journal" in chat()));
 });
+
+test("a chat's background is a stored picture or nothing", async () => {
+  const { backgroundStyle } = await import("../../lib/chat/assets.ts");
+  const s = useFableStore.getState(), chat = () => useFableStore.getState().chats[0];
+  s.setChatBackground("c", "https://elsewhere.example/x.png");
+  assert.ok(!("background" in chat()), "a picture from another site is not kept");
+  s.setChatBackground("c", "data:image/png;base64,AAAA");
+  assert.ok(!("background" in chat()), "nor an inline one");
+  s.setChatBackground("c", "/api/assets/abc123");
+  assert.equal(chat().background, "/api/assets/abc123");
+  assert.match(backgroundStyle(chat().background).backgroundImage, /url\("\/api\/assets\/abc123"\)$/);
+  assert.equal(backgroundStyle("https://elsewhere.example/x.png"), undefined);
+  assert.ok(!backgroundStyle('/api/assets/a") , url("//evil').backgroundImage.includes('"//evil'), "nothing in the address can close the url()");
+  s.setChatBackground("c", null);
+  assert.ok(!("background" in chat()));
+});
