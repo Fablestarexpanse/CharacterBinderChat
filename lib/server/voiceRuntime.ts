@@ -215,9 +215,11 @@ export function startSetup(folder: string, model: string): { ok: true } | { ok: 
       await run(py, ["-c", "import sys; from huggingface_hub import snapshot_download; snapshot_download(sys.argv[1], revision=sys.argv[3], local_dir=sys.argv[2])", model, modelDir(r.folder!, model), revision]);
       // The engine loads the tokenizer by name, offline, which reads the cache's refs/main. A download
       // by commit does not write that pointer, so it is written here (without it the model never loads)
+      // One file at a time: the library finds out whether Windows lets it make links while its other
+      // download threads already assume it does, and setup stopped with "A required privilege is not held"
       await run(py, ["-c", [
         "import sys, os; from huggingface_hub import snapshot_download",
-        "p = snapshot_download(sys.argv[1], revision=sys.argv[2], allow_patterns=['tokenizer*', 'vocab.json', 'merges.txt', 'config.json', 'generation_config.json'])",
+        "p = snapshot_download(sys.argv[1], revision=sys.argv[2], max_workers=1, allow_patterns=['tokenizer*', 'vocab.json', 'merges.txt', 'config.json', 'generation_config.json'])",
         "refs = os.path.join(os.path.dirname(os.path.dirname(p)), 'refs'); os.makedirs(refs, exist_ok=True)",
         "open(os.path.join(refs, 'main'), 'w').write(sys.argv[2])",
       ].join("; "), TOKENIZER_REPO, TOKENIZER_REVISION],
