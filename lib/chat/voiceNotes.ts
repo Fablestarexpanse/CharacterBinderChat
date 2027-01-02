@@ -64,9 +64,16 @@ async function noteNow(chatId: string, messageId: string, attachmentId: string, 
   if (!r.url) { update({ status: "failed", error: r.error ?? "the voice server gave no audio" }); return; }
   update({ status: "ready", url: r.url });
 
-  // Remembered like a photo: a dated fact the character can recall
-  await sendJson("POST", "/api/drawer/facts", {
-    chatId, subjectId: character.id, predicate: "sent_voice_note", objectLiteral: words.slice(0, 300), importance: 0.5,
-    ...(msg.attendance ? { knownTo: [...msg.attendance.memberIds, "player"] } : {}),
-  }).catch((e: Error) => console.warn("[voice note] could not record it in memory:", e.message));
+  // Remembered like a photo: a dated fact the character can recall. Recorded again
+  // with other words, the note they remember is the new one, not both.
+  try {
+    if (att.factId !== undefined) await sendJson("DELETE", `/api/drawer/facts?chatId=${encodeURIComponent(chatId)}&factId=${att.factId}`);
+    const r2 = await sendJson<{ factId?: number }>("POST", "/api/drawer/facts", {
+      chatId, subjectId: character.id, predicate: "sent_voice_note", objectLiteral: words.slice(0, 300), importance: 0.5,
+      ...(msg.attendance ? { knownTo: [...msg.attendance.memberIds, "player"] } : {}),
+    });
+    update({ factId: typeof r2.factId === "number" ? r2.factId : undefined });
+  } catch (e) {
+    console.warn("[voice note] could not record it in memory:", e instanceof Error ? e.message : e);
+  }
 }

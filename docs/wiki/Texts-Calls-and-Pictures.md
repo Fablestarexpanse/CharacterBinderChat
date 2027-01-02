@@ -58,6 +58,9 @@ A character allowed to send voice notes may record one in a reply instead: a sho
 words written under it. With review on you see the words first and can change them. **Redo** under a note changes
 the words and records it again. Asking in your own line ("send me a voice note") is how you get one.
 
+In a group chat, the small list icon under a reply plays the scene from there: that reply and each one after it,
+each character in their own voice, until your next line. Stop ends it.
+
 You can also ask: the **camera icon** in the message box → **Ask for a photo**.
 
 ## Pictures you send

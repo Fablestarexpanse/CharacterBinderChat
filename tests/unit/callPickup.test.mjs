@@ -29,3 +29,13 @@ test("a line on a call that is still on is spoken without read aloud", async () 
   assert.equal(speaksUnasked(chat, {}, on), false);
   assert.equal(speaksUnasked({ id: "c1", readAloud: true }, {}, null), true);
 });
+
+test("a scene is played from one reply to your next line, past a narrator's passage", async () => {
+  const { sceneFrom } = await import("../../lib/chat/speech.ts");
+  const a = (id, content = '"Hello."', extra = {}) => ({ id, role: "assistant", content, ...extra });
+  const u = (id, extra = {}) => ({ id, role: "user", content: "hi", ...extra });
+  const msgs = [u("u1"), a("a1"), a("a2", "*nods*"), u("n", { narrator: true, content: "[Narrator: rain]" }), a("a3"), a("e", "oops", { error: true }), a("a4", "[photo: x]"), u("u2"), a("a5")];
+  assert.deepEqual(sceneFrom(msgs, "a1"), ["a1", "a3"], "a reply that is only an action, a failed one and a photo are passed over");
+  assert.deepEqual(sceneFrom(msgs, "a3"), ["a3"]);
+  assert.deepEqual(sceneFrom(msgs, "gone"), []);
+});

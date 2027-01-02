@@ -123,7 +123,9 @@ test("play, stop and play again while the voice is being made speaks once", asyn
   const until = async (n) => { while (making.length < n) await new Promise((r) => setTimeout(r, 1)); };
   const first = playMessage("c", "m"); await until(1);
   stopSpeaking();
-  const second = playMessage("c", "m"); await until(2);
+  // The second press shares the request already under way: the voice server is asked once
+  const second = playMessage("c", "m"); await new Promise((r) => setTimeout(r, 20));
+  assert.equal(making.length, 1);
   making.forEach((go) => go());
   await Promise.all([first, second]);
   assert.equal(played, 1);

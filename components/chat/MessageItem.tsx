@@ -16,8 +16,8 @@ import { ComicPageCard } from "@/components/chat/ComicPageCard";
 import { Attachments } from "@/components/chat/Attachments";
 import { formatTime } from "@/lib/utils";
 import type { Message, MemoryTrace } from "@/lib/types";
-import { Copy, Pencil, RefreshCw, ThumbsUp, ThumbsDown, Check, X, ImagePlus, Brain, GitBranch, Clock, Loader2, Phone, PhoneMissed, PhoneOff, Volume2, Square, CloudLightning } from "lucide-react";
-import { playMessage, spokenText, stopSpeaking } from "@/lib/chat/speech";
+import { Copy, Pencil, RefreshCw, ThumbsUp, ThumbsDown, Check, X, ImagePlus, Brain, GitBranch, Clock, Loader2, Phone, PhoneMissed, PhoneOff, Volume2, Square, CloudLightning, ListMusic } from "lucide-react";
+import { playMessage, playScene, sceneFrom, spokenText, stopSpeaking } from "@/lib/chat/speech";
 import { narratorText } from "@/lib/chat/narrator";
 
 interface MessageItemProps {
@@ -278,6 +278,12 @@ export function MessageItem({ message }: MessageItemProps) {
               }}>
               {speaking?.phase === "making" ? <Loader2 className="h-3 w-3 animate-spin text-[var(--purple-fg)]" />
                 : speaking ? <Square className="h-3 w-3 text-[var(--purple-fg)]" /> : <Volume2 className="h-3 w-3" />}
+            </Button>
+          )}
+          {!isUser && !speaking && chat && isGroupChat(chat) && sceneFrom(chat.messages, message.id).length > 1 && sceneFrom(chat.messages, message.id)[0] === message.id && (
+            <Button variant="ghost" size="icon" className="h-6 w-6" title="Play the scene from here, each in their own voice, until your next line" aria-label="Play the scene from here"
+              onClick={() => { setSpeakError(null); void playScene(message.chatId, message.id).catch((e: unknown) => setSpeakError(e instanceof Error ? e.message : String(e))); }}>
+              <ListMusic className="h-3 w-3" />
             </Button>
           )}
           <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleCopy} title="Copy">

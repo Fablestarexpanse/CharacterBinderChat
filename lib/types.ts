@@ -133,6 +133,8 @@ export interface Attachment {
   fromUser?: boolean;
   /** A clip: the still it animates (asset URL) */
   from?: string;
+  /** A voice note: the fact that remembers it, so recording it again with other words replaces that fact */
+  factId?: number;
   /** Earlier takes (asset URLs, newest first) kept when it was redone */
   previous?: Array<{ url: string; prompt?: string }>;
 }

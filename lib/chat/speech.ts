@@ -164,37 +164,66 @@ function find(chatId: string, messageId: string) {
   return { msg, who };
 }
 
+/** What a reply would say, in whose voices, and the audio it already has for exactly that. Rejects with a reason to show. */
+async function speechOf(chatId: string, messageId: string) {
+  const { msg, who } = find(chatId, messageId);
+  if (!msg) throw new Error("That message is gone.");
+  const narrator = await narratorSettings();
+  const parts = speechParts(msg, narrator.enabled);
+  if (!parts.length) throw new Error("There is nothing to say out loud in this message.");
+  if (!who) throw new Error("Whoever wrote this is no longer in your library.");
+  if (!hasVoice(who.voice)) throw new Error(`${who.name} has no voice yet: choose one in their editor (Voice).`);
+  const key = partsKey(parts, who.voice, narrator.voice);
+  return { parts, who, narrator, key, url: msg.speech?.key === key ? msg.speech.url : null };
+}
+
+/** Audio being made right now, by message and key: a scene makes the next reply's while this one plays */
+const making = new Map<string, Promise<string>>();
+
+/** The audio for a reply, made and kept on the message if it has none for these words in this voice. */
+export async function makeSpeech(chatId: string, messageId: string): Promise<string> {
+  const { parts, who, narrator, key, url } = await speechOf(chatId, messageId);
+  if (url) return url;
+  const id = `${messageId}|${key}`;
+  const going = making.get(id);
+  if (going) return going;
+  // One voice: a line. Narrator and character: one clip, the two voices taking turns
+  const body = parts.length === 1 && parts[0].by === "character"
+    ? { text: parts[0].text, voice: who.voice }
+    : { lines: parts.map((p) => ({ text: p.text, voice: p.by === "narrator" ? narrator.voice : who.voice })) };
+  const job = sendJson<{ ok?: boolean; url?: string; error?: string }>("POST", "/api/voice/speak?store=1", body)
+    .then((r) => {
+      if (!r.url) throw new Error(r.error ?? "The voice server gave no audio.");
+      useFableStore.getState().setMessageSpeech(chatId, messageId, { url: r.url, key });
+      return r.url;
+    })
+    .finally(() => making.delete(id));
+  making.set(id, job);
+  return job;
+}
+
 /**
  * Speak one reply, making its audio first if it has none for these words in
  * this voice. Resolves when it starts playing; rejects with a reason to show.
  * `whenOver` is told once it has been heard out (true) or stopped (false).
  */
 export async function playMessage(chatId: string, messageId: string, whenOver?: (heardOut: boolean) => void): Promise<void> {
-  const { msg, who } = find(chatId, messageId);
+  const { msg } = find(chatId, messageId);
   if (!msg) { whenOver?.(true); return; }
-  const narrator = await narratorSettings();
-  const parts = speechParts(msg, narrator.enabled);
-  if (!parts.length) throw new Error("There is nothing to say out loud in this message.");
-  if (!who) throw new Error("Whoever wrote this is no longer in your library.");
-  if (!hasVoice(who.voice)) throw new Error(`${who.name} has no voice yet: choose one in their editor (Voice).`);
+  const cached = await speechOf(chatId, messageId);
 
   stopSpeaking();
   const mine = turn;
   onOver = whenOver ?? null;
-  const ui = useUiStore.getState();
-  const key = partsKey(parts, who.voice, narrator.voice);
-  let url = msg.speech?.key === key ? msg.speech.url : null;
+  let url = cached.url;
   if (!url) {
-    ui.setSpeaking({ messageId, phase: "making" });
-    // One voice: a line. Narrator and character: one clip, the two voices taking turns
-    const body = parts.length === 1 && parts[0].by === "character"
-      ? { text: parts[0].text, voice: who.voice }
-      : { lines: parts.map((p) => ({ text: p.text, voice: p.by === "narrator" ? narrator.voice : who.voice })) };
-    const r = await sendJson<{ ok?: boolean; url?: string; error?: string }>("POST", "/api/voice/speak?store=1", body)
-      .catch((e: unknown) => ({ ok: false, error: e instanceof Error ? e.message : String(e) }) as { ok?: boolean; url?: string; error?: string });
-    if (!r.url) { if (turn === mine) useUiStore.getState().setSpeaking(null); throw new Error(r.error ?? "The voice server gave no audio."); }
-    url = r.url;
-    useFableStore.getState().setMessageSpeech(chatId, messageId, { url, key });
+    useUiStore.getState().setSpeaking({ messageId, phase: "making" });
+    try {
+      url = await makeSpeech(chatId, messageId);
+    } catch (e) {
+      if (turn === mine) useUiStore.getState().setSpeaking(null);
+      throw e;
+    }
     // Stopped, or something else (this same message again, too) started, while it was being made
     if (turn !== mine) return;
   }
@@ -204,6 +233,51 @@ export async function playMessage(chatId: string, messageId: string, whenOver?: 
   a.onerror = () => { if (audio === a) over(true); };
   useUiStore.getState().setSpeaking({ messageId, phase: "playing" });
   await a.play().catch((e: unknown) => { if (audio === a) stopSpeaking(); throw e; });
+}
+
+/** A scene is played through at most this many replies */
+const SCENE_MAX = 12;
+
+/**
+ * The replies a scene runs through from this one: it and each reply after it that has
+ * something to say, until your next line. A narrator's passage or a world event between
+ * them is not yours to answer, so the scene carries on past it.
+ */
+export function sceneFrom(
+  messages: Array<Pick<Message, "id" | "role" | "content" | "channel" | "error" | "callEvent" | "narrator" | "worldEvent">>, messageId: string,
+): string[] {
+  const start = messages.findIndex((m) => m.id === messageId);
+  if (start < 0) return [];
+  const ids: string[] = [];
+  for (const m of messages.slice(start)) {
+    if (m.role === "user") { if (m.narrator || m.worldEvent) continue; break; }
+    if (m.role === "assistant" && !m.error && !m.callEvent && spokenText(m)) ids.push(m.id);
+    if (ids.length >= SCENE_MAX) break;
+  }
+  return ids;
+}
+
+/**
+ * Play a group scene from one reply on: each character in their own voice, one after the
+ * other, until your next line. Stopping one stops the scene; someone with no voice is passed over.
+ * Rejects only when the first reply cannot be spoken.
+ */
+export async function playScene(chatId: string, messageId: string): Promise<void> {
+  const chat = useFableStore.getState().chats.find((c) => c.id === chatId);
+  const ids = sceneFrom(chat?.messages ?? [], messageId);
+  const next = async (i: number, first: boolean): Promise<void> => {
+    if (i >= ids.length) return;
+    try {
+      await playMessage(chatId, ids[i], (heardOut) => { if (heardOut) void next(i + 1, false); });
+      // While this one plays, the next one's audio is made, so the scene does not stop between them
+      if (ids[i + 1]) void makeSpeech(chatId, ids[i + 1]).catch(() => {});
+    } catch (e) {
+      if (first) throw e;
+      console.warn("[play scene]", e instanceof Error ? e.message : e);
+      await next(i + 1, false);
+    }
+  };
+  await next(0, true);
 }
 
 /**
