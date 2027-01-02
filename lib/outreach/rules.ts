@@ -8,7 +8,7 @@
 
 export type ContactMode = "story" | "timed" | "both";
 export type StoryTrigger = "promise" | "repair" | "question" | "absence";
-export type TimedTrigger = "morning" | "evening" | "checkin" | "random-call";
+export type TimedTrigger = "morning" | "evening" | "checkin" | "random-call" | "wake";
 export type Trigger = StoryTrigger | TimedTrigger;
 
 export interface OutreachSettings {
@@ -187,6 +187,61 @@ export function decideRandomCall(
   const chance = plan.perDay / wakingMinutes(s.quietStart, s.quietEnd);
   if (rand() >= chance) return { send: false, why: "not this minute" };
   return { send: true, trigger: "random-call", reason: "they felt like hearing your voice" };
+}
+
+// ─── Times you set ────────────────────────────────────────────────────────────
+// "Write to me at 08:00: morning hello." A list on the character, each a time of day
+// and a short note on what it is for. The same hard limits as every other outreach.
+
+export interface WakeUp { /** Minutes after midnight */ at: number; /** What it is for, in a few words; may be empty */ note: string }
+
+export const WAKE = {
+  /** Most times for one character */
+  max: 5,
+  /** Minutes after the set time it may still go out: a tab opened at 08:20 still sends the 08:00 one */
+  grace: 30,
+  note: 120,
+};
+
+export function cleanWakeUps(raw: unknown): WakeUp[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<number>();
+  return raw.flatMap((w) => {
+    const at = Number((w as WakeUp | null)?.at), note = (w as WakeUp | null)?.note;
+    if (!Number.isInteger(at) || at < 0 || at >= 1440 || seen.has(at)) return [];
+    seen.add(at);
+    return [{ at, note: typeof note === "string" ? note.replace(/\s+/g, " ").trim().slice(0, WAKE.note) : "" }];
+  }).sort((a, b) => a.at - b.at).slice(0, WAKE.max);
+}
+
+/**
+ * Is one of this character's set times due now? Checked once a minute. Each time
+ * goes out once a day, within WAKE.grace minutes of it. `lastWakeAt`: when they last
+ * wrote because of a set time (ms).
+ */
+export function decideWakeUp(
+  now: Date,
+  s: OutreachSettings,
+  c: (CharacterOutreach & { wakeUps?: WakeUp[] }) | undefined,
+  sent: { lastUserAt: number | null; lastWakeAt: number | null; all: number; mine: number },
+): Decision {
+  if (!s.enabled) return { send: false, why: "Contact & media is off" };
+  if (s.paused) return { send: false, why: "paused" };
+  if (s.userStatus === "dnd") return { send: false, why: "you are on Do not disturb" };
+  if (!c?.canContact) return { send: false, why: "this character may not contact you" };
+  const times = cleanWakeUps(c.wakeUps);
+  if (!times.length) return { send: false, why: "no set times" };
+  if (inQuietHours(now, s.quietStart, s.quietEnd)) return { send: false, why: "quiet hours" };
+  if (sent.all >= s.dailyLimit) return { send: false, why: "today's limit is reached" };
+  if (c.dailyLimit !== undefined && sent.mine >= Math.min(c.dailyLimit, s.dailyLimit)) return { send: false, why: "their limit for today is reached" };
+  if (sent.lastUserAt === null) return { send: false, why: "you have not talked yet" };
+  const m = minutesOfDay(now);
+  const midnight = new Date(now); midnight.setHours(0, 0, 0, 0);
+  // The last one they sent today covers every set time up to the minute it went out
+  const done = sent.lastWakeAt !== null && sent.lastWakeAt >= midnight.getTime() ? minutesOfDay(new Date(sent.lastWakeAt)) : -1;
+  const due = times.filter((w) => m >= w.at && m < w.at + WAKE.grace && w.at > done).at(-1);
+  if (!due) return { send: false, why: "no set time is due" };
+  return { send: true, trigger: "wake", reason: `it is ${fromMinutes(due.at)}, a time they always write to you${due.note ? `, and what they have in mind is: ${due.note}` : ""}` };
 }
 
 /**

@@ -4,7 +4,7 @@
 // reaches out, and no prompt tells the model it could. Stored on the server
 // (app_kv) so a later server-side outreach reads the same switches.
 
-import type { CharacterOutreach, OutreachSettings, RandomCalls, StoryTrigger } from "@/lib/outreach/rules";
+import type { CharacterOutreach, OutreachSettings, RandomCalls, StoryTrigger, WakeUp } from "@/lib/outreach/rules";
 
 export interface ContactSettings extends OutreachSettings {
   /** Master switch: Settings → Contact & media */
@@ -51,6 +51,8 @@ export interface CharacterContact extends CharacterOutreach {
   calls?: boolean;
   /** Also phones now and then, at random times, as often as this allows (needs `calls`) */
   randomCalls?: RandomCalls;
+  /** Times of day they write to you, each with a note on what for (lib/outreach/rules.ts) */
+  wakeUps?: WakeUp[];
 }
 
 export const STORY_TRIGGERS: ReadonlyArray<{ id: StoryTrigger; label: string; hint: string }> = [

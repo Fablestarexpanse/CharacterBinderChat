@@ -17,6 +17,7 @@ export type PromptId =
   | "memory.extraction"
   | "memory.shorten" | "memory.core-rewrite" | "memory.promise-check" | "memory.promise-done" | "memory.promise-real" | "memory.feeling"
   | "memory.episode"
+  | "memory.journal"
   | "memory.reflection"
   | "image.scene-director"
   | "image.scene-request"
@@ -682,6 +683,38 @@ THE SCENE ({{user_label}} is the person {{character_name}} is talking to):
       characterNameVar,
       userLabelVar,
       { name: "known_entity_ids", description: "Ids of entities in the memory, comma-separated, or (none yet).", sample: "char-ronan, player, kaspar" },
+      conversationVar("Kira: They had my route.\n\nRonan: Then we don't take the stairwell."),
+    ],
+  },
+  {
+    id: "memory.journal",
+    title: "Journal entry",
+    group: "Memory",
+    usedFor: "When a character who keeps a journal writes about a day (the side panel's Memory tab switches it on).",
+    warning: MEMORY_WARNING,
+    template: `You are {{character_name}}. Tonight you write in your private journal about today.
+Who you are: {{character_sheet}}
+
+Below is what was said and done today. Say what happened, as you would remember it.
+
+Rules:
+- "happened": the 2 or 3 things that mattered most today, in order. Each is one short
+  plain sentence about something that was done or said, first person ("I"), past tense.
+- "felt": one short plain sentence on how you felt about the day. Feelings go here only.
+- You are {{character_name}}, and "I" is you. In a line marked {{user_label}}, "I" is
+  {{user_label}}: write that as what {{user_label}} did.
+- Your own words. Do not copy lines and do not quote anybody's speech.
+- Only what is in the lines. No new events, places, names or plans.
+
+Return ONLY valid JSON: { "happened": ["...", "..."], "felt": "..." }
+
+TODAY ({{day}}):
+{{conversation}}`,
+    variables: [
+      characterNameVar,
+      userLabelVar,
+      { name: "character_sheet", description: "The character's description and personality, so the voice stays theirs.", sample: "Kira, 28, a courier. Dry, careful, slow to trust." },
+      { name: "day", description: "The day the lines are from.", sample: "2026-11-05" },
       conversationVar("Kira: They had my route.\n\nRonan: Then we don't take the stairwell."),
     ],
   },

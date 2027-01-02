@@ -21,6 +21,11 @@ export function episodePrompt(
   });
 }
 
+/** A journal entry: plain text back, from one day's lines and the card, never from an earlier entry */
+export function journalPrompt(conversation: string, characterName: string, userLabel: string, sheet: string, day: string, template = promptDef("memory.journal").template): string {
+  return renderTemplate(template, { character_name: characterName, user_label: userLabel, character_sheet: sheet || characterName, day, conversation });
+}
+
 export function reflectPrompt(
   facts: string[],
   episodes: string[],

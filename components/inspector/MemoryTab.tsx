@@ -13,7 +13,7 @@ import { saveBlob } from "@/lib/utils";
 import { getJson } from "@/lib/api/client";
 import { Section } from "./Section";
 import { linkable } from "@/lib/chat/linkedChats";
-import { readChatIntoMemory, stopReadingMemory } from "@/lib/chat/generation";
+import { readChatIntoMemory, stopReadingMemory, writeJournal } from "@/lib/chat/generation";
 import { settledWindow } from "@/lib/chat/attendance";
 import { useUiStore } from "@/lib/store/ui";
 
@@ -44,6 +44,7 @@ export function MemoryTab() {
   return (
     <div className="p-4 space-y-4">
       <ReadIntoMemory />
+      <Journal />
       <LinkedChats />
 
       {/* Knowledge graph section */}
@@ -138,6 +139,45 @@ export function MemoryTab() {
         <p className="text-[10px] text-red-600">Export failed — {exportError}</p>
       )}
     </div>
+  );
+}
+
+/** A character's journal in this chat (lib/chat/journal.ts): the switch, what they wrote, and "write today's now" */
+function Journal() {
+  const { chats, activeChatId, setJournal } = useFableStore();
+  const { character } = useInspectedCharacter();
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
+  const chat = chats.find((c) => c.id === activeChatId);
+  if (!chat || !character) return null;
+  const entries = chat.journal?.[character.id];
+  return (
+    <Section title={`Journal${entries?.length ? ` (${entries.length})` : ""}`} defaultOpen={!!entries}>
+      <label className="flex items-center gap-2 text-[11px] cursor-pointer">
+        <input type="checkbox" className="h-3.5 w-3.5 accent-[var(--purple)]" checked={!!entries} aria-label={`${character.name} keeps a journal`}
+          onChange={(e) => { setSaid(null); setJournal(chat.id, character.id, e.target.checked); }} />
+        <span>{character.name} keeps a journal</span>
+      </label>
+      <div className="text-[10px] text-[var(--muted-fg)]">
+        Once a day of talking at most, they write a few lines about that day from what was said, and remember it like a scene. An entry is never rewritten. It is written when you next talk on a later day, or now with the button.
+      </div>
+      {entries && (
+        <>
+          {[...entries].reverse().map((e) => (
+            <div key={e.day} className="rounded-md border border-[var(--border)] px-2 py-1.5">
+              <div className="text-[10px] font-semibold text-[var(--muted-fg)]">{e.day}</div>
+              <p className="text-[11px] leading-snug">{e.text}</p>
+            </div>
+          ))}
+          <Button variant="outline" size="sm" disabled={busy} onClick={async () => {
+            setBusy(true); setSaid(null);
+            const why = await writeJournal(chat.id, character.id);
+            setSaid(why); setBusy(false);
+          }}>{busy ? "Writing…" : "Write today's entry now"}</Button>
+          {said && <div role="status" className="text-[10px] text-[var(--muted-fg)]">{said}</div>}
+        </>
+      )}
+    </Section>
   );
 }
 

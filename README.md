@@ -82,6 +82,7 @@ npm run dev
 | **Share a whole story** | **Save story package** in a chat's Export dialog writes one file with the characters, who you play, the lorebooks, the setting and the first line, and none of what was said. Dropped into another FableChat it adds what is missing and opens the chat ready to play; other apps still read the cards inside. Text and pictures only, never scripts. |
 | **Read a chat as a story** | Export → **Story in chapters**: the lines under the scene titles memory already wrote, with a contents list, no times, pictures in place. A web page (print it for a PDF) or Markdown. Your words are kept as written; nothing is rewritten by a model. |
 | **A model for each character** | In a group, a character can answer with a model of their own (side panel → Character → **Model in this chat**), so two of them do not sound alike. The others keep the chat's model. FableChat warns when a group uses two models on this computer, since they may not fit in memory together. |
+| **Journals and set times** | A character can keep a journal in a chat (side panel → Memory → **Journal**): a few lines about each day you talked, from what was said, remembered like a scene and never rewritten. And a character you allow to contact you can write at times you set ("08:00: morning hello"), inside the same quiet hours and daily limits as everything else. Both are off until you switch them on. |
 | **Memory across chats** (by link) | Memory belongs to one chat. In the side panel's Memory tab you can tick other chats with the same character, and they then remember a little of those here, marked as another conversation. Nothing is copied; untick and it is gone. |
 | **Narrator** (optional) | Off until you turn it on in Settings → Game. `/narrate` writes what happens next in the world, `/narrate the ferry arrives` says what; it can also tell a world event as it begins or speak by itself every so many lines. It is nobody in the story, reads only what was said aloud, and never writes for you. |
 | **Start here** | A first-time guide that opens by itself once and stays in the sidebar: what to set up (chat model, memory model, who you are), whether each is ready on your computer, a button to the right place, and what every part of the app is for. |
@@ -282,7 +283,7 @@ Everything above works end to end. Each character's image look (tags, avoid, LoR
 
 The engine work is logged, with every measurement, in [`docs/cognition-plan.md`](docs/cognition-plan.md), and the
 whole engine is drawn in [`docs/engine-map.html`](docs/engine-map.html). Plans for what other roleplay apps have and
-FableChat does not yet (journals) are in
+FableChat did not have, and what came of each, are in
 [`docs/plan-missing-features.md`](docs/plan-missing-features.md). The older list is
 [`docs/plan-2026-11.md`](docs/plan-2026-11.md). Next up:
 

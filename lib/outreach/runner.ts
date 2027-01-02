@@ -9,7 +9,7 @@ import { useUiStore } from "@/lib/store/ui";
 import { getJson } from "@/lib/api/client";
 import { contactSettings } from "@/lib/chat/photos";
 import { generateAssistantReply } from "@/lib/chat/generation";
-import { decideOutreach, decideRandomCall, hoursText, reachOutBy, type ChatSignals } from "@/lib/outreach/rules";
+import { decideOutreach, decideRandomCall, decideWakeUp, hoursText, reachOutBy, type ChatSignals } from "@/lib/outreach/rules";
 import { ringIn } from "@/lib/chat/calls";
 import { playTextChime } from "@/lib/chat/sounds";
 import type { Character, Chat, Message } from "@/lib/types";
@@ -62,6 +62,17 @@ export function theirCalls(chats: Chat[], now: Date, characterId: string): { tod
   return { today, lastAt };
 }
 
+/** When this character last wrote because of a set time (ms), or null */
+export function lastWake(chats: Chat[], characterId: string): number | null {
+  let at: number | null = null;
+  for (const c of chats) for (const m of c.messages) {
+    if (m.outreach?.trigger !== "wake" || m.characterId !== characterId || m.error) continue;
+    const t = Date.parse(m.timestamp);
+    if (at === null || t > at) at = t;
+  }
+  return at;
+}
+
 /** The chat a character reaches out in: their most recent one-to-one chat. */
 export function chatFor(chats: Chat[], character: Character): Chat | undefined {
   return chats
@@ -96,6 +107,16 @@ export async function outreachTick(now = new Date()): Promise<string> {
         const silence = base.lastUserAt ? hoursText(now.getTime() - base.lastUserAt) : "a while";
         await ringIn(chat.id, character.id, { trigger: random.trigger, reason: random.reason, silence, userNote: settings.userNote || undefined });
         return `${character.name}: calling (now and then)`;
+      }
+      // A time you set for them ("08:00: morning hello")
+      const wake = decideWakeUp(now, settings, character.contact, { lastUserAt: base.lastUserAt, lastWakeAt: lastWake(st.chats, character.id), ...count });
+      if (wake.send) {
+        if (useUiStore.getState().call || useFableStore.getState().isGenerating || useUiStore.getState().sendingPicture) return "busy";
+        const silence = base.lastUserAt ? hoursText(now.getTime() - base.lastUserAt) : "a while";
+        const wrote = await generateAssistantReply(chat.id, character.id, { trigger: wake.trigger, reason: wake.reason, silence, userNote: settings.userNote || undefined });
+        if (!wrote) return `${character.name}: no text written`;
+        announce(chat, character, settings.notifications, settings.sounds);
+        return `${character.name}: wake`;
       }
       // The hard limits first, before fetching anything: a probe with a reason that always applies
       const probe = decideOutreach(now, settings, character.contact, { ...base, openPromise: "probe", ruptureNote: null }, count);

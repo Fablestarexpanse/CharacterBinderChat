@@ -231,6 +231,8 @@ export interface Chat {
   providerId?: ProviderId;
   /** Group chats: members who answer with a model of their own, by character id (lib/chat/speakerModel.ts) */
   memberModels?: Record<string, { providerId: ProviderId; modelId: string }>;
+  /** Characters who keep a journal in this chat, and what they wrote (lib/chat/journal.ts). A key present is the switch. */
+  journal?: Record<string, Array<{ day: string; text: string }>>;
   messages: Message[];
   createdAt: string;
   updatedAt: string;
@@ -453,7 +455,9 @@ export interface MemoryTaskRequest {
   modelId:         string;
   apiKey?:         string;
   /** /api/drawer/episode only */
-  mode?:           "episode" | "reflect";
+  mode?:           "episode" | "reflect" | "journal";
+  /** mode "journal": the local day the lines are from, YYYY-MM-DD */
+  day?:            string;
   /** Run on the background model (lib/server/backgroundModel.ts) instead of the
    *  provider above, which is then only a fallback the user may allow */
   background?:     { ollamaBaseUrl?: string; utilityModel?: string };

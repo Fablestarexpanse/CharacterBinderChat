@@ -10,13 +10,16 @@ import { getStore } from "@/lib/db";
 import { covers, knows } from "@/lib/db/audience";
 import { callLLM, parseLLMJson } from "@/lib/llm/callers";
 import { embedText, vecToBuffer } from "@/lib/llm/embeddings";
-import { episodePrompt, reflectPrompt } from "@/lib/server/episodePrompts";
+import { episodePrompt, journalPrompt, reflectPrompt } from "@/lib/server/episodePrompts";
+import { JOURNAL, copiedShare, entryFrom, journalTitle } from "@/lib/chat/journal";
 import { retrieveFactsForPrompt } from "@/lib/server/retrieval";
 import type { MemoryTaskRequest } from "@/lib/types";
 
 export interface EpisodeResult {
   ok:    boolean;
-  mode:  "episode" | "reflect";
+  mode:  "episode" | "reflect" | "journal";
+  /** mode "journal": the entry as kept */
+  content?: string;
   cards: number[];
   /** Set only when ok is false: the model replied but the reply was unusable. */
   error?: string;
@@ -45,6 +48,35 @@ export async function prepareEpisode(task: MemoryTaskRequest) {
   // A scene belongs to whoever was in it, an understanding to the one who reached it
   const witnesses = (task.participants ?? []).map((p) => p.id);
   const knownTo = witnesses.length && mode === "reflect" ? [characterId, "player"] : witnesses;
+
+  // A journal entry: one day's lines in, plain text out, a card only the writer knows.
+  // A day already written is refused before any model is asked: an entry is never redone.
+  if (mode === "journal") {
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(task.day ?? "") ? task.day! : "";
+    if (!day) return { ok: false as const, mode, cards: [], error: "a journal entry needs its day" };
+    const title = journalTitle(day);
+    if (store.listMemoryCards(chatId).some((c) => c.tags.includes("journal") && c.title === title && knows(c.knownTo, characterId))) {
+      return { ok: false as const, mode, cards: [], error: "that day is already written" };
+    }
+    const conversation = (messages ?? []).map((m) => `${m.speaker ?? (m.role === "user" ? userLabel : characterName)}: ${m.content}`).join("\n\n");
+    const ask = journalPrompt(conversation, characterName ?? characterId, userLabel, task.characterAnchor ?? "", day, promptTemplate("memory.journal"));
+    const said = (messages ?? []).map((m) => m.content);
+    let content = "";
+    // Small models hand the lines back as the entry. Once more with that said, then no entry: none is better than a transcript
+    for (const again of ["", "\n\nYour last try repeated the lines word for word. Write it again as a memory in your own words, with no quoted speech."]) {
+      const answer = parseLLMJson<{ happened?: unknown; felt?: unknown } | null>(await callLLM({ providerType, providerBaseUrl, modelId, apiKey }, ask + again), null);
+      content = entryFrom(answer?.happened, answer?.felt);
+      if (content.length >= 20 && copiedShare(content, said) <= JOURNAL.copied) break;
+    }
+    if (content.length >= 20 && copiedShare(content, said) > JOURNAL.copied) return { ok: false as const, mode, cards: [], error: "the entry only repeated the lines, so none was kept" };
+    if (content.length < 20) return { ok: false as const, mode, cards: [], error: "no entry was written" };
+    const vec = await embedText(content);
+    return { ok: true as const, apply(): EpisodeResult {
+      const id = store.insertMemoryCard(chatId, { title, content, tags: ["journal"], entityIds: [characterId], importance: 0.5, knownTo: [characterId] });
+      if (vec) store.setCardEmbedding(chatId, id, vecToBuffer(vec));
+      return { ok: true, mode, cards: [id], content };
+    } };
+  }
 
   let prompt: string;
   if (mode === "reflect") {

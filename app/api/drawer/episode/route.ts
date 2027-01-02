@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
 
     const mode = task.value.mode ?? "episode";
     if (mode !== "reflect" && !task.value.messages?.length) {
-      return badRequest("messages required for episode mode");
+      return badRequest("messages required for episode and journal mode");
     }
 
     let result;

@@ -4,6 +4,7 @@
 // a time; isGenerating lives in the store so every component sees it, while
 // the AbortController stays module-local (not serialisable).
 
+import { JOURNAL, dayOf, journalDue, linesOfDay } from "./journal";
 import { modelFor } from "./speakerModel";
 import { cleanChannelReply, dropOwnName, hasHistoryContent, historyContent, memoryContent } from "@/lib/chat/channel";
 import { clientPromptTemplate } from "@/lib/chat/promptOverrides";
@@ -568,6 +569,7 @@ export async function generateAssistantReply(chatId: string, speakerId?: string,
       schedulePendingExtraction(chatId, speakerCharId, assistantMsgId);
       // Read replies aloud: spoken once, as it finishes
       readAloudIfOn(chatId, assistantMsgId);
+      if (character) void journalIfDue(chatId, character.id);
       return true;
     } else if (!failed && assistantMsgId) {
       // Stop pressed before the first token — drop the bubble. Checking
@@ -819,6 +821,49 @@ function cancelPendingExtraction(messageId?: string): boolean {
   clearTimeout(pending.timer);
   pending = null;
   return true;
+}
+
+// ─── Journal (lib/chat/journal.ts) ───────────────────────────────────────────
+
+const journalBusy = new Set<string>();
+
+/**
+ * Have a character write their journal entry for a day (default: today) from the lines
+ * they were there for. Adds, never replaces. Returns why not, or null when written.
+ */
+export async function writeJournal(chatId: string, characterId: string, day = dayOf(new Date())): Promise<string | null> {
+  const st = useFableStore.getState();
+  const chat = st.chats.find((c) => c.id === chatId), character = st.characters.find((c) => c.id === characterId);
+  if (!chat || !character) return "That chat or character is gone.";
+  if (!chat.journal?.[characterId]) return "Their journal is switched off.";
+  if (chat.journal[characterId].some((e) => e.day === day)) return "That day is already written.";
+  const lines = linesOfDay(visibleTo(chat, characterId), day).slice(-JOURNAL.lines);
+  if (!lines.length) return "Nothing was said that day.";
+  const key = `${chatId}:${characterId}`;
+  if (journalBusy.has(key)) return "An entry is being written.";
+  journalBusy.add(key);
+  try {
+    const roster = isGroupChat(chat) ? { memberIds: presentMemberIds(chat, st.characters), personaId: st.activePersonaId } : undefined;
+    const res = await fetch("/api/drawer/episode", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...memoryRequest(chat, character, lines, roster), mode: "journal", day }) });
+    const body = await res.json().catch(() => null) as { ok?: boolean; content?: string; error?: string } | null;
+    if (!body?.ok || !body.content) return body?.error ?? `The entry could not be written (${res.status}).`;
+    useFableStore.getState().addJournalEntry(chatId, characterId, { day, text: body.content });
+    return null;
+  } catch (e) {
+    return `The entry could not be written: ${e instanceof Error ? e.message : String(e)}`;
+  } finally {
+    journalBusy.delete(key);
+  }
+}
+
+/** After a reply: write about the last day that is over, when there is one without an entry */
+async function journalIfDue(chatId: string, characterId: string): Promise<void> {
+  const chat = useFableStore.getState().chats.find((c) => c.id === chatId);
+  const mine = chat?.journal?.[characterId];
+  if (!chat || !mine) return;
+  const day = journalDue(visibleTo(chat, characterId), new Date(), mine.map((e) => e.day));
+  if (day) await writeJournal(chatId, characterId, day);
 }
 
 // ─── Knowledge extraction (Drawer 2 + Core Memory refresh) ───────────────────

@@ -5,13 +5,14 @@
 // Settings → Contact & media is off.
 
 import { STORY_TRIGGERS, type CharacterContact } from "@/lib/media/contact";
-import { RANDOM_CALL_DAY, RANDOM_CALL_GAP, type ContactMode, type StoryTrigger } from "@/lib/outreach/rules";
+import { RANDOM_CALL_DAY, RANDOM_CALL_GAP, WAKE, fromMinutes, toMinutes, type ContactMode, type StoryTrigger } from "@/lib/outreach/rules";
 
 const WAITS = [30, 60, 120, 240, 480, 1440];
 const waitLabel = (m: number) => (m < 60 ? `${m} minutes` : m === 1440 ? "a day" : `${m / 60} hour${m === 60 ? "" : "s"}`);
 
 export function ContactFields({ value, onChange, who }: { value: CharacterContact; onChange: (v: CharacterContact) => void; who: string }) {
   const set = (patch: Partial<CharacterContact>) => onChange({ ...value, ...patch });
+  const wakeUps = value.wakeUps ?? [];
   const off = new Set(value.off ?? []);
   const toggle = (t: StoryTrigger) => { const n = new Set(off); if (n.has(t)) n.delete(t); else n.add(t); set({ off: [...n] }); };
   const mode = value.mode ?? "story";
@@ -32,6 +33,28 @@ export function ContactFields({ value, onChange, who }: { value: CharacterContac
           <input type="checkbox" checked={!!value.calls} onChange={(e) => set({ calls: e.target.checked })} aria-label="May call you" className="mt-0.5 h-4 w-4 accent-[var(--purple)] cursor-pointer" />
           <span><span className="block text-xs font-medium">May call you</span><span className="block text-[11px] text-[var(--muted-fg)]">For what would not wait for a text (making up after trust broke, or a long silence), {who} phones instead: their chat rings in Recent Chats and you answer or decline.</span></span>
         </label>
+      )}
+      {value.canContact && (
+        <div className="space-y-1.5 border-l-2 border-[var(--border)] pl-4">
+          <div className="text-xs font-medium">Set times</div>
+          {wakeUps.map((w, i) => (
+            <div key={i} className="flex items-center gap-2 text-xs">
+              <input type="time" aria-label={`Set time ${i + 1}`} value={fromMinutes(w.at)} className={sel}
+                onChange={(e) => { const at = toMinutes(e.target.value); if (at !== null) set({ wakeUps: wakeUps.map((x, k) => (k === i ? { ...x, at } : x)) }); }} />
+              <input type="text" aria-label={`What set time ${i + 1} is for`} value={w.note} maxLength={WAKE.note} placeholder="what for: morning hello, ask about the interview"
+                onChange={(e) => set({ wakeUps: wakeUps.map((x, k) => (k === i ? { ...x, note: e.target.value } : x)) })} className={`${sel} flex-1 min-w-0`} />
+              <button type="button" aria-label={`Remove set time ${i + 1}`} onClick={() => set({ wakeUps: wakeUps.filter((_, k) => k !== i) })}
+                className="text-[var(--muted-fg)] hover:text-red-600 cursor-pointer px-1">×</button>
+            </div>
+          ))}
+          {wakeUps.length < WAKE.max && (
+            <button type="button" onClick={() => set({ wakeUps: [...wakeUps, { at: [480, 720, 1080, 1260, 600].find((t) => !wakeUps.some((w) => w.at === t)) ?? 480, note: "" }] })}
+              className="text-xs text-[var(--purple)] hover:underline cursor-pointer">+ Add a time</button>
+          )}
+          <p className="text-[11px] text-[var(--muted-fg)]">
+            {who} writes to you at these times, once each a day, whatever else is going on. Quiet hours, Do not disturb and the daily limits still hold, and it only happens while FableChat is open.
+          </p>
+        </div>
       )}
       {value.canContact && value.calls && (
         <div className="space-y-1 border-l-2 border-[var(--border)] pl-4">

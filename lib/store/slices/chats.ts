@@ -58,6 +58,9 @@ export interface ChatsSlice {
   toggleMessageCollapsed: (chatId: string, messageId: string) => void;
   /** Update which model / provider a chat uses */
   setChatModel: (chatId: string, modelId: string, providerId: ProviderId) => void;
+  /** Switch a character's journal in this chat on or off (off forgets what you can read of it here, not their memory) */
+  setJournal: (chatId: string, characterId: string, on: boolean) => void;
+  addJournalEntry: (chatId: string, characterId: string, entry: { day: string; text: string }) => void;
   /** A group member's own model in this chat; null goes back to the chat's */
   setMemberModel: (chatId: string, characterId: string, model: SpeakerModel | null) => void;
   /** Choose which lorebooks (worlds) apply to a chat; undefined = all */
@@ -327,6 +330,25 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
     set((state) => patchChat(state, chatId, (c) => ({ ...c, modelId, providerId })));
   },
 
+  setJournal: (chatId, characterId, on) => {
+    set((state) => patchChat(state, chatId, (c) => {
+      const journal = { ...(c.journal ?? {}) };
+      if (on) journal[characterId] ??= []; else delete journal[characterId];
+      const rest = { ...c };
+      delete rest.journal;
+      return Object.keys(journal).length ? { ...rest, journal } : rest;
+    }));
+  },
+
+  addJournalEntry: (chatId, characterId, entry) => {
+    set((state) => patchChat(state, chatId, (c) => {
+      const mine = c.journal?.[characterId];
+      // Off since it was asked for, or that day is there already: nothing is added or replaced
+      if (!mine || mine.some((e) => e.day === entry.day)) return c;
+      return { ...c, journal: { ...c.journal, [characterId]: [...mine, entry].sort((a, b) => a.day.localeCompare(b.day)) } };
+    }));
+  },
+
   setMemberModel: (chatId, characterId, model) => {
     set((state) => patchChat(state, chatId, (c) => {
       const { memberModels, ...rest } = c;
@@ -509,7 +531,9 @@ export const createChatsSlice: StateCreator<FableStore, [], [], ChatsSlice> = (s
             timestamp:   new Date().toISOString(),
           }]
         : [];
-      return { ...c, messages, contextUsed: 0, updatedAt: new Date().toISOString() };
+      // Memory is cleared with the lines (clearChatAndMemory), and a journal is memory: the switch stays, the entries go
+      const journal = c.journal && Object.fromEntries(Object.keys(c.journal).map((id) => [id, []]));
+      return { ...c, messages, contextUsed: 0, updatedAt: new Date().toISOString(), ...(journal ? { journal } : {}) };
     }));
   },
 
