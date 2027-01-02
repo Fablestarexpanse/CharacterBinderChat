@@ -48,7 +48,7 @@ export const CARD_STYLES = [
 ] as const;
 
 export const CARD_FRAMES = [
-  { id: "none", label: "No border (art to the edges)", prompt: "the art fills the whole card edge to edge, no border" },
+  { id: "none", label: "No border (art to the edges)", prompt: "none, the painting runs off all four edges of the image" },
   { id: "thin", label: "Thin border", prompt: "a thin clean single-colour border around the card" },
   { id: "ornate", label: "Ornate filigree", prompt: "an ornate carved filigree border" },
   { id: "foil", label: "Holographic foil", prompt: "a holographic foil border with a rainbow sheen" },
@@ -96,6 +96,9 @@ export function cleanCardOptions(raw: unknown): CardArtOptions {
 }
 
 /** Commas left by empty variables ("a, , b,") folded away */
+/** "No border" in the prompt alone still got a gold frame: a picture model draws what is named. It goes in what to avoid. */
+export const noBorder = (o: CardArtOptions): string => o.frame === "none" ? ", border, frame, picture frame, card frame, margin" : "";
+
 export function tidyPrompt(p: string): string {
   return p.replace(/\s+/g, " ").replace(/(\s*,\s*)+/g, ", ").replace(/^\s*,\s*|\s*,\s*$/g, "").replace(/\s+\./g, ".").trim();
 }
@@ -119,10 +122,14 @@ export function cardMossLayout(
   const withText = o.text !== "none";
   const withTagline = o.text === "name-tagline" && !!person.tagline?.trim();
   const nameBox: [number, number, number, number] = top ? [96, 56, W - 96, 176] : [96, H - (withTagline ? 290 : 190), W - 96, H - (withTagline ? 180 : 70)];
-  const figure: [number, number, number, number] = [72, top ? 200 : 72, W - 72, withText ? (top ? H - (withTagline ? 190 : 72) : nameBox[1] - 24) : H - 72];
+  // With no border the figure's box reaches the edges: a margin left around it is drawn as a frame
+  const m = o.frame === "none" ? 0 : 72;
+  const figure: [number, number, number, number] = [m, top ? 200 : m, W - m, withText ? (top ? H - (withTagline ? 190 : m) : nameBox[1] - 24) : H - m];
   items.push({ label: "character", caption: `The person on the card, the only figure: ${clip(person.look, 500)}`, bbox: figure });
   if (withText) {
-    items.push({ label: "text", caption: "The name plate: large, clear, elegant lettering that suits the card's style and border, perfectly legible", text: clip(person.name, 40), bbox: nameBox });
+    items.push({ label: "text", caption: o.frame === "none"
+      ? "The name: large, clear, elegant lettering painted straight over the art, no plate and no box, perfectly legible"
+      : "The name plate: large, clear, elegant lettering that suits the card's style and border, perfectly legible", text: clip(person.name, 40), bbox: nameBox });
   }
   if (withTagline) {
     const box: [number, number, number, number] = [120, H - 170, W - 120, H - 64];

@@ -30,6 +30,12 @@ export function attachmentNote(a: Attachment): string | null {
 }
 
 /** How long a call lasted, the way a phone shows it: "0:42", "12:05" */
+/** A call has started and nobody has said a word on it yet */
+export function justPickedUp(chat: { messages: Message[] }): boolean {
+  const start = chat.messages.findLastIndex((m) => m.callEvent?.kind === "started");
+  return start >= 0 && !chat.messages.slice(start + 1).some((m) => m.channel === "call" && !m.callEvent && !m.error && m.content.trim());
+}
+
 export function callLength(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

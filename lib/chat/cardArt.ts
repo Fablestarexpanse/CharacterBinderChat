@@ -17,7 +17,7 @@ import { COMIC_WORKFLOW, lookOf } from "@/lib/chat/comic";
 import { settingsForPerson } from "@/lib/media/imageLook";
 import { COMIC_NEGATIVE, compileLayout, lookFromDescription } from "@/lib/media/comicPage";
 import {
-  CARD_ART_SIZE, cardArtVariables, cardMossLayout, cardMossVariables, shortTagline, tidyPrompt, type CardArtOptions,
+  CARD_ART_SIZE, cardArtVariables, noBorder, cardMossLayout, cardMossVariables, shortTagline, tidyPrompt, type CardArtOptions,
 } from "@/lib/cards/cardArt";
 import { cardTagline } from "@/lib/cards/tradingCard";
 import type { Character } from "@/lib/types";
@@ -32,7 +32,7 @@ export async function generateCardArt(character: Character, options: CardArtOpti
     const lora = character.image?.comicLora;
     settings = {
       ...st.imageSettings, workflow: COMIC_WORKFLOW, prompt: compileLayout(cardMossLayout(options, person, caption)),
-      negativePrompt: COMIC_NEGATIVE, ...CARD_ART_SIZE.moss, aspectRatio: "custom" as const, batchCount: 1,
+      negativePrompt: COMIC_NEGATIVE + noBorder(options), ...CARD_ART_SIZE.moss, aspectRatio: "custom" as const, batchCount: 1,
       loras: lora?.name ? [{ name: lora.name, weight: lora.weight ?? 1 }] : [], referenceImages: undefined,
     };
   } else {
@@ -43,7 +43,7 @@ export async function generateCardArt(character: Character, options: CardArtOpti
     const look = character.image ? { ...character.image, undressedTags: undefined } : undefined;
     settings = settingsForPerson(
       { ...st.imageSettings, prompt, ...CARD_ART_SIZE.look, aspectRatio: "custom", batchCount: 1,
-        negativePrompt: tidyPrompt(`${st.imageSettings.negativePrompt ?? ""}, text, letters, words, watermark, logo`) },
+        negativePrompt: tidyPrompt(`${st.imageSettings.negativePrompt ?? ""}, text, letters, words, watermark, logo${noBorder(options)}`) },
       { ...character, image: look }, workflows);
   }
   const job = queueImage(settings);

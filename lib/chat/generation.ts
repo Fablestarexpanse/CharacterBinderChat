@@ -6,7 +6,7 @@
 
 import { JOURNAL, dayOf, journalDue, linesOfDay } from "./journal";
 import { modelFor } from "./speakerModel";
-import { cleanChannelReply, dropOwnName, hasHistoryContent, historyContent, memoryContent } from "@/lib/chat/channel";
+import { cleanChannelReply, dropOwnName, hasHistoryContent, historyContent, justPickedUp, memoryContent } from "@/lib/chat/channel";
 import { clientPromptTemplate } from "@/lib/chat/promptOverrides";
 import { contactSettings, startPhoto, takePhotoMarkers } from "@/lib/chat/photos";
 import { mayOfferPhotos } from "@/lib/media/contact";
@@ -283,6 +283,13 @@ export async function assemblePrompt(chatId: string, speakerCharId: string | und
     notes += "\n\n" + renderTemplate(await clientPromptTemplate(how[way]), {
       character_name: character.name, user_label: persona?.name ?? "User",
     });
+    // You rang and nothing has been said on the call yet: the history ends with their own last
+    // line, and told nothing more a model says that line again down the phone.
+    if (way === "call" && !outreach && justPickedUp(chat)) {
+      notes += "\n\n" + renderTemplate(await clientPromptTemplate("chat.call-pickup"), {
+        character_name: character.name, user_label: persona?.name ?? "User",
+      });
+    }
   }
 
   if (isGroup && character) {

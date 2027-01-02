@@ -27,6 +27,7 @@ export type PromptId =
   | "chat.outreach"
   | "chat.phone-call"
   | "chat.call-outreach"
+  | "chat.call-pickup"
   | "chat.missed-scene"
   | "chat.dice"
   | "chat.event-now"
@@ -118,6 +119,14 @@ export const PROMPTS: readonly PromptDef[] = [
     usedFor: "Added to the chat prompt during a phone call (the call screen): tells the character to answer as they would speak on the phone.",
     template: `[Phone call]
 {{character_name}} and {{user_label}} are talking on the phone right now. Reply only with what {{character_name}} says out loud: natural spoken words, fairly short, the way people talk on a call. No narration, no actions and no *asterisks*; a laugh or a sigh can be written as a word ("ha", "mm").`,
+    variables: [characterNameVar, userLabelVar],
+  },
+  {
+    id: "chat.call-pickup",
+    title: "Picking up your call",
+    group: "Chat",
+    usedFor: "When you ring a character and they pick up: the first thing they say, before you have said anything.",
+    template: `({{user_label}} has just rung {{character_name}}, and {{character_name}} picks up. {{user_label}} has said nothing yet, so {{character_name}} does not know why they are calling. Write only how {{character_name}} answers the phone: a few spoken words in their own voice, new words, not a line they have already said.)`,
     variables: [characterNameVar, userLabelVar],
   },
   {

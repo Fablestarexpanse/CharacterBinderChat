@@ -161,3 +161,7 @@ test, only unit tests.
 | J. Recurring extras drifted | The script names extras with a look; they are kept on `chat.comic.extras` (at most 4 a page) | Page 5 (Ash Wraith), unit test |
 | K. The script model stayed in VRAM while MOSS drew | The script call sends `keep_alive: 0` | Code |
 | L (part). Accented names lettered into the picture | Name removal uses Unicode letter boundaries | Unit test ("Zoë") |
+
+## Test, 1 Jan 2027
+
+One page from a short chat that held a phone call (Muse chat, 4B script, MOSS): five panels, balloons lettered right, page stored, recap written, an extra ("The Wind") kept. New issue: **N. A phone call is drawn as one room.** Both people were put in the same panel, each holding a phone. The excerpt does mark the lines "(on the phone)"; the script model ignored it. Not fixed.
